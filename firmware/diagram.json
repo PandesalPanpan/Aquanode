@@ -3,52 +3,340 @@
   "author": "AquaNode",
   "editor": "wokwi",
   "parts": [
-    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
-    { "type": "wokwi-ds18b20", "id": "temp", "top": -120, "left": -230, "attrs": { "temperature": "26" } },
-    { "type": "wokwi-resistor", "id": "r1", "top": -40, "left": -140, "rotate": 90, "attrs": { "value": "4700" } },
-    { "type": "wokwi-slide-potentiometer", "id": "ph", "top": 120, "left": -330, "attrs": { "travelLength": "30", "value": "460" } },
-    { "type": "wokwi-slide-potentiometer", "id": "turb", "top": 230, "left": -330, "attrs": { "travelLength": "30", "value": "868" } },
-    { "type": "wokwi-relay-module", "id": "relay", "top": -30, "left": 220, "attrs": { "transistor": "pnp" } },
-    { "type": "wokwi-resistor", "id": "r6", "top": -90, "left": 200, "attrs": { "value": "10000" } },
-    { "type": "wokwi-led", "id": "pump", "top": -110, "left": 420, "attrs": { "color": "blue", "label": "Pump" } },
-    { "type": "wokwi-resistor", "id": "r7", "top": -10, "left": 400, "rotate": 90, "attrs": { "value": "220" } },
-    { "type": "wokwi-servo", "id": "servo", "top": 150, "left": 230, "attrs": { "horn": "cross" } },
-    { "type": "wokwi-text", "id": "t1", "top": -150, "left": -240, "attrs": { "text": "DS18B20 (temperature)" } },
-    { "type": "wokwi-text", "id": "t2", "top": 95, "left": -330, "attrs": { "text": "pH: volts at GPIO35 (after divider)" } },
-    { "type": "wokwi-text", "id": "t3", "top": 205, "left": -330, "attrs": { "text": "Turbidity: volts at GPIO34 (after divider)" } },
-    { "type": "wokwi-text", "id": "t4", "top": -60, "left": 220, "attrs": { "text": "Relay module (3.3V, active-LOW)" } },
-    { "type": "wokwi-text", "id": "t5", "top": 125, "left": 230, "attrs": { "text": "Feeder servo (GPIO13)" } }
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {},
+      "rotate": 90
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo",
+      "top": -239.775,
+      "left": -470,
+      "attrs": {
+        "horn": "cross"
+      },
+      "rotate": 270
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay",
+      "top": -191.5,
+      "left": -270,
+      "attrs": {
+        "transistor": "pnp"
+      },
+      "rotate": 270
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rpu",
+      "top": -78.65,
+      "left": -183.9,
+      "attrs": {
+        "value": "10000"
+      }
+    },
+    {
+      "type": "wokwi-ds18b20",
+      "id": "temp",
+      "top": -157,
+      "left": 38.037558,
+      "attrs": {
+        "temperature": "26"
+      }
+    },
+    {
+      "type": "wokwi-slide-potentiometer",
+      "id": "ph",
+      "top": -252.75,
+      "left": 120,
+      "attrs": {
+        "travelLength": "30",
+        "value": "460"
+      },
+      "rotate": 270
+    },
+    {
+      "type": "wokwi-slide-potentiometer",
+      "id": "turb",
+      "top": -252.75,
+      "left": 300,
+      "attrs": {
+        "travelLength": "30",
+        "value": "868"
+      },
+      "rotate": 270
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_servo",
+      "top": -330,
+      "left": -424.775,
+      "attrs": {
+        "text": "FEEDER SERVO\nGPIO13, 5V"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_relay",
+      "top": -300,
+      "left": -260.1,
+      "attrs": {
+        "text": "PUMP RELAY  GPIO26\n3.3V, active-LOW\nits LED on = pump ON"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_rpu",
+      "top": -93,
+      "left": -181.9,
+      "attrs": {
+        "text": "10k pull-up"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_temp",
+      "top": -220,
+      "left": 24.137558,
+      "attrs": {
+        "text": "DS18B20\nGPIO25\n(click: set temp)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_ph",
+      "top": -380,
+      "left": 187.15,
+      "attrs": {
+        "text": "pH\nGPIO35"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_turb",
+      "top": -380,
+      "left": 357.15,
+      "attrs": {
+        "text": "TURBIDITY\nGPIO34"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_title",
+      "top": -470,
+      "left": -560,
+      "attrs": {
+        "text": "AquaNode, wired like the PCB.  Drag a slider = sensor volts at the ESP32 pin (after the divider).\nWires: black GND | red 3.3V | orange 5V | brown servo | gold relay | green temp | violet pH | cyan turbidity"
+      }
+    }
   ],
   "connections": [
-    [ "esp:TX", "$serialMonitor:RX", "", [] ],
-    [ "esp:RX", "$serialMonitor:TX", "", [] ],
-
-    [ "temp:VCC", "esp:3V3", "red", [] ],
-    [ "temp:GND", "esp:GND.1", "black", [] ],
-    [ "temp:DQ", "esp:25", "green", [] ],
-    [ "r1:1", "esp:3V3", "red", [] ],
-    [ "r1:2", "temp:DQ", "green", [] ],
-
-    [ "ph:VCC", "esp:3V3", "red", [] ],
-    [ "ph:GND", "esp:GND.1", "black", [] ],
-    [ "ph:SIG", "esp:35", "orange", [] ],
-    [ "turb:VCC", "esp:3V3", "red", [] ],
-    [ "turb:GND", "esp:GND.1", "black", [] ],
-    [ "turb:SIG", "esp:34", "yellow", [] ],
-
-    [ "relay:VCC", "esp:3V3", "red", [] ],
-    [ "relay:GND", "esp:GND.2", "black", [] ],
-    [ "relay:IN", "esp:26", "violet", [] ],
-    [ "r6:1", "esp:3V3", "red", [] ],
-    [ "r6:2", "relay:IN", "violet", [] ],
-    [ "relay:COM", "esp:5V", "red", [] ],
-    [ "relay:NO", "r7:1", "blue", [] ],
-    [ "r7:2", "pump:A", "blue", [] ],
-    [ "pump:C", "esp:GND.2", "black", [] ],
-
-    [ "servo:V+", "esp:5V", "red", [] ],
-    [ "servo:GND", "esp:GND.3", "black", [] ],
-    [ "servo:PWM", "esp:13", "brown", [] ]
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "esp:GND.3",
+      "servo:GND",
+      "black",
+      [
+        "v30",
+        "h-633.3",
+        "v-240.1",
+        "h165.2",
+        "v-32"
+      ]
+    ],
+    [
+      "esp:GND.3",
+      "relay:GND",
+      "black",
+      [
+        "v30",
+        "h-633.3",
+        "v-240.1",
+        "h354.5",
+        "v-32"
+      ]
+    ],
+    [
+      "esp:GND.3",
+      "temp:GND",
+      "black",
+      [
+        "v30",
+        "h-633.3",
+        "v-240.1",
+        "h604.5",
+        "v-32"
+      ]
+    ],
+    [
+      "esp:GND.3",
+      "ph:GND",
+      "black",
+      [
+        "v30",
+        "h-633.3",
+        "v-240.1",
+        "h837.1",
+        "v-258",
+        "h-65"
+      ]
+    ],
+    [
+      "esp:GND.3",
+      "turb:GND",
+      "black",
+      [
+        "v30",
+        "h-633.3",
+        "v-240.1",
+        "h1017.1",
+        "v-258",
+        "h-65"
+      ]
+    ],
+    [
+      "esp:3V3",
+      "turb:VCC",
+      "red",
+      [
+        "v-12",
+        "h469.1",
+        "v-86.9",
+        "h-207.9",
+        "v-47"
+      ]
+    ],
+    [
+      "esp:3V3",
+      "ph:VCC",
+      "red",
+      [
+        "v-12",
+        "h469.1",
+        "v-86.9",
+        "h-387.9",
+        "v-47"
+      ]
+    ],
+    [
+      "esp:3V3",
+      "temp:VCC",
+      "red",
+      [
+        "v-12",
+        "h469.1",
+        "v-86.9",
+        "h-536.3",
+        "v-47"
+      ]
+    ],
+    [
+      "esp:3V3",
+      "relay:VCC",
+      "red",
+      [
+        "v-12",
+        "h469.1",
+        "v-86.9",
+        "h-815.1",
+        "v-47"
+      ]
+    ],
+    [
+      "esp:25",
+      "temp:DQ",
+      "green",
+      [
+        "v-145.9"
+      ]
+    ],
+    [
+      "esp:35",
+      "ph:SIG",
+      "violet",
+      [
+        "v-53.9",
+        "h149.2",
+        "v-92"
+      ]
+    ],
+    [
+      "esp:34",
+      "turb:SIG",
+      "cyan",
+      [
+        "v-38.9",
+        "h319.6",
+        "v-107"
+      ]
+    ],
+    [
+      "esp:26",
+      "relay:IN",
+      "gold",
+      [
+        "v-78.9",
+        "h-240.4",
+        "v-67"
+      ]
+    ],
+    [
+      "esp:13",
+      "servo:PWM",
+      "brown",
+      [
+        "v-58.9",
+        "h-372.3",
+        "v-87"
+      ]
+    ],
+    [
+      "esp:5V",
+      "servo:V+",
+      "orange",
+      [
+        "v-43.9",
+        "h-343.4",
+        "v-102"
+      ]
+    ],
+    [
+      "rpu:1",
+      "relay:IN",
+      "gold",
+      [
+        "h-12"
+      ]
+    ],
+    [
+      "esp:3V3",
+      "rpu:2",
+      "red",
+      [
+        "v-12",
+        "h469.1",
+        "v-86.9",
+        "h-717.1",
+        "v-33",
+        "h-8"
+      ]
+    ]
   ],
   "dependencies": {}
 }

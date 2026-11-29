@@ -16,4 +16,6 @@ mkdir -p out
 "$K/kicad-cli.exe" pcb render --side top --quality high -w 1600 -h 1400 -o out/render_top.png aquanode.kicad_pcb
 "$K/kicad-cli.exe" pcb render --side bottom --quality high -w 1600 -h 1400 -o out/render_bottom.png aquanode.kicad_pcb
 "$K/kicad-cli.exe" pcb render --quality high --rotate '-45,0,30' --perspective -w 1600 -h 1200 -o out/render_3d.png aquanode.kicad_pcb
+# 4) 3D model for the Component Box fit check (wire links left out: on the real board they are wires)
+"$K/kicad-cli.exe" pcb export step --force --include-tracks --include-pads --subst-models   --component-filter 'U1A,U1B,J1,J3,J4,J5,J6,J7,C1,R2,R3,R4,R5' -o out/aquanode_pcb.step aquanode.kicad_pcb
 echo "done: pcb/out/"

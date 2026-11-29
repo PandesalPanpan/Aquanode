@@ -1,15 +1,15 @@
 # Wokwi simulation
 
 Runs the real AquaNode firmware on a simulated ESP32, wired like the PCB.
-Files: `firmware/diagram.json` (the circuit) and `firmware/wokwi.toml` (which firmware to load).
+Files: `firmware/diagram.json` (the circuit, **generated** by `make_diagram.py`: edit that, then run `python firmware/wokwi/make_diagram.py`) and `firmware/wokwi.toml` (which firmware to load).
+Layout follows the PCB: ESP32 turned sideways with its GPIO pins on top, parts in the PCB's order above it, a black GND line and a red 3.3V line between them.
 
 | Part in the simulation | Stands for | Pin |
 |---|---|---|
 | DS18B20 (click it to change the temperature) | temperature probe, on 3.3V | GPIO25 |
 | Slider "pH" | pH module output **after** the 10k/20k divider (0–3.3 V at the pin) | GPIO35 |
 | Slider "Turbidity" | turbidity module output **after** the divider | GPIO34 |
-| Relay module, `pnp` = active-LOW, VCC on 3.3V, 10k pull-up on IN | the real relay module (open-drain GPIO, Start = LOW) | GPIO26 |
-| Blue LED "Pump" | the pump, switched by the relay's COM/NO | — |
+| Relay module, `pnp` = active-LOW, VCC on 3.3V, 10k pull-up on IN | the real relay module (open-drain GPIO, Start = LOW). Its green LED on = pump ON. Without the pull-up the relay sticks ON after Stop, same as on the bench | GPIO26 |
 | Servo | Feeder servo. Wokwi's servo only shows an angle: a feed = the horn moves, then returns | GPIO13 |
 
 Slider starting values: pH 460 ≈ pH 6.9 (Wokwi's ESP32 ADC reads ~13% high, so this is lower than the math says). Turbidity 868 ≈ clear water.
