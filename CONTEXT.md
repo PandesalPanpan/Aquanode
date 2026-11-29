@@ -20,7 +20,7 @@
 
 **Component Box** — The small 3D-printed box that holds the electronics. It hangs on the Tank's long glass wall with glass clips (like the Feeder's hook), and its lid lifts off. A small always-on fan moves air through it so damp air from the Tank doesn't settle on the electronics. "Enclosure" in Final Assembly means this box.
 
-**PCB** — The one-sided, home-etched circuit board that the ESP32 and the sensor, servo and relay plugs connect to. It lives in the Component Box. Drafts are in `pcb/drafts/`.
+**PCB** — The one-sided, home-etched circuit board that the ESP32 and the sensor, servo and relay plugs connect to. It lives in the Component Box. The design is in `pcb/`.
 
 **Command** — A one-off manual action sent from the app: pump on/off, feed now.
 
