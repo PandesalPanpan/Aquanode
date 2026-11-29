@@ -1,0 +1,21 @@
+# Wokwi scenario, part 1 of "a day" for the Blender replay (tools/replay). Real firmware, real schedule.
+# Morning: the 08:00 feed fires by itself, then the pump runs and the water warms up (temperature alert).
+# Run: wokwi-cli . --scenario wokwi/day_am.test.yaml --serial-log-file wokwi/day_am.log --timeout 290000
+name: AquaNode morning
+version: 1
+steps:
+  - wait-serial: '[reading]'
+  - write-serial: "time 2026-11-30 07:59\n"
+  - wait-serial: '[event] fed schedule 08:00'
+  - delay: 4000ms
+  - write-serial: "pump on\n"
+  - wait-serial: '[pump] ON'
+  - delay: 12000ms
+  - set-control:
+      part-id: temp
+      control: temperature
+      value: 29
+  - delay: 12000ms
+  - write-serial: "pump off\n"
+  - wait-serial: '[pump] OFF'
+  - delay: 3000ms
