@@ -2,6 +2,20 @@
 // ===== Everything hardware-specific lives here. Update at Thursday T0 after identifying modules. =====
 #include "secrets.h"
 
+// ---- Wokwi simulator build (pio run -e wokwi). See firmware/wokwi/README.md ----
+#ifndef AQUANODE_WOKWI
+#define AQUANODE_WOKWI 0
+#endif
+#ifndef AQUANODE_WOKWI_CLOUD
+#define AQUANODE_WOKWI_CLOUD 0     // 1 = the simulated board also talks to the real broker
+#endif
+#if AQUANODE_WOKWI
+#undef  WIFI_SSID
+#undef  WIFI_PASSWORD
+#define WIFI_SSID     "Wokwi-GUEST" // the simulator's own open Wi-Fi
+#define WIFI_PASSWORD ""
+#endif
+
 #define DEVICE_ID   "bench-01"
 #define FW_VERSION  "0.3.0-mqtt"
 #define TZ_INFO "PHT-8"            // POSIX TZ string for UTC+8 (Philippines)
@@ -16,7 +30,11 @@
 #define ENABLE_PH         (!AQUANODE_DEMO_READINGS)
 #define ENABLE_PUMP       (!AQUANODE_DEMO_READINGS)
 #define ENABLE_FEEDER     (!AQUANODE_DEMO_READINGS)
+#if AQUANODE_WOKWI
+#define ENABLE_CLOUD      AQUANODE_WOKWI_CLOUD
+#else
 #define ENABLE_CLOUD      1        // 0 = offline, Serial only (T8 Integration I)
+#endif
 
 // ---- Pins: follow AquaNode_Schematic_v1 (KiCad) except the relay, see below ----
 // Analog sensors stay on ADC1 (GPIO32-39), because ADC2 stops working when WiFi is on.
@@ -32,7 +50,7 @@
 #define PUMP_ON_LEVEL   LOW
 #define PUMP_OFF_LEVEL  HIGH
 // 1 = open-drain: Start pulls GPIO 26 to GND, Stop releases it (the relay module pulls IN up to its own
-// VCC). Stops the module's 5 V from back-feeding into the 3.3 V pin, which can leave the relay half on.
+// VCC). Wire the module's VCC to the ESP32 3.3V pin: on 5V the released pin still left the relay LED dimly on.
 // Set 0 for a bare NPN driver (needs a real HIGH to switch on).
 #define PUMP_OPEN_DRAIN 1
 

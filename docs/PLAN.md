@@ -120,10 +120,10 @@ Use the raw pH volts in buffer solutions for the T14 calibration.
 | pH module | 5V | analog out → **voltage divider** (10kΩ/20kΩ) → GPIO35 (R3/R2) | ADC1 only (ADC2 dies with WiFi) |
 | Turbidity module | 5V | analog out → **voltage divider** (10kΩ/20kΩ) → GPIO34 (R4/R5) | ADC1 only |
 | DS18B20 module | **3.3V** (not 5V) | data → GPIO25 | 4.7kΩ pull-up DQ→3.3V (R1); a module board already has it |
-| Relay module | 5V | IN → GPIO26 | check active-LOW vs HIGH. The schematic drives a bare relay via NPN from IO0: not used, IO0 is a boot pin |
+| Relay module | **3.3V** (ESP32 3V3 pin) | IN → GPIO26 | active-LOW, open-drain. On 5V the relay LED stayed dimly on after Stop. The schematic drives a bare relay via NPN from IO0: not used, IO0 is a boot pin |
 | Pump | own supply via relay COM/NO | — | never run dry |
 | Servo (SGD90-360, continuous) | **external 5V** | PWM → GPIO13 | not from ESP32 3.3V pin |
-| Power bank (via USB breakout) | 5V rail for pump, servo, relay, pH, turbidity | — | buck converter not used on the bench; GND common with ESP32 |
+| Power bank (via USB breakout) | 5V rail for pump, servo, pH, turbidity | — | buck converter not used on the bench; GND common with ESP32 |
 
 **All grounds common.** Measure a module's analog output with a multimeter before connecting it to the ESP32 if unsure of its range.
 

@@ -14,14 +14,15 @@ Small parts (sections 2–4) are being bought by Carl.
 | ✅ | 5V waterproof mini pump + tubes | Switched by the relay; must always be **under water** when running |
 | ✅ | DIYMore pH probe + module (PH-4502C type) | 5V; use the **PO** pin; output goes through a divider |
 | ✅ | Turbidity probe + module (B0G4MDZW62) | 5V; analog output goes through a divider; if the board has an A/D switch, set it to **A** |
-| ✅ | 3.3V–5V relay module (Carl brings) | VCC = 5V, IN = GPIO26 |
-| ✅ | Buck converter (Carl has it) | **Not used** in the Bench Prototype; the power bank already gives 5V. Kept for Final Assembly |
+| ✅ | 3.3V–5V relay module (Carl brings) | **VCC = ESP32 3.3V** (not 5V), IN = GPIO26. On 5V the relay LED only dimmed when the pump was stopped |
+| 🛒 | Small DC fan for the Component Box (12 V assumed, check the sticker) | Final Assembly only. Always on: plugs into the PCB's 12 V fan header, no GPIO. Moves damp air out of the box |
+| 🚚 | Buck converter: LM2596 module with voltmeter display (about 66 × 36 × 20 mm, IN/OUT screw terminals, 4 × M3 holes) | Final Assembly: **screwed to the Component Box beside the PCB**, not on it. 12 V in, set to 5.0 V out before connecting anything. Carl's current one looks burnt at IN−: test only, a replacement is coming |
 
 ## 2. Power
 
 | ✓ | Item | Qty | Why |
 |---|---|---|---|
-| 🛒 | **Power bank**, 2 USB ports, **2A or more** per port; ideally has a low-current / "always on" mode | 1 | The 5V supply for the pump, servo, relay and the pH/turbidity modules. No cutting or soldering |
+| 🛒 | **Power bank**, 2 USB ports, **2A or more** per port; ideally has a low-current / "always on" mode | 1 | The 5V supply for the pump, servo and the pH/turbidity modules. No cutting or soldering |
 | 🛒 | **USB-A male to screw-terminal / pin breakout** (or "USB to Dupont" 5V cable) | 1 | Plugs into the power bank and brings 5V + GND to the breadboard rails, with no cutting |
 | 🛒 | **DC barrel connector, FEMALE, with screw terminals** (sold as "DC power balun" for CCTV, 5.5 × 2.1 mm) | 2 | Carl's pick for the wall adapter's round plug. Plug the adapter in and screw two wires into + and −, with no soldering. Check with the multimeter that + really is positive before connecting. Replaces the USB breakout once a wall adapter is used, including on the bench |
 | 🛒 | Electrolytic capacitor **470–1000µF, 16V or more** | 1–2 | Across the 5V rail, so the servo/pump starting doesn't reset the ESP32 |
@@ -81,17 +82,17 @@ Note for whoever designs the print: the servo **spins continuously** and a porti
 ## Power layout (bench)
 
 ```
-Laptop USB ──► ESP32 (3.3V pin ──► DS18B20 module)
-Power bank ──► USB breakout ──► 5V rail ──┬─► relay VCC ──► relay COM/NO ──► pump (+1N4007 across it)
+Laptop USB ──► ESP32 (3.3V pin ──► DS18B20 module, relay module VCC)
+Power bank ──► USB breakout ──► 5V rail ──┬─► relay COM/NO ──► pump (+1N4007 across it)
                                            ├─► servo red
                                            ├─► pH module VCC, turbidity module VCC
                                            └─► 470–1000µF capacitor to GND (long leg = +)
 ALL GNDs joined: ESP32 GND ↔ breakout GND ↔ every module GND
 ```
 
-- **Final Assembly power (2026-11-27):** a **wall adapter with a round (barrel) plug** replaces the power bank, through the female DC connector above. On the PCB: barrel jack → buck converter → 5V/GND (Carl's plan). Unlike a power bank, it doesn't run flat or switch itself off. **Still open: adapter voltage.**
-  - **12 V (2 A):** the buck must be set to **5.0 V with the multimeter before anything is connected**. 12 V must never reach the 5V rail directly.
-  - **5 V 3 A:** the buck can't be used, because it needs about 7 V or more in. The adapter goes straight to the 5V rail.
+- **Final Assembly power (2026-11-27):** a **wall adapter with a round (barrel) plug** replaces the power bank, through the female DC connector above. On the PCB: barrel jack → buck converter → 5V/GND (Carl's plan). Unlike a power bank, it doesn't run flat or switch itself off. **Decided 2026-11-29: 12 V (2 A) adapter + buck.**
+  - The buck must be set to **5.0 V with the multimeter before anything is connected**. 12 V must never reach the 5V rail directly.
+  - (Not chosen: a 5 V 3 A adapter straight to the 5V rail, which leaves no 12 V for anything else.)
 
   Once the laptop is unplugged, the ESP32 also runs from this 5V.
 - Never connect the power bank's 5V to the ESP32's 5V/VIN pin while the laptop USB is also plugged in.
