@@ -15,7 +15,7 @@ Small parts (sections 2–4) are being bought by Carl.
 | ✅ | DIYMore pH probe + module (PH-4502C type) | 5V; use the **PO** pin; output goes through a divider |
 | ✅ | Turbidity probe + module (B0G4MDZW62) | 5V; analog output goes through a divider; if the board has an A/D switch, set it to **A** |
 | ✅ | 3.3V–5V relay module (Carl brings) | **VCC = ESP32 3.3V** (not 5V), IN = GPIO26. On 5V the relay LED only dimmed when the pump was stopped |
-| 🛒 | Small DC fan for the Component Box. **NOT FINAL:** 40 × 40 × 10 mm, 12 V assumed until the group-chat Shopee pick is confirmed (box holes depend on it) | Final Assembly only. Always on: plugs into the PCB's 12 V fan header, no GPIO. Moves damp air out of the box |
+| 🛒 | **"4010" DC fan, 40 × 40 × 10 mm, 12 V**, 2-wire, for the Component Box (decided 2026-11-29). Not the 120 × 120 × 25 mm (12025) fan from the group chat: it does not fit the box | Final Assembly only. Always on: plugs into the PCB's 12 V fan header, no GPIO. Moves damp air out of the box |
 | 🚚 | Buck converter: LM2596 module with voltmeter display (about 66 × 36 × 20 mm, IN/OUT screw terminals, 4 × M3 holes) | Final Assembly: **screwed to the Component Box beside the PCB**, not on it. 12 V in, set to 5.0 V out before connecting anything. Carl's current one looks burnt at IN−: test only, a replacement is coming |
 
 ## 2. Power

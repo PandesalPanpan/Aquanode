@@ -62,7 +62,7 @@ NF = "NOT FINAL - "
 bw, bh, bd = DM.BUCK_SIZE
 items.append(box(NF + f"Buck {bw:g}x{bh:g}x{bd:g} (not measured)", 5.0, INSIDE["y0"] + 6.0, 30.0, bw, bd, bh))
 fs, ft = DM.FAN_SIZE
-items.append(box(NF + f"Fan {fs:g} mm (assumed)", INSIDE["x0"], 35.0 - fs / 2, DM.FAN_CENTRE_Z - fs / 2, ft, fs, fs))
+items.append(box(f"Fan 4010, 12 V ({fs:g}x{fs:g}x{ft:g})", INSIDE["x0"], 35.0 - fs / 2, DM.FAN_CENTRE_Z - fs / 2, ft, fs, fs))
 # Modules on the inside of the front wall (Y 67.6), components facing back
 FW = INSIDE["y1"]
 items.append(box(NF + "pH board 42x32x20", 16.0, FW - 20.0, 75.0, 42.0, 20.0, 32.0))

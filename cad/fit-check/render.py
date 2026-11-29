@@ -23,7 +23,7 @@ COLORS = {
     "bolts": (0.75, 0.75, 0.75, 1), "draft_posts": (0.9, 0.8, 0.1, 1),
 }
 # NOT FINAL parts get yellow/black caution stripes so nobody mistakes them for measured parts
-NOT_FINAL = {"buck", "fan", "modules_front", "draft_posts"}
+NOT_FINAL = {"buck", "modules_front", "draft_posts"}
 
 
 def reset():

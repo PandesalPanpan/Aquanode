@@ -1,7 +1,7 @@
 # Component Box
 
 > [!WARNING]
-> **NOT FINAL sizes in this design:** the buck's screw posts (hole positions guessed), the fan (40 mm assumed; the group-chat Shopee link isn't confirmed), and the pH, turbidity, relay and DS18B20 board sizes (typical sizes, not measured). In the pictures they are **yellow/black striped with red labels**. Change them in `cad/component-box/draft_mounts.py` (buck, fan) and `cad/fit-check/build_fit_check.py` (boards).
+> **NOT FINAL sizes in this design:** the buck's size and screw posts (hole positions guessed), and the pH, turbidity, relay and DS18B20 board sizes (typical sizes, not measured). In the pictures they are **yellow/black striped with red labels**. Change them in `cad/component-box/draft_mounts.py` (buck) and `cad/fit-check/build_fit_check.py` (boards).
 
 This is a small box for the electronics. It **hangs on the tank's long glass wall** using two glass clips, which work like the hook on the Feeder's main body. The **lid lifts off**. The tank is about 400 × 200 mm and 350–400 mm tall.
 
@@ -35,7 +35,7 @@ Hardware:
 
 - **PCB:** 4 posts on the back wall, 8 mm tall, at the PCB's corner holes (board mounted upside down, see `cad/fit-check/`). M3 self-tapping screws into 2.5 mm pilot holes; the holes stop inside the post and never open on the glass side.
 - **Buck:** 4 posts, 6 mm tall, low on the left of the back wall. Hole positions are **guessed** (3 mm in from each corner of a 66 × 36 board): measure the replacement buck and change `POSTS`.
-- **Fan:** 4 M3 through-holes in the left end wall around the vents, for a **40 mm fan (assumed)**, 32 mm hole spacing.
+- **Fan:** 4 M3 through-holes in the left end wall around the vents, for the decided **4010 fan (40 × 40 × 10 mm, 12 V)**, 32 mm hole spacing.
 - Small boards (pH, turbidity, relay, DS18B20): double-sided foam tape on the inside of the front wall.
 
 ## Before printing

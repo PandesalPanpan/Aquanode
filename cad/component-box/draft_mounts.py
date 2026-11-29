@@ -12,7 +12,8 @@ PCB_POSTS = [(x, z, 8.0) for x in (79.0, 171.0) for z in (31.5, 108.5)]
 BUCK_SIZE = (66.0, 36.0, 22.0)          # NOT FINAL (not measured)
 BUCK_POSTS = [(x, z, 6.0) for x in (8.0, 68.0) for z in (33.0, 63.0)]
 
-# Fan: NOT FINAL. Group-chat link (Shopee) not confirmed; 40 x 40 x 10 mm assumed, 32 mm hole spacing.
-FAN_SIZE = (40.0, 10.0)                 # NOT FINAL: side, thickness
-FAN_HOLE_PITCH = 32.0                   # NOT FINAL
+# Fan: DECIDED 2026-11-29: "4010" fan, 40 x 40 x 10 mm, 12 V (runs from the 12 V adapter, before the buck).
+# 40 mm fans use a standard 32 mm hole spacing. (The 120 x 120 x 25 mm fan from the group chat does not fit.)
+FAN_SIZE = (40.0, 10.0)                 # side, thickness
+FAN_HOLE_PITCH = 32.0
 FAN_CENTRE_Z = 93.0                     # over the vents on the left end wall; Y centre = box depth / 2

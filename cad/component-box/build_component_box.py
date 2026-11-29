@@ -191,7 +191,7 @@ for stem, sh, qty, how in prints:
 lines += ["", "HARDWARE",
           f"  4 x M3 x 10 mm bolt + 4 x M3 nut (bolt head inside the box, nut in the clip's hex pocket)",
           "  8 x M3 x 8 mm self-tapping screw (4 PCB, 4 buck) into the back-wall posts   <-- buck posts NOT FINAL",
-          "  4 x M3 x 12 mm bolt + nut for the fan on the left end wall   <-- NOT FINAL: 40 mm fan assumed",
+          "  4 x M3 x 16 mm bolt + nut for the 4010 fan (40 x 40 x 10 mm, 12 V) on the left end wall",
           "  Double-sided foam tape for the pH, turbidity, relay and DS18B20 boards (front wall)",
           f"  {len(HOLE_USES)} x 16 mm rubber grommet (optional) for the floor holes: {', '.join(HOLE_USES)}",
           "", f"Inside: {box_w - 2 * wall:g} x {box_d - 2 * wall:g} x {box_h - floor:g} mm. "
