@@ -28,6 +28,13 @@ Hardware:
 - **Lid.** It has a lip that drops inside the walls, and a finger notch on the front edge for lifting it.
 - **Space inside.** 175 × 65 × 117 mm. That's room for the ESP32, the relay, and the pH, turbidity and DS18B20 boards. The power bank stays outside.
 
+## Mounting (DRAFT, not final)
+
+- **PCB:** 4 posts on the back wall, 8 mm tall, at the PCB's corner holes (board mounted upside down, see `cad/fit-check/`). M3 self-tapping screws into 2.5 mm pilot holes; the holes stop inside the post and never open on the glass side.
+- **Buck:** 4 posts, 6 mm tall, low on the left of the back wall. Hole positions are **guessed** (3 mm in from each corner of a 66 × 36 board): measure the replacement buck and change `POSTS`.
+- **Fan:** 4 M3 through-holes in the left end wall around the vents, for a **40 mm fan (assumed)**, 32 mm hole spacing.
+- Small boards (pH, turbidity, relay, DS18B20): double-sided foam tape on the inside of the front wall.
+
 ## Before printing
 
 - **`glass_gap`:** the glass thickness + 0.4 mm. It's 6.4 mm by default, the same as the Feeder. If the glass is thinner, stick foam tape inside the clip.

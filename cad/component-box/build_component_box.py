@@ -95,6 +95,22 @@ bolt_zs = (box_h - clip_t - clip_plate_h / 2 + bolt_pitch / 2,
 for x in clip_xs:
     for z in bolt_zs:
         box = box.cut(ycyl(bolt_d, x, z, -1, wall + 2))
+
+# --- DRAFT mounting (not final: positions come from cad/fit-check, module sizes not measured) ---
+# Screw posts on the inside of the back wall. M3 self-tapping screw into a 2.5 mm pilot hole.
+# PCB: its 4 corner holes, board upside down, 8 mm off the wall (pcb/build_pcb.py + cad/fit-check).
+# Buck: 4 corner holes, GUESSED 3 mm in from each corner of a 66 x 36 board: measure the new one.
+POST_D, PILOT_D = 7.0, 2.5
+POSTS = ([(x, z, 8.0) for x in (79.0, 171.0) for z in (31.5, 108.5)] +      # PCB, 8 mm posts
+         [(x, z, 6.0) for x in (8.0, 68.0) for z in (33.0, 63.0)])          # buck, 6 mm posts
+for x, z, h in POSTS:
+    box = box.fuse(ycyl(POST_D, x, z, wall - 0.01, h + 0.01))
+    box = box.cut(ycyl(PILOT_D, x, z, wall + 0.6, h))      # blind: never opens on the glass side
+# Fan (40 mm assumed, hole spacing 32 mm) on the left end wall over the vents: 4 x M3 through-holes.
+FAN_C, FAN_PITCH = (box_d / 2, 93.0), 32.0                 # (y, z) centre
+for dy in (-FAN_PITCH / 2, FAN_PITCH / 2):
+    for dz in (-FAN_PITCH / 2, FAN_PITCH / 2):
+        box = box.cut(Part.makeCylinder(bolt_d / 2, wall + 2, V(-1, FAN_C[0] + dy, FAN_C[1] + dz), V(1, 0, 0)))
 box = box.removeSplitter()
 
 # Lid: plate + lip that drops inside the walls.
@@ -177,6 +193,9 @@ for stem, sh, qty, how in prints:
                  f"{sh.Volume / 1000:.1f} cm3, {how}")
 lines += ["", "HARDWARE",
           f"  4 x M3 x 10 mm bolt + 4 x M3 nut (bolt head inside the box, nut in the clip's hex pocket)",
+          "  DRAFT: 8 x M3 x 8 mm self-tapping screw (4 PCB, 4 buck) into the back-wall posts",
+          "  DRAFT: 4 x M3 x 12 mm bolt + nut for a 40 mm fan on the left end wall",
+          "  Double-sided foam tape for the pH, turbidity, relay and DS18B20 boards (front wall)",
           f"  {len(HOLE_USES)} x 16 mm rubber grommet (optional) for the floor holes: {', '.join(HOLE_USES)}",
           "", f"Inside: {box_w - 2 * wall:g} x {box_d - 2 * wall:g} x {box_h - floor:g} mm. "
           f"Glass gap {glass_gap:g} mm (fits glass up to {glass_gap - 0.4:g} mm; foam tape if thinner)."]

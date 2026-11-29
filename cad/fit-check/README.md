@@ -10,7 +10,7 @@ Placement:
 - **Buck** low on the back wall, left. **Fan** (40 mm assumed) on the left end wall, over the vents.
 - **pH, turbidity, relay and DS18B20 boards** on the inside of the front wall, ~20 mm in front of the ESP32 for cables.
 
-Not in the box CAD yet: posts or holes to screw the PCB, buck and fan to. Double-sided foam tape works for the small boards.
+The box now has DRAFT screw posts for the PCB and buck and fan holes (see `cad/component-box/README.md`); small boards use foam tape.
 
 Rebuild (after `pcb/export.sh`):
 ```
