@@ -1,5 +1,8 @@
 # Component Box
 
+> [!WARNING]
+> **NOT FINAL sizes in this design:** the buck's screw posts (hole positions guessed), the fan (40 mm assumed; the group-chat Shopee link isn't confirmed), and the pH, turbidity, relay and DS18B20 board sizes (typical sizes, not measured). In the pictures they are **yellow/black striped with red labels**. Change them in `cad/component-box/draft_mounts.py` (buck, fan) and `cad/fit-check/build_fit_check.py` (boards).
+
 This is a small box for the electronics. It **hangs on the tank's long glass wall** using two glass clips, which work like the hook on the Feeder's main body. The **lid lifts off**. The tank is about 400 × 200 mm and 350–400 mm tall.
 
 ![Hanging on the glass](preview_front.png) ![Back, showing the clips](preview_back_clips.png)

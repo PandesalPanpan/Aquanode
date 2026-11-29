@@ -20,8 +20,10 @@ COLORS = {
     "box": (0.42, 0.47, 0.50, 1), "box_cut": (0.42, 0.47, 0.50, 1),
     "pcb": (0.10, 0.45, 0.22, 1), "esp32": (0.08, 0.08, 0.10, 1), "usb": (0.85, 0.85, 0.85, 1),
     "buck": (0.10, 0.30, 0.75, 1), "fan": (0.20, 0.20, 0.22, 1), "modules_front": (0.80, 0.25, 0.15, 1),
-    "bolts": (0.75, 0.75, 0.75, 1),
+    "bolts": (0.75, 0.75, 0.75, 1), "draft_posts": (0.9, 0.8, 0.1, 1),
 }
+# NOT FINAL parts get yellow/black caution stripes so nobody mistakes them for measured parts
+NOT_FINAL = {"buck", "fan", "modules_front", "draft_posts"}
 
 
 def reset():
@@ -47,7 +49,23 @@ def load(name):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes["Principled BSDF"]
-    bsdf.inputs["Base Color"].default_value = COLORS[name]
+    if name in NOT_FINAL:
+        nt = mat.node_tree
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        wave = nt.nodes.new("ShaderNodeTexWave")
+        wave.wave_type = "BANDS"
+        wave.bands_direction = "DIAGONAL"
+        wave.inputs["Scale"].default_value = 0.12
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.interpolation = "CONSTANT"
+        ramp.color_ramp.elements[0].color = (0.02, 0.02, 0.02, 1)
+        ramp.color_ramp.elements[1].position = 0.5
+        ramp.color_ramp.elements[1].color = (1.0, 0.78, 0.0, 1)
+        nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
+        nt.links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
+        nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    else:
+        bsdf.inputs["Base Color"].default_value = COLORS[name]
     bsdf.inputs["Roughness"].default_value = 0.6
     ob.data.materials.append(mat)
     return ob
@@ -98,9 +116,9 @@ def render(view, groups, cam_loc, target, lens):
 
 
 # Top: lid off, looking straight down (Y = away from the glass points down the image)
-render("top", ["box", "pcb", "esp32", "usb", "buck", "fan", "modules_front", "bolts"],
+render("top", ["box", "pcb", "esp32", "usb", "buck", "fan", "modules_front", "draft_posts", "bolts"],
        (90, 35, 520), (90, 35, 0), 95)
 # Front: front wall cut away, looking at the back wall from the room side, a little from above
-render("front", ["box_cut", "pcb", "esp32", "usb", "buck", "fan", "bolts"],
+render("front", ["box_cut", "pcb", "esp32", "usb", "buck", "fan", "draft_posts", "bolts"],
        (90, 330, 190), (90, 20, 60), 38)
 print("rendered")
