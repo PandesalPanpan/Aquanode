@@ -69,11 +69,12 @@ PARAMS = {
     "clip_t": 4.5,         # clip plate thickness (Feeder: 4.5)
     "clip_w": 24.0,        # clip width along the glass
     "clip_plate_h": 50.0,  # plate bolted to the box's back, measured down from the top of the glass
-    "box_drop": -4.5,      # how far the box's top is BELOW the top of the glass; -clip_t puts the box's top
-                           # level with the clips' tops
+    "box_drop": -14.5,     # how far the box's top is BELOW the top of the glass (negative: above it). -14.5:
+                           # the clips' tops are 10 mm under the box's top, so the plant container can rest
+                           # partly on the box's top
     "hook_len": 50.0,      # inner plate inside the tank
     "lead_in": 1.5,        # chamfer on the plates' bottom inner edges so the clip slides onto the glass
-    "clip_inset": 22.0,    # clip centre from each end of the box (keeps both clips on the 4 in glass)
+    "clip_inset": 28.0,    # clip centre from each end of the box (keeps both clips on the 4 in glass)
     "tank_w": 101.6,       # width of the tank's glass wall the box hangs on
     "bolt_d": 3.4,         # M3 clearance
     "bolt_pitch": 22.0,    # two bolts per clip, one above the other
@@ -591,7 +592,8 @@ def _publish(app, design, existing):
     lines += ["", f"Outside: {W:g} x {D:g} x {H:g} mm without the door. "
               f"Inside: {W - 2 * t:g} x {D - t:g} x {H - 2 * t:g} mm.",
               f"Glass gap {glass_gap:g} mm (fits glass up to {glass_gap - 0.4:g} mm; foam tape if thinner). "
-              f"The clips' tops are level with the box's top ({clip_t:g} mm above the glass). The box's bottom is "
+              f"The clips' tops are {-box_drop - clip_t:g} mm under the box's top; the box's top is {-box_drop:g} mm above "
+              f"the glass and its bottom "
               f"{H + box_drop:g} mm below the top of the glass; the clips reach {clip_plate_h:g} mm down "
               f"the box's back and {hook_len:g} mm down inside the tank."]
     text = "\n".join(lines)
