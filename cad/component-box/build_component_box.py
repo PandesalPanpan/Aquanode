@@ -67,7 +67,9 @@ PARAMS = {
     "glass_gap": 6.4,      # MEASURE: glass thickness + 0.4
     "clip_t": 4.5,         # clip plate thickness (Feeder: 4.5)
     "clip_w": 24.0,        # clip width along the glass
-    "clip_plate_h": 40.0,  # plate bolted to the box's back
+    "clip_plate_h": 50.0,  # plate bolted to the box's back, measured down from the top of the glass
+    "box_drop": 5.0,       # the box's top sits this far BELOW the top of the glass, so the plant container
+                           # resting on the tank's rim can overhang the box (only the thin clip tops are under it)
     "hook_len": 40.0,      # inner plate inside the tank
     "lead_in": 1.5,        # chamfer on the plates' bottom inner edges so the clip slides onto the glass
     "clip_inset": 22.0,    # clip centre from each end of the box (keeps both clips on the 4 in glass)
@@ -174,7 +176,11 @@ def rects_gap(a, b):
 
 # --- Layout and checks --------------------------------------------------------------------------
 clip_xs = (clip_inset, W - clip_inset)
-bolt_zs = (H - clip_t - clip_plate_h / 2 + bolt_pitch / 2, H - clip_t - clip_plate_h / 2 - bolt_pitch / 2)
+glass_top = H + box_drop                                   # the top of the glass, in the box's frame
+# Bolts in the middle of where the clip's plate overlaps the back panel (which runs from t to H - t).
+_lap = (max(glass_top - clip_plate_h, t), H - t)
+bolt_zs = ((_lap[0] + _lap[1]) / 2 + bolt_pitch / 2, (_lap[0] + _lap[1]) / 2 - bolt_pitch / 2)
+assert bolt_zs[0] + nut_af / 2 + 1 <= _lap[1] and bolt_zs[1] - nut_af / 2 - 1 >= _lap[0],     "the clip bolts don't fit on the back panel; make clip_plate_h longer"
 assert clip_xs[1] - clip_xs[0] + clip_w <= tank_w - 4, "the clips don't both fit on the tank's glass"
 
 side_back_cleats = [(t, t + cleat_in, z - cleat_l / 2, z + cleat_l / 2) for z in SIDE_BACK_Z] + \
@@ -375,10 +381,10 @@ def hex_prism(xc, zc, y0, y1, af):
 
 def make_clip(xc):
     """Inverted-U hook: plate on the box's back, bridge over the glass, inner plate down into the tank.
-    The bridge's top is level with the box's top edge."""
-    x0, x1, top = xc - clip_w / 2, xc + clip_w / 2, H
+    The bridge sits on the glass, box_drop + clip_t above the box's top edge."""
+    x0, x1, top = xc - clip_w / 2, xc + clip_w / 2, glass_top + clip_t
     g, tt = glass_gap, clip_t
-    zb = top - tt - clip_plate_h
+    zb = glass_top - clip_plate_h
     clip = union(box(x0, -tt, zb, x1, 0, top),
                  box(x0, -(2 * tt + g), top - tt, x1, -tt, top),
                  box(x0, -(2 * tt + g), top - tt - hook_len, x1, -(tt + g), top))
@@ -575,7 +581,9 @@ def _publish(app, design, existing):
     lines += ["", f"Outside: {W:g} x {D:g} x {H:g} mm without the door. "
               f"Inside: {W - 2 * t:g} x {D - t:g} x {H - 2 * t:g} mm.",
               f"Glass gap {glass_gap:g} mm (fits glass up to {glass_gap - 0.4:g} mm; foam tape if thinner). "
-              f"The box hangs {H - clip_t:g} mm below the top of the glass."]
+              f"The box's top is {box_drop:g} mm below the top of the glass (room for the plant container "
+              f"above), and its bottom {H + box_drop:g} mm below it. The clips stick up {clip_t:g} mm "
+              "above the glass."]
     text = "\n".join(lines)
     with open(os.path.join(OUT, "parts.txt"), "w", encoding="utf-8") as f:
         f.write(text + "\n")
