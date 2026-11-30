@@ -111,7 +111,7 @@ def main():
         Image.alpha_composite(im, ov).convert("RGB").save(os.path.join(OUT, f"{i + 1:04d}.png"))
     mp4 = os.path.join(HERE, "aquanode_replay.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(OUT, "%04d.png"),
-                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", mp4], check=True)
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", mp4], check=True)
     print("wrote", mp4)
 
 
