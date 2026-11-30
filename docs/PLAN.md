@@ -102,7 +102,7 @@ General rule: **upload the full firmware once, then wire one component at a time
 | T13 | Resilience | Unplug router for 1 min | local schedule keeps running; data resumes after reconnect |
 | T15 | Wi-Fi Setup Mode (after T9) | No saved Wi-Fi, or hold BOOT 3 s after startup → ESP32 opens `AquaNode-Setup`; phone joins, picks the 2.4 GHz network, enters password | ESP32 joins the new Wi-Fi and keeps it after a reboot; a router outage (T13) never opens Setup Mode |
 | T16 | Stretch: Alert push | Dashboard installed on a phone (iPhone: iOS 16.4+, added to Home Screen); allow notifications; make water cloudy | phone shows the turbidity Alert with the app closed. Console prep done: FCM API (V1) enabled, Web Push key in `web/push-config.json`; still needs a service-account key for the bridge + the code |
-| T14 | Stretch: calibration | Turbidity clear-water baseline (`cal turbidity`, do it before T12), servo portion size (pH buffers skipped; pH stays uncalibrated) | values saved in `config.h` |
+| T14 | Stretch: calibration | Dashboard → Calibrate the sensors: clarity in clear water (before T12), pH with 6.86 and 4.01 buffers if the group has them, feeder seconds per portion (Settings → Feeder). Serial Monitor: `cal`, `cal turbidity`, `cal ph <buffer>`, `cal reset` | Calibration saved in the ESP32's flash; feeder seconds in Settings |
 
 T12 is the strongest tutorial moment, so film it carefully.
 

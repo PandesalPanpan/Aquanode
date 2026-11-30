@@ -1,14 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { connect } from 'mqtt';
 import { DEVICE_ID } from '../web/src/data/defaults.js';
+import { CAL_COMMANDS, CAL_MAX_AGE_MS } from '../web/src/data/calibration.js';
 
 export const BASE = 'aquanode/' + DEVICE_ID + '/';
 export const COMMAND_MAX_AGE_MS = 5 * 60_000;
-export const COMMAND_TYPES = new Set(['pump_on', 'pump_off', 'feed_now']);
+export const COMMAND_TYPES = new Set(['pump_on', 'pump_off', 'feed_now', ...CAL_COMMANDS]);
 export const COMMAND_RESULTS = new Set(['done', 'expired', 'uncertain', 'failed']);
 export const validId = (id) => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,24}$/.test(id);
-export function expired(ts, now = Date.now()) {
-  return !Number.isSafeInteger(ts) || now - ts >= COMMAND_MAX_AGE_MS || ts - now > 30_000;
+// type is optional: Calibration Commands expire after CAL_MAX_AGE_MS instead of COMMAND_MAX_AGE_MS.
+export function expired(ts, now = Date.now(), type = '') {
+  const maxAge = type.startsWith('cal_') ? CAL_MAX_AGE_MS : COMMAND_MAX_AGE_MS;
+  return !Number.isSafeInteger(ts) || now - ts >= maxAge || ts - now > 30_000;
 }
 
 export function connectMqtt(role) {

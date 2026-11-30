@@ -4,7 +4,8 @@ export const DEVICE_ID = 'bench-01';
 export const DEFAULT_SETTINGS = {
   readingIntervalSec: 10,
   pump: { enabled: true, onMin: 15, offMin: 45 },
-  feed: { enabled: true, times: ['08:00', '18:00'], portion: 2, skipIfTurbid: true },
+  // spinSec: how long the feeder screw turns for a small / medium / large portion. stopUs: the servo's "stop" pulse.
+  feed: { enabled: true, times: ['08:00', '18:00'], portion: 2, skipIfTurbid: true, spinSec: [3, 3, 3], stopUs: 1500 },
   safe: {
     ph: { min: 6.8, max: 7.6 },
     tempC: { min: 22, max: 28 },
@@ -21,6 +22,23 @@ export function cleanIntervalSec(value) {
   if (value == null || value === '' || !Number.isFinite(n)) return READING_INTERVAL.fallback;
   return Math.min(READING_INTERVAL.max, Math.max(READING_INTERVAL.min, n));
 }
+
+// Feeder tuning limits. The firmware applies the same ones (SPIN_MS_* and STOP_US_* in config.h).
+export const SPIN_SEC = { min: 0.3, max: 20, fallback: 3 };
+export const STOP_US = { min: 1400, max: 1600, fallback: 1500 };
+
+const clampOr = (value, { min, max, fallback }, digits) => {
+  const n = Number(value);
+  if (value == null || value === '' || !Number.isFinite(n)) return fallback;
+  const f = 10 ** digits;
+  return Math.min(max, Math.max(min, Math.round(n * f) / f));
+};
+// Seconds per portion, to 0.1 s; three values (small, medium, large).
+export function cleanSpinSec(list) {
+  const arr = Array.isArray(list) ? list : [];
+  return [0, 1, 2].map((i) => clampOr(arr[i], SPIN_SEC, 1));
+}
+export const cleanStopUs = (value) => clampOr(value, STOP_US, 0);
 
 export const METRICS = [
   { key: 'ph', label: 'pH', unit: '', digits: 2 },

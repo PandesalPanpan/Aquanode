@@ -23,8 +23,10 @@ Slider starting values: pH 460 ≈ pH 6.9 (Wokwi's ESP32 ADC reads ~13% high, so
    `wokwi-cli mcp` starts an MCP server so Claude can drive the simulation.
 4. **Automatic test:** `wokwi-cli . --scenario wokwi/smoke.test.yaml --timeout 60000` boots the board, checks the relay pin for `pump on` / `pump off`, feeds once, and changes the temperature live. Passed 2026-11-29.
 
-5. **A day, for the video replay:** `day_am.test.yaml` (08:00 feed fires by itself, pump, warm water) and `day_pm.test.yaml` (cloudy water, 18:00 feed skipped). Their logs drive `tools/replay/` (Blender video).
+5. **Calibration:** `wokwi-cli . --scenario wokwi/calibration.test.yaml --timeout 60000` calibrates turbidity in "clear water", fits pH from two buffers on the pH slider, and checks that bad measurements are refused and resets work. Passed 2026-11-30.
 
-The Serial console works as on the bench: `read`, `pump on`, `pump off`, `feed 1`, `help`.
+6. **A day, for the video replay:** `day_am.test.yaml` (08:00 feed fires by itself, pump, warm water) and `day_pm.test.yaml` (cloudy water, 18:00 feed skipped). Their logs drive `tools/replay/` (Blender video).
+
+The Serial console works as on the bench: `read`, `pump on`, `pump off`, `feed 1`, `cal`, `cal turbidity`, `cal ph 6.86`, `cal reset`, `help`.
 
 What it can't show: real analog effects (wrong dividers, noise, brown-outs). Those are checked in KiCad (`pcb/`).
