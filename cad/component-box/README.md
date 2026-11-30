@@ -6,7 +6,7 @@ This is the box for the electronics. It **hangs on the glass of the 4 × 4 inch 
 - **Separate panels.** Every side is its own flat part: floor, back, left side, right side and top, plus a small fan holder. They screw together, and each one prints flat without supports.
 - **Layers inside.** There's a layer for the **3 × 4 inch PCB**, a layer for the **relay module and DC-DC buck converter**, and space for wires around them.
 - **Vents.** Each side panel has 6 slots, 27 mm long, high on the panel (58–85 mm up).
-- **Fan.** A **40 mm DC fan** (4010: 40 × 40 × 10 mm) sits **outside** the left side panel (seen from the front), under the slots, in a fan holder that sticks out 13 mm. It's outside because inside there's no room next to the PCB. Its wire leaves through a notch in the holder's bottom wall, near the front, and goes into the box through a 5 mm hole just under it, next to the boards on the floor.
+- **Fan.** A **40 mm DC fan** (4010: 40 × 40 × 10 mm) sits **outside** the left side panel (seen from the front), under the slots, in a fan holder that sticks out 13 mm. It's outside because inside there's no room next to the PCB. Its wire leaves through a notch low in the holder's front wall and goes into the box through a 5 mm hole just in front of it, next to the boards on the floor.
 
 The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes are made there; see "Changing a size".
 
@@ -62,7 +62,7 @@ From the glass side forward (distance from the box's back):
    - floor to the back and both sides, screws from below
    - back to both sides, screws from behind
    - top to the back and both sides, screws from above
-4. Put the fan in the fan holder and screw both to the outside of the left side panel, with the fan's wire through the notch in the holder's bottom wall and the hole under it. Turn the fan so it blows air out of the box; cool air then comes in through the vents.
+4. Put the fan in the fan holder and screw both to the outside of the left side panel, with the fan's wire through the notch in the holder's front wall and the hole next to it. Keep the hinge leaf clear of that hole. Turn the fan so it blows air out of the box; cool air then comes in through the vents.
 5. Fit the door (separate design) with its hinges on the left side panel and its lock on the right side.
 
 ## How it works
