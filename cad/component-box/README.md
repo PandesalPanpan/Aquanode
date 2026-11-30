@@ -6,7 +6,7 @@ This is the box for the electronics. It **hangs on the glass of the 4 × 4 inch 
 - **Separate panels.** Every side is its own flat part: floor, back, left side, right side and top, plus a small fan holder. They screw together, and each one prints flat without supports.
 - **Layers inside.** There's a layer for the **3 × 4 inch PCB**, a layer for the **relay module and DC-DC buck converter**, and space for wires around them.
 - **Vents.** Each side panel has 6 slots, 27 mm long, high on the panel (58–85 mm up).
-- **Fan.** A **40 mm DC fan** (4010: 40 × 40 × 10 mm) sits **outside** the left side panel, under the slots, in a fan holder that sticks out 13 mm. It's outside because inside there's no room next to the PCB. Its wire goes into the box through a 5 mm hole behind the PCB.
+- **Fan.** A **40 mm DC fan** (4010: 40 × 40 × 10 mm) sits **outside** the right side panel (seen from the front), under the slots, in a fan holder that sticks out 13 mm. It's outside because inside there's no room next to the PCB. Its wire goes into the box through a 5 mm hole behind the PCB.
 
 The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes are made there; see "Changing a size".
 
@@ -43,7 +43,6 @@ Hardware:
 - Clips: 4 × M3 × 12 mm bolts and 4 × M3 nuts. The bolt head goes inside the box, and the nut drops into a hex pocket on the clip so nothing scratches the glass.
 - 4 × M3 × 12 mm self-tapping screws for the PCB.
 - 8 × M3 × 8 mm self-tapping screws for the relay module and the buck converter.
-- 3 small zip ties (up to 4 mm wide).
 
 ## Inside the box: layers
 
@@ -53,7 +52,7 @@ From the glass side forward (distance from the box's back):
 |---|---|---|
 | 0–35 | **PCB layer** | The 3 × 4 in PCB on 10 mm standoffs on the back panel, with its 4-inch side along the glass, facing the front. There's 20 mm of room for the parts on the PCB. Its screws are reached through the open front. Wires can also run in the 10 mm behind the PCB. |
 | 36–62 | **Component layer** | The **relay module** (50 × 26 mm) and the **buck converter** (43 × 21 mm) on 6 mm standoffs on the floor, side by side, right in front of the PCB's parts. Above them, there's about 60 mm of space for wires. |
-| 62–72 | Wire space | Along the open front, with 3 zip-tie anchors on the floor |
+| 62–72 | Wire space | Along the open front. The team adds its own wire holders after printing. |
 
 ## Putting it together
 
@@ -63,7 +62,7 @@ From the glass side forward (distance from the box's back):
    - floor to the back and both sides, screws from below
    - back to both sides, screws from behind
    - top to the back and both sides, screws from above
-4. Put the fan in the fan holder and screw both to the outside of the left side panel, with the fan's wire through the notch in the holder and the hole behind it. Turn the fan so it blows air out of the box; cool air then comes in through the vents.
+4. Put the fan in the fan holder and screw both to the outside of the right side panel, with the fan's wire through the notch in the holder and the hole behind it. Turn the fan so it blows air out of the box; cool air then comes in through the vents.
 5. Fit the door (separate design) with its hinges on the left side panel and its lock on the right side.
 
 ## How it works
@@ -81,7 +80,7 @@ From the glass side forward (distance from the box's back):
 
 ## Changing a size
 
-The model is built by `build_component_box.py`, a script that runs inside **Autodesk Fusion**. Edit `PARAMS`, `BACK_BOARDS`, `FLOOR_BOARDS` or `ANCHORS` at the top of the script. Before building anything, the script checks the layout and stops with a message if something doesn't fit. It checks that:
+The model is built by `build_component_box.py`, a script that runs inside **Autodesk Fusion**. Edit `PARAMS`, `BACK_BOARDS`, `FLOOR_BOARDS` or `ANCHORS` (zip-tie anchors on the floor, none for now) at the top of the script. `fan_on_left` puts the fan on the left side instead. Before building anything, the script checks the layout and stops with a message if something doesn't fit. It checks that:
 
 - both clips sit on the tank's glass
 - the PCB's standoffs clear the joint blocks
