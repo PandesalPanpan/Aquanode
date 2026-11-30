@@ -1,0 +1,32 @@
+# Wokwi scenario: boots the firmware and drives the pump and feeder from the Serial console.
+# Run: wokwi-cli . --scenario wokwi/smoke.test.yaml --timeout 60000
+name: AquaNode smoke test
+version: 1
+steps:
+  - wait-serial: '[reading]'
+  - write-serial: "pump on\n"
+  - wait-serial: '[pump] ON'
+  - delay: 300ms
+  - expect-pin:
+      part-id: relay
+      pin: IN
+      value: 0
+  - write-serial: "pump off\n"
+  - wait-serial: '[pump] OFF'
+  - delay: 300ms
+  - expect-pin:
+      part-id: relay
+      pin: IN
+      value: 1
+  - write-serial: "feed 1\n"
+  - wait-serial: '[event] fed'
+  - set-control:
+      part-id: temp
+      control: temperature
+      value: 31
+  - set-control:
+      part-id: turb
+      control: position
+      value: 300
+  - write-serial: "read\n"
+  - wait-serial: 'temp 31'

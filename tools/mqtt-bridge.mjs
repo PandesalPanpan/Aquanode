@@ -1,5 +1,6 @@
 import { get, onValue, query, orderByChild, equalTo, ref, runTransaction, set, update } from 'firebase/database';
 import { DEFAULT_SETTINGS, mergeSettings } from '../web/src/data/defaults.js';
+import { validBuffer } from '../web/src/data/calibration.js';
 import { openDatabase } from './firebase-client.mjs';
 import { BASE, COMMAND_RESULTS, COMMAND_TYPES, connectMqtt, expired, subscribe, validId } from './mqtt-device.mjs';
 
@@ -28,23 +29,27 @@ onValue(query(path('commands'), orderByChild('status'), equalTo('pending')), (sn
   dispatch();
 }, report);
 
-async function finishCommand(id, status, doneTs) {
+async function finishCommand(id, status, doneTs, reason) {
   await runTransaction(path('commands/' + id), (command) =>
-    command?.status === 'pending' ? { ...command, status, doneTs } : undefined);
+    command?.status === 'pending' ? { ...command, status, doneTs, ...(reason && { reason }) } : undefined);
 }
 
 function dispatch() {
   if (!subscribed || !client.connected) return;
-  for (const [id, { type, ts }] of pending) {
+  for (const [id, { type, ts, buffer }] of pending) {
     if (!validId(id) || publishing.has(id)) continue;
     publishing.add(id);
     let delivery;
     if (!COMMAND_TYPES.has(type)) {
-      delivery = finishCommand(id, 'failed', Date.now());
-    } else if (expired(ts)) {
+      delivery = finishCommand(id, 'failed', Date.now(), 'unknown command');
+    } else if (type === 'cal_ph' && !validBuffer(buffer)) {
+      delivery = finishCommand(id, 'failed', Date.now(), 'choose the pH printed on the buffer packet (1 to 13)');
+    } else if (expired(ts, Date.now(), type)) {
       delivery = finishCommand(id, 'expired', Date.now());
     } else {
-      delivery = client.publishAsync(BASE + 'commands', JSON.stringify({ id, type, ts }), { qos: 1 });
+      // cal_ph carries the buffer's pH; other Commands have no value.
+      const body = { id, type, ts, ...(type === 'cal_ph' && { buffer }) };
+      delivery = client.publishAsync(BASE + 'commands', JSON.stringify(body), { qos: 1 });
     }
     delivery.catch(report).finally(() => publishing.delete(id));
   }
@@ -70,14 +75,19 @@ async function store(topic, payload) {
   if (topic === 'command-results') {
     if (validId(id) && COMMAND_RESULTS.has(data.status) && Number.isSafeInteger(data.doneTs)) {
       // Hydrate the transaction's cache after a bridge restart.
-      if ((await get(path('commands/' + id))).exists()) await finishCommand(id, data.status, data.doneTs);
+      const reason = typeof data.reason === 'string' ? data.reason.slice(0, 200) : undefined;
+      if ((await get(path('commands/' + id))).exists()) await finishCommand(id, data.status, data.doneTs, reason);
     }
     return;
   }
   if (topic === 'status') {
     if (data.online !== true || !Number.isSafeInteger(data.lastSeen) || typeof data.pumpOn !== 'boolean') return;
-    await runTransaction(path('status'), (previous) =>
-      previous?.lastSeen > data.lastSeen ? undefined : { ...previous, ...data });
+    // cal comes only from the latest status: firmware without Calibration must not inherit an older device's values.
+    await runTransaction(path('status'), (previous) => {
+      if (previous?.lastSeen > data.lastSeen) return undefined;
+      const { cal, ...rest } = previous ?? {};
+      return { ...rest, ...data };
+    });
     return;
   }
   if (!validId(id) || !Number.isSafeInteger(data.ts)) return;

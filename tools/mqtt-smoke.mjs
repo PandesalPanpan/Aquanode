@@ -39,8 +39,8 @@ function start(script, stdout = 'inherit') {
   return child;
 }
 
-async function waitFor(description, check) {
-  const deadline = Date.now() + 10000;
+async function waitFor(description, check, ms = 10000) {
+  const deadline = Date.now() + ms;
   while (Date.now() < deadline) {
     const result = await check();
     if (result) return result;
@@ -101,6 +101,84 @@ try {
   await publishAndWait({ id: stale.key, type: 'feed_now', ts: staleTs }, 'expired');
   assert.equal(await manualFeeds(), feedsBefore + 1);
   console.log('PASS  stale Feed Now expires in the bridge and at the device');
+
+  // ---- Calibration: Dashboard Command -> bridge -> device measures -> result + status.cal in Firebase ----
+  async function command(type, extra = {}) {
+    const row = await push(path('commands'), { type, ts: Date.now(), status: 'pending', ...extra });
+    return waitFor(type + ' result', async () => {
+      const c = (await get(row)).val();
+      return c?.status !== 'pending' && c;
+    });
+  }
+  const cal = async () => (await get(path('status'))).val()?.cal;
+
+  let result = await command('cal_turbidity');
+  assert.equal(result.status, 'done');
+  await waitFor('turbidity calibration in status', async () => (await cal())?.turbidity?.ts);
+  assert.equal((await cal()).turbidity.clearV, 4.12);
+  console.log('PASS  clear-water turbidity calibration is measured and reported');
+
+  result = await command('cal_ph', { buffer: 6.86 });
+  assert.equal(result.status, 'done');
+  await waitFor('first pH buffer in status', async () => (await cal())?.ph?.points?.length === 1);
+  result = await command('cal_ph', { buffer: 4.01 });
+  assert.equal(result.status, 'done');
+  await waitFor('second pH buffer in status', async () => (await cal())?.ph?.points?.length === 2);
+  const { slope, offset } = (await cal()).ph;
+  assert.ok(Math.abs(slope - -5.9) < 0.2, `fitted slope ${slope} is close to the simulated probe's -5.9`);
+  assert.ok(Math.abs(offset - 22.0) < 0.6, `fitted offset ${offset} is close to 22.0`);
+  console.log(`PASS  two-buffer pH calibration fits the probe (slope ${slope.toFixed(2)}, offset ${offset.toFixed(2)})`);
+
+  await waitFor('a reading using the new pH line', async () => {
+    const latest = (await get(path('latest'))).val();
+    return latest?.phV != null && Math.abs(latest.ph - (slope * latest.phV + offset)) < 0.02;
+  }, 25000);
+  console.log('PASS  Readings carry the pH probe voltage and use the new calibration');
+
+  result = await command('cal_ph');
+  assert.equal(result.status, 'failed');
+  assert.match(result.reason, /buffer packet/);
+  result = await command('cal_ph', { buffer: 'seven' });
+  assert.equal(result.status, 'failed');
+  console.log('PASS  cal_ph without a usable buffer value is refused with a reason');
+
+  result = await command('cal_ph', { buffer: 9.18 });
+  assert.equal(result.status, 'done');
+  assert.equal((await cal()).ph.points.length, 2, 'a third buffer replaces the older point (6.86)');
+  assert.deepEqual((await cal()).ph.points.map((p) => p.buffer).sort(), [4.01, 9.18]);
+  console.log('PASS  a third buffer replaces the older point');
+
+  const calEvents = Object.values((await get(path('events'))).val() || {}).filter((e) => e.type === 'calibrated');
+  assert.ok(calEvents.some((e) => e.reason === 'turbidity') && calEvents.some((e) => e.reason === 'ph 6.86'));
+  console.log('PASS  calibrations show up in the event timeline');
+
+  result = await command('cal_reset_ph');
+  assert.equal(result.status, 'done');
+  await waitFor('pH calibration reset', async () => !(await cal())?.ph?.ts);
+  result = await command('cal_reset_turbidity');
+  assert.equal(result.status, 'done');
+  await waitFor('turbidity calibration reset', async () => !(await cal())?.turbidity?.ts);
+  console.log('PASS  resets go back to the factory values');
+
+  // A device whose status has no cal (old firmware) must not keep the previous device's Calibration.
+  await client.publishAsync(BASE + 'status', JSON.stringify({ online: true, lastSeen: Date.now() + 1000, pumpOn: false, fw: 'old' }), { qos: 1 });
+  await waitFor('status without cal', async () => { const s = (await get(path('status'))).val(); return s?.fw === 'old' && s.cal === undefined; });
+  await waitFor('simulator status again', async () => (await get(path('status'))).val()?.cal != null);
+  console.log('PASS  a status without cal (old firmware) clears the Calibration shown on the Dashboard');
+
+  // A calibration that waited too long (device offline) must expire, not measure later with the probe elsewhere.
+  const lateTs = Date.now() - 40_000;
+  const late = await push(path('commands'), { type: 'cal_turbidity', ts: lateTs, status: 'pending' });
+  await waitFor('late calibration expired by the bridge', async () => (await get(late)).val()?.status === 'expired');
+  await publishAndWait({ id: late.key, type: 'cal_turbidity', ts: lateTs }, 'expired');
+  assert.ok(!(await cal())?.turbidity?.ts, 'the late calibration did not measure');
+  const lateFeed = await command('feed_now', { ts: Date.now() - 40_000 });
+  assert.equal(lateFeed.status, 'done', 'feed/pump Commands keep their 5-minute window');
+  console.log('PASS  calibration Commands older than 25 s expire (bridge and device); Feed Now still has 5 minutes');
+
+  result = await command('cal_everything');
+  assert.equal(result.status, 'failed');
+  console.log('PASS  unknown Command types are refused by the bridge');
 } finally {
   if (client) await client.endAsync();
   if (db) {

@@ -10,17 +10,21 @@
 
 **Alert** — A notice shown on the dashboard when a Reading leaves its Safe Range.
 
-**Settings** — Everything the user can configure from the app: pump on/off durations, feeding times, Feed Portion, Safe Ranges, skip-feed rule on/off. The ESP32 keeps the last Settings it received so it keeps working offline.
+**Settings** — Everything the user can configure from the app: pump on/off durations, feeding times, Feed Portion and how long the Feeder turns for each, Safe Ranges, skip-feed rule on/off. The ESP32 keeps the last Settings it received so it keeps working offline.
 
-**Feed Portion** — How much food one feeding drops: small, medium, or large. The ESP32 turns the size into a servo spin time (continuous-rotation servo) or sweep angle (standard servo); the exact amounts are tuned on the bench.
+**Feed Portion** — How much food one feeding drops: small, medium, or large. The ESP32 turns the size into a servo spin time (continuous-rotation servo) or sweep angle (standard servo); the seconds per portion are tuned from the Dashboard (Settings → Feeder).
 
 **Feeder** — The 3D-printed part that drops food: a food box (hopper) over an Archimedes screw turned by the continuous servo. Adapted from the Aquassist design, minus its Wemos D1 mini box. It holds only the servo; a cable runs to the ESP32, which lives elsewhere.
 
 **Tank** — The aquarium: about 400 × 200 mm, 350–400 mm tall. The Feeder and the Component Box both hang on its glass.
 
-**Component Box** — The small 3D-printed box that holds the electronics. It hangs on the Tank's long glass wall with glass clips (like the Feeder's hook), and its lid lifts off. "Enclosure" in Final Assembly means this box.
+**Component Box** — The small 3D-printed box that holds the electronics. It hangs on the Tank's long glass wall with glass clips (like the Feeder's hook), and its lid lifts off. A small always-on fan moves air through it so damp air from the Tank doesn't settle on the electronics. "Enclosure" in Final Assembly means this box.
 
-**Command** — A one-off manual action sent from the app: pump on/off, feed now.
+**PCB** — The one-sided, home-etched circuit board that the ESP32 and the sensor, servo and relay plugs connect to. It lives in the Component Box. The design is in `pcb/`.
+
+**Command** — A one-off manual action sent from the app: pump on/off, feed now, run a Calibration.
+
+**Calibration** — A correction value the ESP32 measures itself, with the probe in a known sample (e.g. the turbidity probe in clear water). The ESP32 owns it: it saves the value in its own flash and reports it to the Dashboard. The Dashboard shows it and can ask for a new measurement with a Command, but never writes the number. It is not part of Settings.
 
 **Skip-Feed Rule** — If turbidity is outside its Safe Range at feeding time, the scheduled feeding is skipped (overfeeding clouds water). This is what makes AquaNode a *balancer*, not just a monitor.
 

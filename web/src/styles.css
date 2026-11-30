@@ -379,6 +379,44 @@ button:disabled { cursor: default; }
 .login-card input:focus { border-color: var(--orchid); outline: none; box-shadow: 0 0 0 3px rgba(201, 163, 218, 0.25); }
 .form-error { color: #ffb4a6; }
 
+/* ---------- calibration guides ---------- */
+.calibrate { margin-top: 1rem; padding-block: 0.5rem; }
+.calibrate.is-open { padding-bottom: 1.5rem; }
+.cal-toggle-h { font-size: 1.45rem; }
+.cal-toggle {
+  width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; text-align: left;
+  background: none; border: 0; padding: 0.75rem 2.5rem 0.75rem 0; position: relative; font: inherit; color: var(--text);
+}
+.cal-toggle-sum { font: 400 0.95rem var(--body); color: var(--muted); letter-spacing: 0; }
+.cal-chevron { position: absolute; right: 0.4rem; top: 50%; width: 0.7rem; height: 0.7rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); transition: transform 0.2s; }
+.cal-toggle[aria-expanded='true'] .cal-chevron { transform: translateY(-30%) rotate(-135deg); }
+.cal-toggle:hover .cal-chevron { border-color: var(--text); }
+.cal-head { margin-top: 0.25rem; }
+.calibrate #cal-panel { margin-top: 1rem; }
+.cal-body { display: grid; gap: 1rem; max-width: 68ch; }
+.cal-chip { justify-self: start; font-size: 0.9rem; padding: 0.3rem 0.8rem; border-radius: 999px; background: rgba(232, 176, 74, 0.14); color: var(--amber); border: 1px solid rgba(232, 176, 74, 0.35); }
+.cal-chip.is-done { background: rgba(127, 176, 105, 0.14); color: var(--moss); border-color: rgba(127, 176, 105, 0.4); }
+.cal-why { color: var(--muted); }
+.cal-need { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 1rem 1.1rem; display: grid; gap: 0.5rem; }
+.cal-need h4, .cal-points h4 { margin: 0; font: 700 1rem var(--body); }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 0.65rem; }
+.steps li { counter-increment: step; position: relative; padding-left: 2.4rem; min-height: 1.75rem; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -0.05rem; width: 1.75rem; height: 1.75rem; border-radius: 50%;
+  display: grid; place-items: center; background: var(--base); border: 1px solid var(--line); font: 600 0.9rem var(--display); color: var(--orchid);
+}
+.cal-live { background: var(--base); border-radius: var(--radius-md); padding: 0.8rem 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+.steady { font-size: 0.85rem; padding: 0.1rem 0.6rem; border-radius: 999px; background: rgba(232, 176, 74, 0.16); color: var(--amber); }
+.steady.is-steady { background: rgba(127, 176, 105, 0.16); color: var(--moss); }
+.cal-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.cal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.cal-result { border-left: 3px solid var(--line); padding: 0.35rem 0 0.35rem 0.8rem; }
+.cal-result.tone-good { border-color: var(--moss); color: var(--moss); }
+.cal-result.tone-warn { border-color: var(--amber); color: var(--amber); }
+.cal-result.tone-busy { color: var(--muted); }
+.cal-points ul { margin: 0.4rem 0; padding-left: 1.2rem; }
+.ev-cal::before { background: var(--water); }
+
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
   :root { --feeder-x: 66%; --pump-x: 83%; }

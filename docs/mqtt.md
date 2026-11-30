@@ -25,8 +25,10 @@ All topics start with `aquanode/bench-01/`. Limit broker credentials to that pre
 | `readings`, `alerts`, `events` | Device | Bridge | Existing Firebase payload plus a message ID for deduplication |
 | `status` | Device | Bridge | Device status and `lastSeen` |
 | `settings` | Bridge | Device | Current Settings, retained by the broker |
-| `commands` | Bridge | Device | Firebase Command ID, type, and timestamp |
-| `command-results` | Device | Bridge | Command ID, result, and completion timestamp |
+| `commands` | Bridge | Device | Firebase Command ID, type, and timestamp (`cal_ph` also carries `buffer`, the buffer's pH) |
+| `command-results` | Device | Bridge | Command ID, result, completion timestamp, and a `reason` when it failed |
+
+Command types: `feed_now`, `pump_on`, `pump_off`, and the Calibration Commands `cal_turbidity` (probe in clear water), `cal_ph` (probe in a buffer; needs `buffer`, 1 to 13), `cal_reset_turbidity` and `cal_reset_ph`. The device measures and keeps each Calibration in its own flash and reports it in `status.cal`; Settings never carry it. Readings also carry `phV`, the pH module's voltage, for the Dashboard's calibration guide.
 
 Commands are sent without retention. The bridge retries pending Commands and expires them after five minutes. The ESP32 persists recent Command IDs before calling the hardware. A restart after the claim and before saving the result can produce `uncertain` and leaves that Command ineligible for another actuation. `failed` means the device or bridge rejected the Command. The Firebase command record shows the result. The Dashboard determines whether the device is online from the age of `lastSeen`.
 
@@ -38,7 +40,7 @@ Install the tooling dependencies using `npm --prefix tools ci`. With Firebase CL
 firebase emulators:exec --project demo-aquanode --only auth,database "node tools/mqtt-smoke.mjs"
 ```
 
-The test starts a loopback MQTT broker and uses the Auth and Realtime Database emulators. It checks live Readings, history, Settings (including that readings actually arrive every 2 s and then every 6 s after the reading interval changes), pump and feeder Commands, duplicate delivery, and expiry. `npm --prefix tools run test:interval` checks the reading-interval limits on their own, without emulators.
+The test starts a loopback MQTT broker and uses the Auth and Realtime Database emulators. It checks live Readings, history, Settings (including that readings actually arrive every 2 s and then every 6 s after the reading interval changes), pump and feeder Commands, duplicate delivery, and expiry. `npm --prefix tools run test:interval` checks the reading-interval limits on their own, without emulators, and `npm --prefix tools run test:calibration` checks the pH buffer fit and the feeder-tuning limits. The smoke test also runs a full Calibration through Firebase, the bridge and the simulator.
 
 To try the Dashboard with no ESP32, run the whole system locally and leave it running:
 
