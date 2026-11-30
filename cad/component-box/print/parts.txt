@@ -1,37 +1,37 @@
 PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
-  1 x floor.stl  112 x 100 x 9 mm, 35.1 cm3, as it sits in the box, standoffs up
+  1 x floor.stl  112 x 75 x 9 mm, 26.7 cm3, as it sits in the box, standoffs up
   1 x back.stl  112 x 92 x 13 mm, 33.0 cm3, outside face down
-  1 x side_left.stl  92 x 97 x 9 mm, 24.1 cm3, outside face down
-  1 x side_right.stl  92 x 97 x 9 mm, 26.3 cm3, outside face down
-  1 x top.stl  112 x 100 x 3 mm, 33.4 cm3, as it sits on the box
+  1 x side_left.stl  92 x 72 x 9 mm, 17.3 cm3, outside face down
+  1 x side_right.stl  92 x 72 x 9 mm, 20.5 cm3, outside face down
+  1 x top.stl  112 x 75 x 3 mm, 25.0 cm3, as it sits on the box
+  1 x fan_holder.stl  44 x 44 x 13 mm, 5.9 cm3, plate down, open side up
   2 x glass_clip.stl  45 x 15 x 24 mm, 10.1 cm3, on its side, U shape flat on the bed
 
 HARDWARE
   16 x M3 x 10 mm self-tapping screw to join the panels
   The door, its hinges (left side, seen from the front) and its lock (right side) are in a separate design
   4 x M3 x 12 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)
-  1 x 40 mm DC fan (4010, 40 x 40 x 10 mm) + 4 x M3 x 16 mm bolt + 4 x M3 nut, on the inside of the left side panel
+  1 x 40 mm DC fan (4010, 40 x 40 x 10 mm) in the fan holder outside the left side panel, + 4 x M3 x 16 mm self-tapping screw (through the fan and the holder into the panel)
   4 x M3 x 12 mm self-tapping screw for the PCB 3x4 in (back panel, 10 mm standoffs)
   4 x M3 x 8 mm self-tapping screw for the Relay module (floor, 6 mm standoffs)
   4 x M3 x 8 mm self-tapping screw for the Buck converter (floor, 6 mm standoffs)
   3 x small zip tie (up to 4 mm wide) for the anchors on the floor
 
 LAYERS, FROM THE GLASS SIDE (Y, mm from the box's back)
-  0-40  PCB layer: back panel, standoffs, PCB, parts on the PCB (wires can also run behind the PCB)
-  40-54  wire space
-  54-80  component layer: Relay module, Buck converter on the floor (wire space above them)
-  80-97  wire space along the open front, with zip-tie anchors
+  0-35  PCB layer: back panel, standoffs, PCB, parts on the PCB (wires can also run behind the PCB)
+  35-36  wire space
+  36-62  component layer: Relay module, Buck converter on the floor (wire space above them)
+  62-72  wire space along the open front, with zip-tie anchors
 
 SIDES
-  Vents: slots 3 x 36 mm, from 49 to 85 mm up
-  Right side: 8 slots, centred front to back
-  Left side: 5 slots at the back (13-44 mm from the back), then the 40 mm fan: 36 mm opening centred 64 mm from the back and 66 mm up, M3 holes 32 mm apart
-  Left side: the front 18 mm is left clear for the hinge leaves
+  Vents: 6 slots 3 x 27 mm on each side panel, 16-54 mm from the back, 58-85 mm up
+  Left side: 40 mm fan under the slots, centred 35 mm from the back and 35 mm up (36 mm opening, screws 32 mm apart), in a holder that sticks out 13 mm; its wire goes in through a 5 mm hole behind the PCB
+  Both sides: the front 18 mm is left clear (hinges on the left, lock on the right)
 
 BOARDS (seen from the front; x is measured from the box's outside right end)
   PCB 3x4 in: 101.6 x 76.2 mm on the back panel, x 5.2, 14 mm up, 10 mm off the back
-  Relay module: 50 x 26 mm on the floor, x 6, 54 mm from the back, 6 mm off the floor
-  Buck converter: 43 x 21 mm on the floor, x 64, 54 mm from the back, 6 mm off the floor
+  Relay module: 50 x 26 mm on the floor, x 6, 36 mm from the back, 6 mm off the floor
+  Buck converter: 43 x 21 mm on the floor, x 64, 36 mm from the back, 6 mm off the floor
 
-Outside: 112 x 100 x 98 mm without the door. Inside: 106 x 97 x 92 mm.
+Outside: 112 x 75 x 98 mm without the door. Inside: 106 x 72 x 92 mm.
 Glass gap 6.4 mm (fits glass up to 6 mm; foam tape if thinner). The box hangs 93.5 mm below the top of the glass.

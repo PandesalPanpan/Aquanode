@@ -1,12 +1,12 @@
 # Component Box
 
-This is the box for the electronics. It **hangs on the glass of the 4 × 4 inch tank** using two glass clips, which work like the hook on the Feeder's main body. It is about **112 × 100 × 98 mm**, roughly a cube. It is a little wider than the tank's 101.6 mm glass, but both clips sit on the glass.
+This is the box for the electronics. It **hangs on the glass of the 4 × 4 inch tank** using two glass clips, which work like the hook on the Feeder's main body. It is about **112 × 75 × 98 mm** (wide × deep × tall), so it doesn't stick out far from the glass. It is a little wider than the tank's 101.6 mm glass, but both clips sit on the glass.
 
-- **Open front.** The door is designed in its own Fusion file. It hangs on hinges on the left side (seen from the front), and the lock goes on the right side. The left side panel keeps its front 18 mm clear for the hinge leaves.
-- **Separate panels.** Every side is its own flat part: floor, back, left side, right side and top. They screw together, and each one prints flat without supports.
+- **Open front.** The door is designed in its own Fusion file. It hangs on hinges on the left side (seen from the front), and the lock goes on the right side. Both side panels keep their front 18 mm clear, for the hinge leaves on the left and the lock on the right.
+- **Separate panels.** Every side is its own flat part: floor, back, left side, right side and top, plus a small fan holder. They screw together, and each one prints flat without supports.
 - **Layers inside.** There's a layer for the **3 × 4 inch PCB**, a layer for the **relay module and DC-DC buck converter**, and space for wires around them.
-- **Vents.** The slots are in the upper half of the side panels (49–85 mm up). The right side has 8 slots, centered front to back. The left side has 5 slots toward the back.
-- **Fan.** The left side has a 36 mm round opening and 4 M3 holes (32 mm apart) for a **40 mm DC fan** (4010: 40 × 40 × 10 mm), mounted on the inside of the panel. Its center is 64 mm from the back and 66 mm up.
+- **Vents.** Each side panel has 6 slots, 27 mm long, high on the panel (58–85 mm up).
+- **Fan.** A **40 mm DC fan** (4010: 40 × 40 × 10 mm) sits **outside** the left side panel, under the slots, in a fan holder that sticks out 13 mm. It's outside because inside there's no room next to the PCB. Its wire goes into the box through a 5 mm hole behind the PCB.
 
 The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes are made there; see "Changing a size".
 
@@ -18,7 +18,7 @@ The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes a
 
 ![Back, showing the clips](preview_back_clips.png)
 
-Green is the PCB and blue is the relay and buck converter. These boards appear only in the pictures; they are not printed.
+Green is the PCB, blue is the relay and buck converter, and black is the fan. These boards appear only in the pictures; they are not printed.
 
 **Draft:** nothing has been measured or printed yet. The relay and buck converter use the common sizes and hole positions for those modules (see "Before printing").
 
@@ -28,17 +28,18 @@ Green is the PCB and blue is the relay and buck converter. These boards appear o
 
 | Print | Qty | Size | How it sits on the bed |
 |---|---|---|---|
-| `print/floor.stl` | 1 | 112 × 100 × 9 mm | As it sits in the box, standoffs up |
+| `print/floor.stl` | 1 | 112 × 75 × 9 mm | As it sits in the box, standoffs up |
 | `print/back.stl` | 1 | 112 × 92 × 13 mm | Outside face down |
-| `print/side_left.stl` | 1 | 92 × 97 × 9 mm | Outside face down |
-| `print/side_right.stl` | 1 | 92 × 97 × 9 mm | Outside face down |
-| `print/top.stl` | 1 | 112 × 100 × 3 mm | As it sits on the box |
+| `print/side_left.stl` | 1 | 92 × 72 × 9 mm | Outside face down |
+| `print/side_right.stl` | 1 | 92 × 72 × 9 mm | Outside face down |
+| `print/top.stl` | 1 | 112 × 75 × 3 mm | As it sits on the box |
+| `print/fan_holder.stl` | 1 | 44 × 44 × 13 mm | Plate down, open side up |
 | `print/glass_clip.stl` | 2 | 44 × 15 × 24 mm | On its side, with the U shape flat |
 
 Hardware:
 - 16 × M3 × 10 mm self-tapping screws to join the panels.
 - The door, its hinges and its lock are in a separate design. The panels are 3 mm thick, so use short screws or small bolts with nuts for the hinges and the lock.
-- Fan: one 40 mm DC fan (4010) with 4 × M3 × 16 mm bolts and 4 × M3 nuts.
+- Fan: one 40 mm DC fan (4010) and 4 × M3 × 16 mm self-tapping screws. They go through the fan and the holder into the side panel.
 - Clips: 4 × M3 × 12 mm bolts and 4 × M3 nuts. The bolt head goes inside the box, and the nut drops into a hex pocket on the clip so nothing scratches the glass.
 - 4 × M3 × 12 mm self-tapping screws for the PCB.
 - 8 × M3 × 8 mm self-tapping screws for the relay module and the buck converter.
@@ -50,10 +51,9 @@ From the glass side forward (distance from the box's back):
 
 | mm | Layer | What's there |
 |---|---|---|
-| 0–40 | **PCB layer** | The 3 × 4 in PCB on 10 mm standoffs on the back panel, with its 4-inch side along the glass, facing the front. Its screws are reached through the open front. Wires can also run in the 10 mm behind the PCB. |
-| 40–54 | Wire space | Between the PCB and the components |
-| 54–80 | **Component layer** | The **relay module** (50 × 26 mm) and the **buck converter** (43 × 21 mm) on 6 mm standoffs on the floor, side by side. Above them, there's about 75 mm of space for wires. |
-| 80–97 | Wire space | Along the open front, with 3 zip-tie anchors on the floor |
+| 0–35 | **PCB layer** | The 3 × 4 in PCB on 10 mm standoffs on the back panel, with its 4-inch side along the glass, facing the front. There's 20 mm of room for the parts on the PCB. Its screws are reached through the open front. Wires can also run in the 10 mm behind the PCB. |
+| 36–62 | **Component layer** | The **relay module** (50 × 26 mm) and the **buck converter** (43 × 21 mm) on 6 mm standoffs on the floor, side by side, right in front of the PCB's parts. Above them, there's about 60 mm of space for wires. |
+| 62–72 | Wire space | Along the open front, with 3 zip-tie anchors on the floor |
 
 ## Putting it together
 
@@ -63,13 +63,13 @@ From the glass side forward (distance from the box's back):
    - floor to the back and both sides, screws from below
    - back to both sides, screws from behind
    - top to the back and both sides, screws from above
-4. Bolt the fan to the inside of the left side panel. Mount it so it blows air out of the box; cool air then comes in through the vents.
+4. Put the fan in the fan holder and screw both to the outside of the left side panel, with the fan's wire through the notch in the holder and the hole behind it. Turn the fan so it blows air out of the box; cool air then comes in through the vents.
 5. Fit the door (separate design) with its hinges on the left side panel and its lock on the right side.
 
 ## How it works
 
 - **Clips.** Each clip is an upside-down U that sits over the top edge of the glass. One plate is bolted to the box's back, and the other reaches 35 mm down inside the tank. The top of the clip is level with the top of the box. The two clips are 68 mm apart, so both are on the tank's 4-inch glass. They are separate parts, so if the glass is thicker or thinner than expected you only reprint the clips.
-- **Space inside.** 106 × 97 × 92 mm.
+- **Space inside.** 106 × 72 × 92 mm.
 
 ## Before printing
 
@@ -87,7 +87,7 @@ The model is built by `build_component_box.py`, a script that runs inside **Auto
 - the PCB's standoffs clear the joint blocks
 - the relay and buck converter stay out of the PCB layer and off the joint blocks, and leave wire space at the front
 - the boards are at least 8 mm apart
-- the vents and the fan clear the joint blocks and the hinge strip, and the fan sits above the boards on the floor
+- the vents, the fan holder and the fan's wire hole clear the joint blocks and the front strip
 
 Open **"COMPONENT BOX EDITED"** in Fusion. Then run this through the Fusion MCP server, or paste it into a new script under **Utilities → Scripts and Add-Ins**:
 
