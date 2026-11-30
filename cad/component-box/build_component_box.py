@@ -80,6 +80,15 @@ PARAMS = {
     "bolt_pitch": 22.0,    # two bolts per clip, one above the other
     "nut_af": 5.8,         # M3 nut across flats + clearance (pocket on the clip's glass side)
     "nut_depth": 2.6,
+    # DC power jack in the top: a female 5.5 x 2.1 mm barrel jack with a screw terminal block (the common
+    # "DC female adapter"). It goes in from inside, round nose up through the hole; its ribbed body sits in a
+    # short sleeve under the top. MEASURE yours: these are typical sizes.
+    "jack_at": (90.0, 43.0),   # hole centre (x, y): back-left part of the top seen from the front, in front of
+                               # the PCB layer
+    "jack_nose_d": 11.2,       # round nose (where the plug goes in) + clearance
+    "jack_body": (15.6, 11.6), # ribbed body, across x and y + clearance
+    "jack_sleeve_h": 8.0,      # how far the sleeve reaches down under the top
+    "jack_sleeve_wall": 2.0,
 }
 globals().update(PARAMS)
 W, D, H = box_w, box_d, box_h
@@ -282,6 +291,16 @@ for x, y in floor_screws:
 
 # --- Top -----------------------------------------------------------------------------------------
 top_p = box(0, 0, H - t, W, D, H)
+_jx, _jy = jack_at
+_bw, _bd = jack_body
+_sw = jack_sleeve_wall
+jack_rect = (_jx - _bw / 2 - _sw, _jy - _bd / 2 - _sw, _jx + _bw / 2 + _sw, _jy + _bd / 2 + _sw)  # sleeve, x/y
+assert jack_rect[1] >= pcb_layer_y, "the power jack's sleeve hangs into the PCB layer; move jack_at forward"
+assert t + cleat_in + 1 <= jack_rect[0] and jack_rect[2] <= W - t - cleat_in - 1, "the power jack hits a side block"
+assert jack_rect[3] <= D - 2, "the power jack is too close to the front"
+union(top_p, box(jack_rect[0], jack_rect[1], H - t - jack_sleeve_h, jack_rect[2], jack_rect[3], H - t + 0.2))
+cut(top_p, box(_jx - _bw / 2, _jy - _bd / 2, H - t - jack_sleeve_h - 1, _jx + _bw / 2, _jy + _bd / 2, H - t))
+cut(top_p, cyl((_jx, _jy, H - t - 1), (_jx, _jy, H + 1), jack_nose_d))
 for x, y in floor_screws:
     cut(top_p, cyl((x, y, H - t - 1), (x, y, H + 1), screw_clear))
 
@@ -530,7 +549,7 @@ def _publish(app, design, existing):
         ("back", to_bed(back_p, (1, 0, 0), 90), 1, "outside face down"),
         ("side_left", to_bed(side_left, (0, 1, 0), 90), 1, "outside face down"),
         ("side_right", to_bed(side_right, (0, 1, 0), -90), 1, "outside face down"),
-        ("top", to_bed(top_p), 1, "as it sits on the box"),
+        ("top", to_bed(top_p, (1, 0, 0), 180), 1, "outside face down, jack sleeve up"),
         ("fan_holder", to_bed(holder, (0, 1, 0), -90 * fan_out), 1, "plate down, open side up"),
         ("glass_clip", to_bed(clips[0], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
     ]

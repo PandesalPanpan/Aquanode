@@ -3,7 +3,7 @@ PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
   1 x back.stl  112 x 92 x 13 mm, 33.0 cm3, outside face down
   1 x side_left.stl  92 x 72 x 9 mm, 17.1 cm3, outside face down
   1 x side_right.stl  92 x 72 x 9 mm, 20.3 cm3, outside face down
-  1 x top.stl  112 x 75 x 3 mm, 25.0 cm3, as it sits on the box
+  1 x top.stl  112 x 75 x 11 mm, 25.7 cm3, outside face down, jack sleeve up
   1 x fan_holder.stl  44 x 44 x 13 mm, 5.9 cm3, plate down, open side up
   2 x glass_clip.stl  55 x 15 x 24 mm, 12.2 cm3, on its side, U shape flat on the bed
 
