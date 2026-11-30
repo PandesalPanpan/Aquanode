@@ -24,7 +24,7 @@ LAYERS, FROM THE GLASS SIDE (Y, mm from the box's back)
 
 SIDES
   Vents: 6 slots 3 x 27 mm on each side panel, 16-54 mm from the back, 58-85 mm up
-  Left side: 40 mm fan under the slots, centred 35 mm from the back and 35 mm up (36 mm opening, screws 32 mm apart), in a holder that sticks out 13 mm; its wire leaves through a notch in the holder's bottom wall, near the front, and goes in through a 5 mm hole just under it
+  Left side: 40 mm fan under the slots, centred 35 mm from the back and 35 mm up (36 mm opening, screws 32 mm apart), in a holder that sticks out 13 mm; its wire leaves through a notch low in the holder's front wall and goes in through a 5 mm hole just in front of it
   Both sides: the front 18 mm is left clear (hinges on the left, lock on the right)
 
 BOARDS (seen from the front; x is measured from the box's outside right end)
