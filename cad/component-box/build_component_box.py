@@ -1,17 +1,16 @@
 """Builds the AquaNode Component Box in Autodesk Fusion: a compact box for the electronics that hangs
 on the glass of the 4 x 4 in tank with two glass clips (the same hook idea as the Feeder's main body).
 
-The box is a kit of flat panels that screw together: floor, back, left side, right side, top, and a
-front DOOR. The door is a plain plate with a lip that drops inside the opening to seal it. The hinges
-(left side, seen from the front) and the lock (right side) are bought hardware, fitted by hand: the
-left side panel keeps a clear strip along its front edge for the hinge leaves. Every panel prints flat
-without supports.
+The box is a kit of flat panels that screw together: floor, back, left side, right side and top. The
+front is open: the door is designed in its own Fusion file. It hangs on bought hinges on the left side
+(seen from the front), so the left side panel keeps a clear strip along its front edge for the hinge
+leaves; the lock goes on the right side. Every panel prints flat without supports.
 
 Inside it works in layers, from the glass side forward:
   1. PCB layer: the 3 x 4 inch PCB on standoffs on the back panel, 4 in side along the glass, facing
-     the door. With the door open you reach its screws from the front.
+     the front. Its screws are reached through the open front.
   2. component layer: the relay module and the DC-DC buck converter on standoffs on the floor.
-  3. wire space: behind the PCB, above the relay and buck converter, and a strip behind the door
+  3. wire space: behind the PCB, above the relay and buck converter, and a strip along the front
      with zip-tie anchors.
 
 Run it from Fusion (Utilities > Scripts and Add-Ins, or through the Fusion MCP server):
@@ -36,9 +35,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "print")
 
 PARAMS = {
-    # Box body (without the door)
+    # Box body (the front is open; the door is a separate design)
     "box_w": 112.0,        # outside width along the glass (the tank is 101.6 mm; the clips sit on the glass)
-    "box_d": 100.0,        # outside depth from the back to the door
+    "box_d": 100.0,        # outside depth from the back to the open front
     "box_h": 98.0,         # outside height
     "t": 3.0,              # panel thickness
     # Panel joints: blocks ("cleats") inside the walls; an M3 screw goes through one panel into the block
@@ -47,19 +46,15 @@ PARAMS = {
     "cleat_h": 8.0,        # block size along the screw
     "screw_clear": 3.4,    # M3 clearance hole in the panel the screw passes through
     "pilot_d": 2.5,        # pilot hole for M3 self-tapping screws
-    # Door
-    "door_t": 3.0,
-    "lip_h": 6.0,          # lip on the door's inside that drops into the opening and seals it
-    "lip_t": 1.6,
-    "lip_clear": 0.3,
     "hinge_space": 20.0,   # clear strip along the front of the left side panel for the hinge leaves
     # Standoffs
     "post_d": 6.0,
     "board_gap": 8.0,      # minimum space between two boards
     "pcb_parts_h": 25.0,   # room for the parts on the PCB (ESP32 on headers etc.)
-    "front_wire_gap": 15.0,  # free strip between the floor boards and the door
+    "front_wire_gap": 15.0,  # free strip between the floor boards and the open front
     # Vents: one block of vertical slots, centred on each side panel
     "vent_n": 8, "vent_w": 3.0, "vent_h": 36.0, "vent_pitch": 7.0,
+    "vent_z_mid": 60.0,    # height of the vents' middle (the panel's middle is 49): a bit above centre
     # Glass clips (same idea as the Feeder's hook; Feeder uses glass_gap 6.4 too)
     "glass_gap": 6.4,      # MEASURE: glass thickness + 0.4
     "clip_t": 4.5,         # clip plate thickness (Feeder: 4.5)
@@ -99,7 +94,7 @@ FLOOR_BOARDS = {
     "Buck converter": dict(size=(43.0, 21.0), at=(64.0, 54.0), standoff=6.0,  # LM2596 size, 43 x 21 mm
                            holes=corners(43.0, 21.0, 3.0)),
 }
-# Zip-tie anchors on the floor behind the door: (x, y). The tie goes through the tunnel under the bundle.
+# Zip-tie anchors on the floor near the front: (x, y). The tie goes through the tunnel under the bundle.
 ANCHORS = [(22.0, 89.0), (56.0, 89.0), (90.0, 89.0)]
 
 # ------------------------------------------------------------------------------------------------
@@ -200,7 +195,7 @@ for name, b in FLOOR_BOARDS.items():
     r = (bx, by, bx + bw, by + bd)
     assert r[0] >= t + 1 and r[2] <= W - t - 1, f"{name} is too wide for the box"
     assert r[1] >= pcb_layer_y, f"{name} is in the PCB layer; move it forward"
-    assert r[3] <= D - lip_h - front_wire_gap + 6, f"{name} leaves no wire space behind the door"
+    assert r[3] <= D - front_wire_gap, f"{name} leaves no wire space at the front"
     for blk in side_floor_blocks:
         assert rects_gap(r, blk) >= 1, f"{name} hits a joint block"
     for other, o in rects.items():
@@ -210,7 +205,7 @@ for name, b in FLOOR_BOARDS.items():
 # Vents: one block of slots in the middle of each side panel, clear of the joint blocks inside and of
 # the hinge strip along the front of the left panel.
 vent_span = vent_pitch * (vent_n - 1) + vent_w
-vent_y0, vent_z0 = (t + D) / 2 - vent_span / 2, H / 2 - vent_h / 2
+vent_y0, vent_z0 = (t + D) / 2 - vent_span / 2, vent_z_mid - vent_h / 2
 side_blocks_yz = [(y - cleat_l / 2, t, y + cleat_l / 2, t + cleat_h) for y in SIDE_FLOOR_Y] + \
                  [(y - cleat_l / 2, H - t - cleat_h, y + cleat_l / 2, H - t) for y in SIDE_FLOOR_Y] + \
                  [(t, z - cleat_l / 2, t + cleat_h, z + cleat_l / 2) for z in SIDE_BACK_Z]
@@ -275,7 +270,7 @@ for x in clip_xs:  # clip bolts
 
 # --- Side panels ---------------------------------------------------------------------------------
 def side_panel(hinge):
-    """Right side (x=0, the door's free edge) or left side (x=W, the hinge)."""
+    """Right side (x=0, where the door's lock goes) or left side (x=W, where its hinges go)."""
     x0, x1 = (W - t, W) if hinge else (0, t)
     xi, s = (W - t, -1) if hinge else (t, 1)  # inner face, and the direction into the box
     p = box(x0, t, t, x1, D, H - t)
@@ -301,12 +296,6 @@ def side_panel(hinge):
 side_left = side_panel(hinge=True)
 side_right = side_panel(hinge=False)
 
-# --- Door ----------------------------------------------------------------------------------------
-door = box(0, D, 0, W, D + door_t, H)
-c = t + lip_clear
-lip = box(c, D - lip_h, c, W - c, D + 0.1, H - c)
-cut(lip, box(c + lip_t, D - lip_h - 1, c + lip_t, W - c - lip_t, D + 1, H - c - lip_t))
-union(door, lip)
 
 
 # --- Clips ---------------------------------------------------------------------------------------
@@ -388,7 +377,7 @@ def screw_len(b, below):  # longest standard M3 screw that doesn't poke out of w
 
 
 PARTS = [("Floor", floor_p), ("Back", back_p), ("Side Left (hinge)", side_left), ("Side Right", side_right),
-         ("Top", top_p), ("Door", door), ("Clip Left", clips[0]), ("Clip Right", clips[1])]
+         ("Top", top_p), ("Clip Left", clips[0]), ("Clip Right", clips[1])]
 
 
 def run(_context: str):
@@ -463,7 +452,6 @@ def _publish(app, design, existing):
         ("side_left", to_bed(side_left, (0, 1, 0), 90), 1, "outside face down"),
         ("side_right", to_bed(side_right, (0, 1, 0), -90), 1, "outside face down"),
         ("top", to_bed(top_p), 1, "as it sits on the box"),
-        ("door", to_bed(door, (1, 0, 0), -90), 1, "outside face down, lip up"),
         ("glass_clip", to_bed(clips[0], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
     ]
     lines = ["PRINT (PLA or PETG, 3 walls, 20% infill, no supports)"]
@@ -487,22 +475,21 @@ def _publish(app, design, existing):
                f"(floor, {b['standoff']:g} mm standoffs)" for name, b in FLOOR_BOARDS.items()]
     lines += ["", "HARDWARE",
               f"  {n_joint} x M3 x 10 mm self-tapping screw to join the panels",
-              "  Hinges for the door (left side, seen from the front) and a lock or latch (right side): "
-              "bought, fitted by hand",
+              "  The door, its hinges (left side, seen from the front) and its lock (right side) are in a "
+              "separate design",
               "  4 x M3 x 12 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)",
               *screws,
               f"  {len(ANCHORS)} x small zip tie (up to 4 mm wide) for the anchors on the floor",
-              "  Optional: 3 mm foam tape on the door's inside edge, for a tighter seal",
               "", "LAYERS, FROM THE GLASS SIDE (Y, mm from the box's back)",
               f"  0-{pcb_layer_y:.0f}  PCB layer: back panel, standoffs, PCB, parts on the PCB "
               "(wires can also run behind the PCB)",
               f"  {pcb_layer_y:.0f}-{min(r[1] for r in rects.values()):g}  wire space",
               f"  {min(r[1] for r in rects.values()):g}-{max(r[3] for r in rects.values()):g}  component layer: "
               + ", ".join(FLOOR_BOARDS) + " on the floor (wire space above them)",
-              f"  {max(r[3] for r in rects.values()):g}-{D - lip_h:g}  wire space behind the door, with zip-tie anchors",
-              f"  {D - lip_h:g}-{D + door_t:g}  door (its lip drops {lip_h:g} mm into the opening)",
+              f"  {max(r[3] for r in rects.values()):g}-{D - t:g}  wire space along the open front, with zip-tie anchors",
               "", "SIDES",
-              f"  Vents: {vent_n} slots {vent_w:g} x {vent_h:g} mm in the middle of each side panel",
+              f"  Vents: {vent_n} slots {vent_w:g} x {vent_h:g} mm on each side panel, centred front to back, "
+              f"from {vent_z0:g} to {vent_z0 + vent_h:g} mm up (a bit above the middle)",
               f"  Left side: the front {D - vent_rect[2]:.0f} mm is left clear for the hinge leaves",
               "", "BOARDS (seen from the front; x is measured from the box's outside right end)"]
     for name, b in BACK_BOARDS.items():
@@ -513,7 +500,7 @@ def _publish(app, design, existing):
         (bw, bd), (bx, by) = b["size"], b["at"]
         lines.append(f"  {name}: {bw:g} x {bd:g} mm on the floor, x {bx:g}, {by:g} mm from the back, "
                      f"{b['standoff']:g} mm off the floor")
-    lines += ["", f"Outside: {W:g} x {D + door_t:g} x {H:g} mm with the door. "
+    lines += ["", f"Outside: {W:g} x {D:g} x {H:g} mm without the door. "
               f"Inside: {W - 2 * t:g} x {D - t:g} x {H - 2 * t:g} mm.",
               f"Glass gap {glass_gap:g} mm (fits glass up to {glass_gap - 0.4:g} mm; foam tape if thinner). "
               f"The box hangs {H - clip_t:g} mm below the top of the glass."]
@@ -545,13 +532,8 @@ def _publish(app, design, existing):
     everything = [n for n, _ in PARTS]
     show(everything)
     set_view(vp, centre, (0.7, -1, 0.5), os.path.join(HERE, "preview_back_clips.png"))
-    # Door open, turned on its left front edge, where the hinges go.
-    show([n for n in everything if n != "Door"])
-    door_open = add_part("tmp_door_open", moved(door, (0, 0, 1), -110, (W, D + door_t, 0)))
-    set_view(vp, (W / 2, D, H / 2), (-0.35, 1, 0.45), os.path.join(HERE, "preview_open.png"))
-    door_open.deleteMe()
-    # Inside, from above, without the top and the door.
-    show([n for n in everything if n not in ("Top", "Door")])
+    # Inside, from above, without the top.
+    show([n for n in everything if n != "Top"])
     set_view(vp, centre, (-0.3, 0.45, 1.4), os.path.join(HERE, "preview_inside.png"))
     # Layers: cut through the box, seen from the side.
     show(["Clip Left", "Clip Right"])
@@ -564,7 +546,7 @@ def _publish(app, design, existing):
     show([])
     gap = 30.0
     shifts = {"Floor": (0, 0, -gap), "Top": (0, 0, gap), "Back": (0, -gap, 0),
-              "Side Left (hinge)": (gap, 0, 0), "Side Right": (-gap, 0, 0), "Door": (0, gap, 0),
+              "Side Left (hinge)": (gap, 0, 0), "Side Right": (-gap, 0, 0),
               "Clip Left": (0, -2 * gap, 0), "Clip Right": (0, -2 * gap, 0)}
     exploded = [add_part(f"tmp_x_{n}", moved(sh, shift=shifts[n])) for n, sh in PARTS]
     set_view(vp, centre, (-0.8, 1, 0.7), os.path.join(HERE, "preview_panels.png"))
