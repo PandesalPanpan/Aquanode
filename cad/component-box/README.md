@@ -34,10 +34,10 @@ Green is the PCB, blue is the relay and buck converter, and black is the fan. Th
 | `print/side_right.stl` | 1 | 92 × 72 × 9 mm | Outside face down |
 | `print/top.stl` | 1 | 112 × 75 × 3 mm | As it sits on the box |
 | `print/fan_holder.stl` | 1 | 44 × 44 × 13 mm | Plate down, open side up |
-| `print/glass_clip.stl` | 2 | 54 × 15 × 24 mm | On its side, with the U shape flat |
+| `print/glass_clip.stl` | 2 | 55 × 15 × 24 mm | On its side, with the U shape flat |
 
 Hardware:
-- 16 × M3 × 10 mm self-tapping screws to join the panels.
+- 12 × M3 × 10 mm self-tapping screws to join the panels, plus 4 × M3 × 8 mm for the top into the side panels (those blocks are shorter so they stay above the PCB).
 - The door, its hinges and its lock are in a separate design. The panels are 3 mm thick, so use short screws or small bolts with nuts for the hinges and the lock.
 - Fan: one 40 mm DC fan (4010) and 4 × M3 × 16 mm self-tapping screws. They go through the fan and the holder into the side panel.
 - Clips: 4 × M3 × 12 mm bolts and 4 × M3 nuts. The bolt head goes inside the box, and the nut drops into a hex pocket on the clip so nothing scratches the glass.
@@ -67,12 +67,12 @@ From the glass side forward (distance from the box's back):
 
 ## How it works
 
-- **Clips.** Each clip is an upside-down U that sits over the top edge of the glass. One plate is bolted to the box's back, and the other reaches 35 mm down inside the tank. The box hangs low on the clips: its top is 5 mm **below** the top of the glass, so the plant container that rests on the tank's rim can overhang the box. Only the clips' 4.5 mm tops sit on the rim, under the container. The two clips are 68 mm apart, so both are on the tank's 4-inch glass. They are separate parts, so if the glass is thicker or thinner than expected you only reprint the clips.
+- **Clips.** Each clip is an upside-down U that sits over the top edge of the glass. One plate is bolted to the box's back, reaching 50 mm down from the top of the glass, and the other reaches 50 mm down inside the tank. The top of the clip is level with the top of the box. The two clips are 68 mm apart, so both are on the tank's 4-inch glass. They are separate parts, so if the glass is thicker or thinner than expected you only reprint the clips.
 - **Space inside.** 106 × 72 × 92 mm.
 
 ## Before printing
 
-- **Tank height.** The box's bottom is 103 mm below the top of the glass. The tank needs to be at least about 105 mm tall, or the box rests on the table instead of hanging. If it's shorter, lower `box_drop` (or make the box shorter).
+- **Tank height.** The box hangs 93.5 mm below the top of the glass. A 4-inch (101.6 mm) tall tank leaves about 8 mm between the box and the table.
 - **Measure the relay module and buck converter.** Check their size and where their mounting holes are, then change `FLOOR_BOARDS` in the script if needed. The defaults are a 1-channel 50 × 26 mm relay module with holes 2.5 mm from each edge, and an LM2596-size 43 × 21 mm buck converter with holes 3 mm from each edge. Many LM2596 boards have only two holes, on opposite corners; the other two posts then just hold the board flat.
 - **Measure the PCB's mounting holes.** The default is 3.5 mm from each edge (`BACK_BOARDS`).
 - **`glass_gap`:** the glass thickness + 0.4 mm. It's 6.4 mm by default, the same as the Feeder. If the glass is thinner, stick foam tape inside the clip.
@@ -83,7 +83,7 @@ From the glass side forward (distance from the box's back):
 The model is built by `build_component_box.py`, a script that runs inside **Autodesk Fusion**. Edit `PARAMS`, `BACK_BOARDS`, `FLOOR_BOARDS` or `ANCHORS` (zip-tie anchors on the floor, none for now) at the top of the script. Set `fan_on_left` to `False` to put the fan on the right side instead. Before building anything, the script checks the layout and stops with a message if something doesn't fit. It checks that:
 
 - both clips sit on the tank's glass
-- the PCB's standoffs clear the joint blocks
+- the PCB's standoffs clear the joint blocks, and the PCB can slide in from the front past the side panels' blocks
 - the relay and buck converter stay out of the PCB layer and off the joint blocks, and leave wire space at the front
 - the boards are at least 8 mm apart
 - the vents, the fan holder and the fan's wire hole clear the joint blocks and the front strip

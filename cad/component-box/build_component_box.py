@@ -44,6 +44,7 @@ PARAMS = {
     "cleat_in": 6.0,       # how far a block sticks out of its wall
     "cleat_l": 8.0,        # block length along the joint
     "cleat_h": 8.0,        # block size along the screw
+    "top_cleat_h": 5.0,    # side panels' blocks under the top: shorter, so they stay above the PCB
     "screw_clear": 3.4,    # M3 clearance hole in the panel the screw passes through
     "pilot_d": 2.5,        # pilot hole for M3 self-tapping screws
     "hinge_space": 18.0,   # clear strip along the front of the left side panel for the hinge leaves
@@ -68,9 +69,9 @@ PARAMS = {
     "clip_t": 4.5,         # clip plate thickness (Feeder: 4.5)
     "clip_w": 24.0,        # clip width along the glass
     "clip_plate_h": 50.0,  # plate bolted to the box's back, measured down from the top of the glass
-    "box_drop": 5.0,       # the box's top sits this far BELOW the top of the glass, so the plant container
-                           # resting on the tank's rim can overhang the box (only the thin clip tops are under it)
-    "hook_len": 40.0,      # inner plate inside the tank
+    "box_drop": -4.5,      # how far the box's top is BELOW the top of the glass; -clip_t puts the box's top
+                           # level with the clips' tops
+    "hook_len": 50.0,      # inner plate inside the tank
     "lead_in": 1.5,        # chamfer on the plates' bottom inner edges so the clip slides onto the glass
     "clip_inset": 22.0,    # clip centre from each end of the box (keeps both clips on the 4 in glass)
     "tank_w": 101.6,       # width of the tank's glass wall the box hangs on
@@ -94,7 +95,7 @@ def corners(w, h, inset):
 
 # PCB layer, on the back panel. "at" is the board's corner nearest x=0, z=0, "size" is (along X, along Z).
 BACK_BOARDS = {
-    "PCB 3x4 in": dict(size=(101.6, 76.2), at=(5.2, 14.0), standoff=10.0, holes=corners(101.6, 76.2, 3.5)),
+    "PCB 3x4 in": dict(size=(101.6, 76.2), at=(5.2, 12.0), standoff=10.0, holes=corners(101.6, 76.2, 3.5)),
 }
 # Component layer, on the floor. "at" is the corner nearest x=0, y=0, "size" is (along X, along Y).
 # MEASURE the real modules before printing: these are the common sizes and hole positions.
@@ -223,7 +224,14 @@ vent_span = vent_pitch * (vent_n - 1) + vent_w
 side_y0, side_y1 = t + cleat_h + 2, D - hinge_space        # usable part of a side panel, front to back
 fan_y = (side_y0 + side_y1) / 2                             # slots and fan share this centre line
 vent_y0, vent_z0 = fan_y - vent_span / 2, vent_top - vent_h
-side_blocks_yz = [(y - cleat_l / 2, t, y + cleat_l / 2, t + cleat_h) for y in SIDE_FLOOR_Y] +                  [(y - cleat_l / 2, H - t - cleat_h, y + cleat_l / 2, H - t) for y in SIDE_FLOOR_Y] +                  [(t, z - cleat_l / 2, t + cleat_h, z + cleat_l / 2) for z in SIDE_BACK_Z]
+side_blocks_yz = [(y - cleat_l / 2, t, y + cleat_l / 2, t + cleat_h) for y in SIDE_FLOOR_Y] +                  [(y - cleat_l / 2, H - t - top_cleat_h, y + cleat_l / 2, H - t) for y in SIDE_FLOOR_Y] +                  [(t, z - cleat_l / 2, t + cleat_h, z + cleat_l / 2) for z in SIDE_BACK_Z]
+# The PCB goes in through the open front: the side panels' blocks in front of it must be above or below it.
+for name, b in BACK_BOARDS.items():
+    (bw, bh), (bx, bz) = b["size"], b["at"]
+    if bx < t + cleat_in or bx + bw > W - t - cleat_in:
+        for y0_, z0_, y1_, z1_ in side_blocks_yz:
+            if y1_ > t + b["standoff"]:
+                assert z1_ + 1 <= bz or z0_ - 1 >= bz + bh,                     f"{name}: a joint block on a side panel is in the way when the PCB goes in from the front"
 vent_rect = (vent_y0, vent_z0, vent_y0 + vent_span, vent_top)
 assert side_y0 <= vent_rect[0] and vent_rect[2] <= side_y1, "the vents don't fit; use fewer slots"
 for blk in side_blocks_yz:
@@ -246,10 +254,11 @@ for blk in side_blocks_yz:
     assert rects_gap(hole, blk) >= 1, "the fan's wire hole hits a joint block"
 
 
-def cleat_with_pilot(x0, y0, z0, x1, y1, z1, pilot_from, pilot_axis):
+def cleat_with_pilot(x0, y0, z0, x1, y1, z1, pilot_from, pilot_axis, depth=None):
     """A joint block, and the pilot hole for its screw (starting at pilot_from, going along pilot_axis)."""
     blk = box(x0, y0, z0, x1, y1, z1)
-    end = tuple(pilot_from[i] + pilot_axis[i] * (cleat_h - 1) for i in range(3))
+    depth = (cleat_h if depth is None else depth) - 1
+    end = tuple(pilot_from[i] + pilot_axis[i] * depth for i in range(3))
     return blk, cyl(pilot_from, end, pilot_d)
 
 
@@ -308,9 +317,9 @@ def side_panel(hinge):
     bx0, bx1 = (xi - cleat_in, xi + 0.2) if hinge else (xi - 0.2, xi + cleat_in)
     xc = xi + s * cleat_in / 2
     for y in SIDE_FLOOR_Y:
-        for z0, z1, pz, sgn in ((t, t + cleat_h, t, 1), (H - t - cleat_h, H - t, H - t, -1)):
+        for z0, z1, pz, sgn in ((t, t + cleat_h, t, 1), (H - t - top_cleat_h, H - t, H - t, -1)):
             blk, pil = cleat_with_pilot(bx0, y - cleat_l / 2, z0, bx1, y + cleat_l / 2, z1,
-                                        (xc, y, pz - sgn * 0.01), (0, 0, sgn))
+                                        (xc, y, pz - sgn * 0.01), (0, 0, sgn), z1 - z0)
             union(p, blk)
             cut(p, pil)
     for z in SIDE_BACK_Z:
@@ -381,7 +390,7 @@ def hex_prism(xc, zc, y0, y1, af):
 
 def make_clip(xc):
     """Inverted-U hook: plate on the box's back, bridge over the glass, inner plate down into the tank.
-    The bridge sits on the glass, box_drop + clip_t above the box's top edge."""
+    The bridge sits on the glass; its top is box_drop + clip_t above the box's top edge."""
     x0, x1, top = xc - clip_w / 2, xc + clip_w / 2, glass_top + clip_t
     g, tt = glass_gap, clip_t
     zb = glass_top - clip_plate_h
@@ -544,7 +553,8 @@ def _publish(app, design, existing):
     screws += [f"  {len(b['holes'])} x M3 x {screw_len(b, 1.4)} mm self-tapping screw for the {name} "
                f"(floor, {b['standoff']:g} mm standoffs)" for name, b in FLOOR_BOARDS.items()]
     lines += ["", "HARDWARE",
-              f"  {n_joint} x M3 x 10 mm self-tapping screw to join the panels",
+              f"  {n_joint - 2 * len(SIDE_FLOOR_Y)} x M3 x 10 mm self-tapping screw to join the panels",
+              f"  {2 * len(SIDE_FLOOR_Y)} x M3 x 8 mm self-tapping screw: top into the side panels (shorter blocks)",
               "  The door, its hinges (left side, seen from the front) and its lock (right side) are in a "
               "separate design",
               "  4 x M3 x 12 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)",
@@ -581,9 +591,9 @@ def _publish(app, design, existing):
     lines += ["", f"Outside: {W:g} x {D:g} x {H:g} mm without the door. "
               f"Inside: {W - 2 * t:g} x {D - t:g} x {H - 2 * t:g} mm.",
               f"Glass gap {glass_gap:g} mm (fits glass up to {glass_gap - 0.4:g} mm; foam tape if thinner). "
-              f"The box's top is {box_drop:g} mm below the top of the glass (room for the plant container "
-              f"above), and its bottom {H + box_drop:g} mm below it. The clips stick up {clip_t:g} mm "
-              "above the glass."]
+              f"The clips' tops are level with the box's top ({clip_t:g} mm above the glass). The box's bottom is "
+              f"{H + box_drop:g} mm below the top of the glass; the clips reach {clip_plate_h:g} mm down "
+              f"the box's back and {hook_len:g} mm down inside the tank."]
     text = "\n".join(lines)
     with open(os.path.join(OUT, "parts.txt"), "w", encoding="utf-8") as f:
         f.write(text + "\n")
