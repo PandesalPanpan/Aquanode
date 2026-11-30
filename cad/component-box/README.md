@@ -6,6 +6,7 @@ This is the box for the electronics. It **hangs on the glass of the 4 × 4 inch 
 - **Separate panels.** Every side is its own flat part: floor, back, left side, right side and top, plus a small fan holder. They screw together, and each one prints flat without supports.
 - **Layers inside.** There's a layer for the **3 × 4 inch PCB**, a layer for the **relay module and DC-DC buck converter**, and space for wires around them.
 - **Vents.** Each side panel has 6 slots, 27 mm long, high on the panel (58–85 mm up).
+- **Power jack.** The top has a hole for a DC power jack: a female 5.5 × 2.1 mm barrel jack with a green screw terminal. It's near the back-left corner, seen from the front, just in front of the PCB layer. The jack goes in from inside, with its round nose up through an 11.2 mm hole, and its body sits in a 15.6 × 11.6 mm sleeve, 8 mm deep, under the top. A drop of hot glue holds it.
 - **Fan.** A **40 mm DC fan** (4010: 40 × 40 × 10 mm) sits **outside** the left side panel (seen from the front), under the slots, in a fan holder that sticks out 13 mm. It's outside because inside there's no room next to the PCB. Its wire leaves through a notch low in the holder's front wall and goes into the box through a 5 mm hole just in front of it, next to the boards on the floor.
 
 The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes are made there; see "Changing a size".
@@ -32,7 +33,7 @@ Green is the PCB, blue is the relay and buck converter, and black is the fan. Th
 | `print/back.stl` | 1 | 112 × 92 × 13 mm | Outside face down |
 | `print/side_left.stl` | 1 | 92 × 72 × 9 mm | Outside face down |
 | `print/side_right.stl` | 1 | 92 × 72 × 9 mm | Outside face down |
-| `print/top.stl` | 1 | 112 × 75 × 3 mm | As it sits on the box |
+| `print/top.stl` | 1 | 112 × 75 × 11 mm | Outside face down, jack sleeve up |
 | `print/fan_holder.stl` | 1 | 44 × 44 × 13 mm | Plate down, open side up |
 | `print/glass_clip.stl` | 2 | 55 × 15 × 24 mm | On its side, with the U shape flat |
 
@@ -74,6 +75,7 @@ From the glass side forward (distance from the box's back):
 
 - **Tank height.** The box hangs 83.5 mm below the top of the glass. A 4-inch (101.6 mm) tall tank leaves about 18 mm between the box and the table.
 - **Measure the relay module and buck converter.** Check their size and where their mounting holes are, then change `FLOOR_BOARDS` in the script if needed. The defaults are a 1-channel 50 × 26 mm relay module with holes 2.5 mm from each edge, and an LM2596-size 43 × 21 mm buck converter with holes 3 mm from each edge. Many LM2596 boards have only two holes, on opposite corners; the other two posts then just hold the board flat.
+- **Measure the power jack.** Measure the round nose's diameter and the body's width and thickness, then change `jack_nose_d` and `jack_body` (each about 0.5 mm bigger than the part).
 - **Measure the PCB's mounting holes.** The default is 3.5 mm from each edge (`BACK_BOARDS`).
 - **`glass_gap`:** the glass thickness + 0.4 mm. It's 6.4 mm by default, the same as the Feeder. If the glass is thinner, stick foam tape inside the clip.
 - **Plastic rim:** check whether the tank has a plastic rim on top. If it does, the clips need a bigger gap or a different shape.
