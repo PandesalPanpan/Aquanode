@@ -2,21 +2,22 @@
 on the glass of the 4 x 4 in tank with two glass clips (the same hook idea as the Feeder's main body).
 
 The box is a kit of flat panels that screw together: floor, back, left side, right side, top, and a
-front DOOR. The door swings on a printed knuckle hinge (left side, seen from the front), seals with a
-lip that drops inside the opening, and is held shut by a slide bolt on the top that can be locked
-with a pin. Every panel prints flat without supports.
+front DOOR. The door is a plain plate with a lip that drops inside the opening to seal it. The hinges
+(left side, seen from the front) and the lock (right side) are bought hardware, fitted by hand: the
+left side panel keeps a clear strip along its front edge for the hinge leaves. Every panel prints flat
+without supports.
 
 Inside it works in layers, from the glass side forward:
   1. PCB layer: the 3 x 4 inch PCB on standoffs on the back panel, 4 in side along the glass, facing
-     the door. With the door open you reach its screws from the front. The cables come up through
-     the floor right in front of it.
+     the door. With the door open you reach its screws from the front.
   2. component layer: the relay module and the DC-DC buck converter on standoffs on the floor.
   3. wire space: behind the PCB, above the relay and buck converter, and a strip behind the door
      with zip-tie anchors.
 
 Run it from Fusion (Utilities > Scripts and Add-Ins, or through the Fusion MCP server):
-    import runpy; runpy.run_path(r"<repo>\\cad\\component-box\\build_component_box.py")["run"]("")
-It opens a new design with the assembled box and writes, next to this file:
+    import runpy; runpy.run_path(r"<repo>\\cad\\component-box\\build_component_box.py")["update_open_document"]()
+replaces the parts inside the open design (the team's "COMPONENT BOX EDITED" file; it is not saved
+for you). ["run"]("") builds the box in a new design instead. Both write, next to this file:
     component_box.f3d                       the assembled design (open in Fusion)
     print/<part>.step + .stl, parts.txt     one file per part, already in its print orientation
     preview_*.png                           pictures of the box, its inside, its layers and its panels
@@ -51,26 +52,14 @@ PARAMS = {
     "lip_h": 6.0,          # lip on the door's inside that drops into the opening and seals it
     "lip_t": 1.6,
     "lip_clear": 0.3,
-    "knuckle_r": 3.5,      # hinge knuckles
-    "hinge_n": 5,          # knuckles along the hinge: walls get 1st, 3rd, 5th; the door gets the others
-    "knuckle_gap": 0.4,
-    "knuckle_clear": 0.5,
-    "pin_d": 3.4,          # hinge pin: M3 threaded rod (or a 3 mm rod)
-    "finger_r": 9.0,       # finger notch on the door's free edge
-    # Slide bolt on the top (the lock)
-    "bolt_x": 24.0,        # bolt centre, near the door's free edge
-    "bolt_w": 8.0, "bolt_th": 4.0, "bolt_len": 46.0, "bolt_clear": 0.4, "bolt_throw": 7.0,
-    "lock_pin_d": 3.4,     # lock pin through the front guide and the bolt (M3 screw, or a small padlock shackle)
+    "hinge_space": 20.0,   # clear strip along the front of the left side panel for the hinge leaves
     # Standoffs
     "post_d": 6.0,
     "board_gap": 8.0,      # minimum space between two boards
     "pcb_parts_h": 25.0,   # room for the parts on the PCB (ESP32 on headers etc.)
     "front_wire_gap": 15.0,  # free strip between the floor boards and the door
-    # Cable holes in the floor, in front of the PCB
-    "hole_d": 16.0,        # 16 mm grommet; the pH probe's BNC plug passes through
-    "hole_cols": 3, "hole_rows": 2, "hole_pitch_x": 26.0, "hole_pitch_y": 18.0, "hole_y0": 26.0,
-    # Vents: vertical slots on both side panels
-    "vent_n": 4, "vent_w": 2.5, "vent_h": 20.0, "vent_pitch": 7.0, "vent_z0": 62.0, "vent_y": 66.0,
+    # Vents: one block of vertical slots, centred on each side panel
+    "vent_n": 8, "vent_w": 3.0, "vent_h": 36.0, "vent_pitch": 7.0,
     # Glass clips (same idea as the Feeder's hook; Feeder uses glass_gap 6.4 too)
     "glass_gap": 6.4,      # MEASURE: glass thickness + 0.4
     "clip_t": 4.5,         # clip plate thickness (Feeder: 4.5)
@@ -112,7 +101,6 @@ FLOOR_BOARDS = {
 }
 # Zip-tie anchors on the floor behind the door: (x, y). The tie goes through the tunnel under the bundle.
 ANCHORS = [(22.0, 89.0), (56.0, 89.0), (90.0, 89.0)]
-HOLE_USES = ["pH", "turbidity", "temperature", "pump", "servo", "power (DC barrel)"]
 
 # ------------------------------------------------------------------------------------------------
 tbm = adsk.fusion.TemporaryBRepManager.get()
@@ -176,28 +164,14 @@ def cut_halfspace(body, pt, n):
     return cut(body, tbm.createBox(obb))
 
 
-def rect_circle_dist(x0, y0, x1, y1, cx, cy):
-    return math.hypot(max(x0 - cx, 0, cx - x1), max(y0 - cy, 0, cy - y1))
-
-
 def rects_gap(a, b):
     return max(b[0] - a[2], a[0] - b[2], b[1] - a[3], a[1] - b[3])
-
-
-def segments(z0, z1, n, gap):
-    L = (z1 - z0 - (n - 1) * gap) / n
-    return [(z0 + i * (L + gap), z0 + i * (L + gap) + L) for i in range(n)]
 
 
 # --- Layout and checks --------------------------------------------------------------------------
 clip_xs = (clip_inset, W - clip_inset)
 bolt_zs = (H - clip_t - clip_plate_h / 2 + bolt_pitch / 2, H - clip_t - clip_plate_h / 2 - bolt_pitch / 2)
 assert clip_xs[1] - clip_xs[0] + clip_w <= tank_w - 4, "the clips don't both fit on the tank's glass"
-
-hinge_x, axis_y = W - knuckle_r, D - knuckle_r          # hinge axis (left side, seen from the front)
-hinge_segs = segments(t, H - t, hinge_n, knuckle_gap)
-wall_segs, door_segs = hinge_segs[0::2], hinge_segs[1::2]
-notch_x = hinge_x - knuckle_r - 0.9                      # door material left of this would hit the wall knuckles
 
 side_back_cleats = [(t, t + cleat_in, z - cleat_l / 2, z + cleat_l / 2) for z in SIDE_BACK_Z] + \
                    [(W - t - cleat_in, W - t, z - cleat_l / 2, z + cleat_l / 2) for z in SIDE_BACK_Z]
@@ -216,17 +190,10 @@ for name, b in BACK_BOARDS.items():
     assert b["standoff"] > cleat_in + 1, f"{name}: standoff too short to clear the joint blocks behind the PCB"
 pcb_layer_y = t + max(b["standoff"] for b in BACK_BOARDS.values()) + 1.6 + pcb_parts_h
 
-hx_span = hole_pitch_x * (hole_cols - 1)
-hole_xy = [(W / 2 - hx_span / 2 + i * hole_pitch_x, hole_y0 + j * hole_pitch_y)
-           for j in range(hole_rows) for i in range(hole_cols)][:len(HOLE_USES)]
-assert len(hole_xy) == len(HOLE_USES), "not enough cable holes"
 floor_screws = [(t + cleat_in / 2, y) for y in SIDE_FLOOR_Y] + [(W - t - cleat_in / 2, y) for y in SIDE_FLOOR_Y] + \
                [(x, t + cleat_in / 2) for x in BACK_FLOOR_X]
 side_floor_blocks = [(t, y - cleat_l / 2, t + cleat_in, y + cleat_l / 2) for y in SIDE_FLOOR_Y] + \
                     [(W - t - cleat_in, y - cleat_l / 2, W - t, y + cleat_l / 2) for y in SIDE_FLOOR_Y]
-for hx, hy in hole_xy:
-    for blk in side_floor_blocks:
-        assert rect_circle_dist(*blk, hx, hy) >= hole_d / 2 + 1, "a cable hole hits a joint block"
 rects = {}
 for name, b in FLOOR_BOARDS.items():
     (bw, bd), (bx, by) = b["size"], b["at"]
@@ -234,13 +201,23 @@ for name, b in FLOOR_BOARDS.items():
     assert r[0] >= t + 1 and r[2] <= W - t - 1, f"{name} is too wide for the box"
     assert r[1] >= pcb_layer_y, f"{name} is in the PCB layer; move it forward"
     assert r[3] <= D - lip_h - front_wire_gap + 6, f"{name} leaves no wire space behind the door"
-    for hx, hy in hole_xy:
-        assert rect_circle_dist(*r, hx, hy) >= hole_d / 2 + 2, f"{name} covers a cable hole"
     for blk in side_floor_blocks:
         assert rects_gap(r, blk) >= 1, f"{name} hits a joint block"
     for other, o in rects.items():
         assert rects_gap(r, o) >= board_gap, f"{name} and {other} are closer than {board_gap} mm"
     rects[name] = r
+
+# Vents: one block of slots in the middle of each side panel, clear of the joint blocks inside and of
+# the hinge strip along the front of the left panel.
+vent_span = vent_pitch * (vent_n - 1) + vent_w
+vent_y0, vent_z0 = (t + D) / 2 - vent_span / 2, H / 2 - vent_h / 2
+side_blocks_yz = [(y - cleat_l / 2, t, y + cleat_l / 2, t + cleat_h) for y in SIDE_FLOOR_Y] + \
+                 [(y - cleat_l / 2, H - t - cleat_h, y + cleat_l / 2, H - t) for y in SIDE_FLOOR_Y] + \
+                 [(t, z - cleat_l / 2, t + cleat_h, z + cleat_l / 2) for z in SIDE_BACK_Z]
+vent_rect = (vent_y0, vent_z0, vent_y0 + vent_span, vent_z0 + vent_h)
+assert vent_rect[2] <= D - hinge_space, "the vents reach into the hinge strip; use fewer or narrower slots"
+for blk in side_blocks_yz:
+    assert rects_gap(vent_rect, blk) >= 2, "the vents hit a joint block inside the side panel"
 
 
 def cleat_with_pilot(x0, y0, z0, x1, y1, z1, pilot_from, pilot_axis):
@@ -264,35 +241,13 @@ for name, b in FLOOR_BOARDS.items():
     bx, by = b["at"]
     for hx, hy in b["holes"]:
         cut(floor_p, cyl((bx + hx, by + hy, 1.0), (bx + hx, by + hy, t + b["standoff"] + 1), pilot_d))
-for x, y in hole_xy:
-    cut(floor_p, cyl((x, y, -1), (x, y, t + 1), hole_d))
 for x, y in floor_screws:
     cut(floor_p, cyl((x, y, -1), (x, y, t + 1), screw_clear))
-cut(floor_p, cyl((hinge_x, axis_y, -1), (hinge_x, axis_y, t + 1), pin_d))  # hinge pin goes in from below
 
 # --- Top -----------------------------------------------------------------------------------------
 top_p = box(0, 0, H - t, W, D, H)
 for x, y in floor_screws:
     cut(top_p, cyl((x, y, H - t - 1), (x, y, H + 1), screw_clear))
-cut(top_p, cyl((hinge_x, axis_y, H - t - 1), (hinge_x, axis_y, H + 1), pin_d))
-# Slide bolt guides (two bridges) on the top, near the door's free edge.
-bolt_ch = (bolt_x - bolt_w / 2 - bolt_clear, bolt_x + bolt_w / 2 + bolt_clear, H + bolt_th + bolt_clear)
-guide_ys = (D - 34.0, D - 14.0)
-for gy in guide_ys:
-    g = box(bolt_ch[0] - 4, gy, H - 0.2, bolt_ch[1] + 4, gy + 6, bolt_ch[2] + 2.4)
-    cut(g, box(bolt_ch[0], gy - 1, H - 1, bolt_ch[1], gy + 7, bolt_ch[2]))
-    union(top_p, g)
-lock_y = guide_ys[1] + 3  # lock pin: through the front guide's roof and the bolt, blind into the top
-cut(top_p, cyl((bolt_x, lock_y, H - 1), (bolt_x, lock_y, bolt_ch[2] + 3), lock_pin_d))
-
-# The slide bolt (separate part). Locked: its front end is in the door's tab; unlocked: pulled back.
-bolt_y1 = D + door_t + 3.0   # front end when locked
-bolt_y0 = bolt_y1 - bolt_len
-assert bolt_y0 + 3 < guide_ys[0] - 0.5, "the bolt's handle hits the rear guide"
-assert bolt_y1 - bolt_throw < D - 0.5 and bolt_y0 + 3 - bolt_throw < guide_ys[0], "bolt throw too short"
-slide_bolt = box(bolt_x - bolt_w / 2, bolt_y0, H, bolt_x + bolt_w / 2, bolt_y1, H + bolt_th)
-union(slide_bolt, box(bolt_x - bolt_w / 2, bolt_y0, H, bolt_x + bolt_w / 2, bolt_y0 + 3, H + bolt_th + 8))  # handle
-cut(slide_bolt, cyl((bolt_x, lock_y, H - 1), (bolt_x, lock_y, H + bolt_th + 1), lock_pin_d))
 
 # --- Back panel ----------------------------------------------------------------------------------
 back_p = box(0, 0, t, W, t, H - t)
@@ -337,16 +292,9 @@ def side_panel(hinge):
                                     (xc, t - 0.01, z), (0, 1, 0))
         union(p, blk)
         cut(p, pil)
-    vspan = vent_pitch * (vent_n - 1)
     for i in range(vent_n):
-        y = vent_y - vspan / 2 + i * vent_pitch - vent_w / 2
+        y = vent_y0 + i * vent_pitch
         cut(p, box(x0 - 1, y, vent_z0, x1 + 1, y + vent_w, vent_z0 + vent_h))
-    if hinge:
-        for a, b_ in wall_segs:
-            union(p, cyl((hinge_x, axis_y, a), (hinge_x, axis_y, b_), 2 * knuckle_r))
-        for a, b_ in door_segs:  # room for the door's knuckles to turn
-            cut(p, box(W - t - 1, axis_y - knuckle_r - knuckle_clear, a - knuckle_gap, W + 1, D + 1, b_ + knuckle_gap))
-        cut(p, cyl((hinge_x, axis_y, 0), (hinge_x, axis_y, H), pin_d))
     return p
 
 
@@ -359,16 +307,6 @@ c = t + lip_clear
 lip = box(c, D - lip_h, c, W - c, D + 0.1, H - c)
 cut(lip, box(c + lip_t, D - lip_h - 1, c + lip_t, W - c - lip_t, D + 1, H - c - lip_t))
 union(door, lip)
-union(door, box(bolt_ch[0] - 6, D, H - 0.1, bolt_ch[1] + 6, D + door_t, H + bolt_th + 6))  # tab for the bolt
-cut(door, box(bolt_ch[0], D - 1, H - 1, bolt_ch[1], D + door_t + 1, bolt_ch[2]))
-for a, b_ in door_segs:
-    union(door, cyl((hinge_x, axis_y, a), (hinge_x, axis_y, b_), 2 * knuckle_r))
-for a, b_ in wall_segs:  # make room for the wall's knuckles
-    cut(door, box(notch_x, D - lip_h - 1, a - knuckle_gap, W + 1, D + door_t + 1, b_ + knuckle_gap))
-cut(door, box(notch_x, D - 1, -1, W + 1, D + door_t + 1, t + knuckle_gap),       # clear the floor and the top
-    box(notch_x, D - 1, H - t - knuckle_gap, W + 1, D + door_t + 1, H + 1))     # as the door swings
-cut(door, cyl((hinge_x, axis_y, 0), (hinge_x, axis_y, H), pin_d))
-cut(door, cyl((0, D - 0.5, H / 2), (0, D + door_t + 1, H / 2), 2 * finger_r))  # finger notch on the free edge
 
 
 # --- Clips ---------------------------------------------------------------------------------------
@@ -449,12 +387,40 @@ def screw_len(b, below):  # longest standard M3 screw that doesn't poke out of w
     return max(s for s in (6, 8, 10, 12, 16) if s <= 1.6 + b["standoff"] + below - 1)
 
 
+PARTS = [("Floor", floor_p), ("Back", back_p), ("Side Left (hinge)", side_left), ("Side Right", side_right),
+         ("Top", top_p), ("Door", door), ("Clip Left", clips[0]), ("Clip Right", clips[1])]
+
+
 def run(_context: str):
+    """Builds the box in a NEW Fusion document."""
     app = adsk.core.Application.get()
     app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
     design = adsk.fusion.Design.cast(app.activeProduct)
     design.designType = adsk.fusion.DesignTypes.DirectDesignType
     design.fusionUnitsManager.distanceDisplayUnits = adsk.fusion.DistanceUnits.MillimeterDistanceUnits
+    _publish(app, design, {})
+
+
+def update_open_document(_context: str = ""):
+    """Rebuilds the box INSIDE the open Fusion document (e.g. "COMPONENT BOX EDITED"): each part's
+    body is replaced in the component with the same name, components for parts that no longer exist
+    are deleted, and missing ones are added. Doesn't save the document."""
+    app = adsk.core.Application.get()
+    design = adsk.fusion.Design.cast(app.activeProduct)
+    assert design.designType == adsk.fusion.DesignTypes.DirectDesignType, "expected a direct-modeling design"
+    root = design.rootComponent
+    names = {n for n, _ in PARTS}
+    existing = {}
+    for occ in list(root.occurrences):
+        if occ.component.name in names:
+            existing[occ.component.name] = occ
+        else:
+            print("removed", occ.component.name)
+            occ.deleteMe()
+    _publish(app, design, existing)
+
+
+def _publish(app, design, existing):
     root = design.rootComponent
 
     def add_part(name, sh, color=None):
@@ -468,21 +434,36 @@ def run(_context: str):
                 b.appearance = design.appearances.itemByName(color) or design.appearances.addByCopy(src, color)
         return occ
 
-    parts = [("Floor", floor_p), ("Back", back_p), ("Side Left (hinge)", side_left),
-             ("Side Right", side_right), ("Top", top_p), ("Door", door), ("Slide Bolt", slide_bolt),
-             ("Clip Left", clips[0]), ("Clip Right", clips[1])]
-    occs = {name: add_part(name, sh) for name, sh in parts}
+    occs = {}
+    for name, sh in PARTS:
+        occ = existing.get(name)
+        if occ is None:
+            occs[name] = add_part(name, sh)
+            continue
+        comp = occ.component
+        old = [comp.bRepBodies.item(i) for i in range(comp.bRepBodies.count)]
+        appearance = old[0].appearance if old else None
+        body_name = old[0].name if old else name
+        new = comp.bRepBodies.add(sh)
+        for b in old:
+            b.deleteMe()
+        if appearance:
+            new.appearance = appearance
+        new.name = body_name
+        occs[name] = occ
 
     os.makedirs(OUT, exist_ok=True)
+    for f in os.listdir(OUT):  # stale print files from earlier versions
+        if f.endswith((".stl", ".step")):
+            os.remove(os.path.join(OUT, f))
     em = design.exportManager
     prints = [
         ("floor", to_bed(floor_p), 1, "as it sits in the box, standoffs up"),
         ("back", to_bed(back_p, (1, 0, 0), 90), 1, "outside face down"),
-        ("side_left_hinge", to_bed(side_left, (0, 1, 0), 90), 1, "outside face down"),
+        ("side_left", to_bed(side_left, (0, 1, 0), 90), 1, "outside face down"),
         ("side_right", to_bed(side_right, (0, 1, 0), -90), 1, "outside face down"),
-        ("top", to_bed(top_p), 1, "as it sits on the box, bolt guides up"),
+        ("top", to_bed(top_p), 1, "as it sits on the box"),
         ("door", to_bed(door, (1, 0, 0), -90), 1, "outside face down, lip up"),
-        ("slide_bolt", to_bed(slide_bolt), 1, "flat, handle up"),
         ("glass_clip", to_bed(clips[0], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
     ]
     lines = ["PRINT (PLA or PETG, 3 walls, 20% infill, no supports)"]
@@ -506,21 +487,23 @@ def run(_context: str):
                f"(floor, {b['standoff']:g} mm standoffs)" for name, b in FLOOR_BOARDS.items()]
     lines += ["", "HARDWARE",
               f"  {n_joint} x M3 x 10 mm self-tapping screw to join the panels",
-              f"  1 x M3 threaded rod, {H + 6:.0f} mm, + 2 M3 nuts: the hinge pin (or a 3 mm rod)",
-              "  1 x M3 x 12 mm screw: the lock pin (or a small padlock with a shackle up to 3 mm)",
+              "  Hinges for the door (left side, seen from the front) and a lock or latch (right side): "
+              "bought, fitted by hand",
               "  4 x M3 x 12 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)",
               *screws,
-              f"  {len(HOLE_USES)} x 16 mm rubber grommet (optional) for the floor holes: {', '.join(HOLE_USES)}",
               f"  {len(ANCHORS)} x small zip tie (up to 4 mm wide) for the anchors on the floor",
               "  Optional: 3 mm foam tape on the door's inside edge, for a tighter seal",
               "", "LAYERS, FROM THE GLASS SIDE (Y, mm from the box's back)",
               f"  0-{pcb_layer_y:.0f}  PCB layer: back panel, standoffs, PCB, parts on the PCB "
-              "(cable holes in the floor here; wires can also run behind the PCB)",
+              "(wires can also run behind the PCB)",
               f"  {pcb_layer_y:.0f}-{min(r[1] for r in rects.values()):g}  wire space",
               f"  {min(r[1] for r in rects.values()):g}-{max(r[3] for r in rects.values()):g}  component layer: "
               + ", ".join(FLOOR_BOARDS) + " on the floor (wire space above them)",
               f"  {max(r[3] for r in rects.values()):g}-{D - lip_h:g}  wire space behind the door, with zip-tie anchors",
               f"  {D - lip_h:g}-{D + door_t:g}  door (its lip drops {lip_h:g} mm into the opening)",
+              "", "SIDES",
+              f"  Vents: {vent_n} slots {vent_w:g} x {vent_h:g} mm in the middle of each side panel",
+              f"  Left side: the front {D - vent_rect[2]:.0f} mm is left clear for the hinge leaves",
               "", "BOARDS (seen from the front; x is measured from the box's outside right end)"]
     for name, b in BACK_BOARDS.items():
         (bw, bh), (bx, bz) = b["size"], b["at"]
@@ -559,34 +542,35 @@ def run(_context: str):
         for n, o in occs.items():
             o.isLightBulbOn = n in names
 
-    everything = [n for n, _ in parts]
+    everything = [n for n, _ in PARTS]
     show(everything)
     set_view(vp, centre, (0.7, -1, 0.5), os.path.join(HERE, "preview_back_clips.png"))
-    # Door open (turned 110 degrees on its hinge).
+    # Door open, turned on its left front edge, where the hinges go.
     show([n for n in everything if n != "Door"])
-    door_open = add_part("tmp_door_open", moved(door, (0, 0, 1), -110, (hinge_x, axis_y, 0)))
+    door_open = add_part("tmp_door_open", moved(door, (0, 0, 1), -110, (W, D + door_t, 0)))
     set_view(vp, (W / 2, D, H / 2), (-0.35, 1, 0.45), os.path.join(HERE, "preview_open.png"))
     door_open.deleteMe()
     # Inside, from above, without the top and the door.
-    show([n for n in everything if n not in ("Top", "Door", "Slide Bolt")])
+    show([n for n in everything if n not in ("Top", "Door")])
     set_view(vp, centre, (-0.3, 0.45, 1.4), os.path.join(HERE, "preview_inside.png"))
     # Layers: cut through the box, seen from the side.
     show(["Clip Left", "Clip Right"])
     cuts = [add_part(f"tmp_cut_{n}", cut_halfspace(tbm.copy(sh), (W * 0.75, 0, 0), (-1, 0, 0)))
-            for n, sh in parts if n not in ("Clip Left", "Clip Right", "Slide Bolt")]
+            for n, sh in PARTS if n not in ("Clip Left", "Clip Right")]
     set_view(vp, centre, (-1, 0, 0), os.path.join(HERE, "preview_layers.png"), ortho=True)
     for o in cuts + stand_ins:
         o.deleteMe()
     # Panels pulled apart.
     show([])
     gap = 30.0
-    shifts = {"Floor": (0, 0, -gap), "Top": (0, 0, gap), "Slide Bolt": (0, 0, gap), "Back": (0, -gap, 0),
+    shifts = {"Floor": (0, 0, -gap), "Top": (0, 0, gap), "Back": (0, -gap, 0),
               "Side Left (hinge)": (gap, 0, 0), "Side Right": (-gap, 0, 0), "Door": (0, gap, 0),
               "Clip Left": (0, -2 * gap, 0), "Clip Right": (0, -2 * gap, 0)}
-    exploded = [add_part(f"tmp_x_{n}", moved(sh, shift=shifts[n])) for n, sh in parts]
+    exploded = [add_part(f"tmp_x_{n}", moved(sh, shift=shifts[n])) for n, sh in PARTS]
     set_view(vp, centre, (-0.8, 1, 0.7), os.path.join(HERE, "preview_panels.png"))
     for o in exploded:
         o.deleteMe()
     show(everything)
+    set_view(vp, centre, (1, 0.9, 0.5), os.path.join(HERE, "preview_left_side.png"))
     set_view(vp, centre, (-0.6, 1, 0.5), os.path.join(HERE, "preview_front.png"))
     print(text)

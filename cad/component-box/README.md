@@ -2,19 +2,22 @@
 
 This is the box for the electronics. It **hangs on the glass of the 4 × 4 inch tank** using two glass clips, which work like the hook on the Feeder's main body. It is about **112 × 103 × 98 mm**, roughly a cube. It is a little wider than the tank's 101.6 mm glass, but both clips sit on the glass.
 
-- **Front door.** It swings open on a hinge on the left side (seen from the front). A lip on its inside drops into the opening to seal it. A **slide bolt** on the top holds it shut, and a pin through the bolt locks it.
+- **Front door.** It's a plain plate with a lip on its inside that drops into the opening to seal it. The **hinges** (left side, seen from the front) and the **lock or latch** (right side) are bought hardware that you fit by hand. The left side panel keeps its front 22 mm clear for the hinge leaves.
 - **Separate panels.** Every side is its own flat part: floor, back, left side, right side, top and door. They screw together, and each one prints flat without supports.
 - **Layers inside.** There's a layer for the **3 × 4 inch PCB**, a layer for the **relay module and DC-DC buck converter**, and space for wires around them.
+- **Vents.** Each side panel has one block of 8 slots in its middle.
 
-![Closed](preview_front.png) ![Door open](preview_open.png)
+The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes are made there; see "Changing a size".
+
+![Closed](preview_front.png) ![Left side](preview_left_side.png)
 
 | Inside, top and door off | Layers, seen from the side | Panels pulled apart |
 |---|---|---|
 | ![Inside](preview_inside.png) | ![Layers](preview_layers.png) | ![Panels](preview_panels.png) |
 
-![Back, showing the clips](preview_back_clips.png)
+![Door open](preview_open.png) ![Back, showing the clips](preview_back_clips.png)
 
-Green is the PCB and blue is the relay and buck converter. These boards appear only in the pictures; they are not printed.
+Green is the PCB and blue is the relay and buck converter. These boards appear only in the pictures; they are not printed. In "Door open", the door is shown turned on its left front edge, where the hinges go.
 
 **Draft:** nothing has been measured or printed yet. The relay and buck converter use the common sizes and hole positions for those modules (see "Before printing").
 
@@ -26,28 +29,20 @@ Green is the PCB and blue is the relay and buck converter. These boards appear o
 |---|---|---|---|
 | `print/floor.stl` | 1 | 112 × 100 × 9 mm | As it sits in the box, standoffs up |
 | `print/back.stl` | 1 | 112 × 92 × 13 mm | Outside face down |
-| `print/side_left_hinge.stl` | 1 | 92 × 97 × 9 mm | Outside face down |
+| `print/side_left.stl` | 1 | 92 × 97 × 9 mm | Outside face down |
 | `print/side_right.stl` | 1 | 92 × 97 × 9 mm | Outside face down |
-| `print/top.stl` | 1 | 112 × 100 × 10 mm | As it sits on the box, bolt guides up |
-| `print/door.stl` | 1 | 112 × 108 × 10 mm | Outside face down, lip up |
-| `print/slide_bolt.stl` | 1 | 8 × 46 × 12 mm | Flat, handle up |
+| `print/top.stl` | 1 | 112 × 100 × 3 mm | As it sits on the box |
+| `print/door.stl` | 1 | 112 × 98 × 9 mm | Outside face down, lip up |
 | `print/glass_clip.stl` | 2 | 44 × 15 × 24 mm | On its side, with the U shape flat |
 
 Hardware:
 - 16 × M3 × 10 mm self-tapping screws to join the panels.
-- Hinge pin: 1 × M3 threaded rod, 104 mm, with 2 M3 nuts (or a 3 mm metal rod).
-- Lock pin: 1 × M3 × 12 mm screw (or a small padlock with a shackle up to 3 mm thick).
+- Hinges for the door (left side) and a lock or latch (right side), bought and fitted by hand. The panels are 3 mm thick, so use short screws or small bolts with nuts.
 - Clips: 4 × M3 × 12 mm bolts and 4 × M3 nuts. The bolt head goes inside the box, and the nut drops into a hex pocket on the clip so nothing scratches the glass.
 - 4 × M3 × 12 mm self-tapping screws for the PCB.
 - 8 × M3 × 8 mm self-tapping screws for the relay module and the buck converter.
 - 3 small zip ties (up to 4 mm wide).
-- Optional: 6 × 16 mm rubber grommets, and 3 mm foam tape on the inside edge of the door for a tighter seal.
-
-## The door
-
-- **Hinge.** Knuckles on the left side panel and on the door fit together. The left panel has the 1st, 3rd and 5th knuckles, and the door has the 2nd and 4th. The pin goes up through the floor, all the knuckles and the top, with a nut at each end. The door opens to at least 110°.
-- **Seal.** A 6 mm lip on the inside of the door drops into the opening, close to the walls, like the old lid's lip. The door's edge closes against the front edges of the floor, the sides and the top. Put foam tape there if it needs to be dust-tight.
-- **Closing and locking.** The slide bolt runs in two guides on the top. Pushed forward, its front end goes through a tab on the top of the door and holds the door shut. To lock it, put the lock pin down through the hole in the front guide and the bolt; then the bolt can't slide back. To open the door, pull the pin, slide the bolt back 7 mm, and use the finger notch on the right edge of the door.
+- Optional: 3 mm foam tape on the inside edge of the door for a tighter seal.
 
 ## Inside the box: layers
 
@@ -55,7 +50,7 @@ From the glass side forward (distance from the box's back):
 
 | mm | Layer | What's there |
 |---|---|---|
-| 0–40 | **PCB layer** | The 3 × 4 in PCB on 10 mm standoffs on the back panel, with its 4-inch side along the glass, facing the door. Open the door and the screws are right in front of you. Wires can also run in the 10 mm behind the PCB. The **cable holes** are in the floor here, so the cables come up right in front of the PCB. |
+| 0–40 | **PCB layer** | The 3 × 4 in PCB on 10 mm standoffs on the back panel, with its 4-inch side along the glass, facing the door. Open the door and the screws are right in front of you. Wires can also run in the 10 mm behind the PCB. |
 | 40–54 | Wire space | Between the PCB and the components |
 | 54–80 | **Component layer** | The **relay module** (50 × 26 mm) and the **buck converter** (43 × 21 mm) on 6 mm standoffs on the floor, side by side. Above them, there's about 75 mm of space for wires. |
 | 80–94 | Wire space | Behind the door, with 3 zip-tie anchors on the floor |
@@ -69,14 +64,12 @@ From the glass side forward (distance from the box's back):
    - floor to the back and both sides, screws from below
    - back to both sides, screws from behind
    - top to the back and both sides, screws from above
-4. Fit the door. Hold its knuckles between the left panel's knuckles, then push the hinge pin up through the floor, the knuckles and the top, and put a nut on each end.
-5. Slide the bolt into its guides from behind, handle last.
+4. Fit the hinges between the left side panel and the door's left edge, then the lock or latch on the right side.
 
 ## How it works
 
 - **Clips.** Each clip is an upside-down U that sits over the top edge of the glass. One plate is bolted to the box's back, and the other reaches 35 mm down inside the tank. The top of the clip is level with the top of the box. The two clips are 68 mm apart, so both are on the tank's 4-inch glass. They are separate parts, so if the glass is thicker or thinner than expected you only reprint the clips.
-- **Cables.** They leave through six 16 mm holes in the **floor**: pH, turbidity, temperature, pump, servo, and power (DC barrel connector). Water running down a cable drips off underneath instead of getting in. A BNC plug fits through a 16 mm hole.
-- **Vents.** There are four slots on each side panel.
+- **Seal.** The door's lip drops into the opening, close to the walls, and the door closes against the front edges of the floor, sides and top. Put foam tape there if it needs to be dust-tight.
 - **Space inside.** 106 × 97 × 92 mm.
 
 ## Before printing
@@ -86,7 +79,6 @@ From the glass side forward (distance from the box's back):
 - **Measure the PCB's mounting holes.** The default is 3.5 mm from each edge (`BACK_BOARDS`).
 - **`glass_gap`:** the glass thickness + 0.4 mm. It's 6.4 mm by default, the same as the Feeder. If the glass is thinner, stick foam tape inside the clip.
 - **Plastic rim:** check whether the tank has a plastic rim on top. If it does, the clips need a bigger gap or a different shape.
-- **Hinge fit.** The knuckles have a 0.4 mm gap between them and the pin hole is 3.4 mm. If your printer makes them too tight, raise `knuckle_gap` or `pin_d`.
 
 ## Changing a size
 
@@ -94,17 +86,19 @@ The model is built by `build_component_box.py`, a script that runs inside **Auto
 
 - both clips sit on the tank's glass
 - the PCB's standoffs clear the joint blocks
-- the relay and buck converter stay out of the PCB layer, off the cable holes and joint blocks, and leave wire space behind the door
+- the relay and buck converter stay out of the PCB layer and off the joint blocks, and leave wire space behind the door
 - the boards are at least 8 mm apart
-- the slide bolt clears the door when it's pulled back
+- the vents clear the joint blocks and the hinge strip
 
-To run it, open Fusion and run this through the Fusion MCP server, or paste it into a new script under **Utilities → Scripts and Add-Ins**:
+Open **"COMPONENT BOX EDITED"** in Fusion. Then run this through the Fusion MCP server, or paste it into a new script under **Utilities → Scripts and Add-Ins**:
 
 ```python
 import runpy
 
 def run(_context: str):
-    runpy.run_path(r"C:\path\to\Aquanode\cad\component-box\build_component_box.py")["run"]("")
+    runpy.run_path(r"C:\path\to\Aquanode\cad\component-box\build_component_box.py")["update_open_document"]()
 ```
 
-It opens a new design with the assembled box. It also rewrites `component_box.f3d`, the files in `print/`, and the preview images.
+It replaces each part's body inside the open file, keeping the components and their colors, and doesn't save the file. Use `["run"]("")` instead to build the box in a new design. Both also rewrite `component_box.f3d`, the files in `print/`, and the preview images.
+
+Changes made by hand in Fusion are lost when the script replaces that part, so either make changes in the script or tell whoever runs it.
