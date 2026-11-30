@@ -11,7 +11,7 @@ Inside it works in layers, from the glass side forward:
      the front. Its screws are reached through the open front.
   2. component layer: the relay module and the DC-DC buck converter on standoffs on the floor.
   3. wire space: behind the PCB, above the relay and buck converter, and a strip along the front.
-A 40 mm DC fan sits outside the right side panel (seen from the front) in a printed fan holder.
+A 40 mm DC fan sits outside the left side panel (seen from the front) in a printed fan holder.
 
 Run it from Fusion (Utilities > Scripts and Add-Ins, or through the Fusion MCP server):
     import runpy; runpy.run_path(r"<repo>\\cad\\component-box\\build_component_box.py")["update_open_document"]()
@@ -56,13 +56,13 @@ PARAMS = {
     "vent_n": 6, "vent_w": 3.0, "vent_h": 27.0, "vent_pitch": 7.0,
     "vent_top": 85.0,      # the slots run from vent_top - vent_h up to here (2 mm under the top joint blocks)
     # 40 mm DC fan (4010: 40 x 40 x 10 mm) OUTSIDE a side panel, under the slots, in a fan holder
-    "fan_on_left": False,  # False: on the right side panel (seen from the front), where the door's lock goes
+    "fan_on_left": True,   # True: on the left side panel (seen from the front); False: on the right side
     "fan_size": 40.0, "fan_t": 10.0,
     "fan_hole": 36.0,      # round opening for the fan's air
     "fan_hole_pitch": 32.0,  # standard screw spacing of 40 mm fans
     "holder_wall": 2.0,    # fan holder: walls around the fan
     "holder_pad": 3.0,     # fan holder: plate between the fan and the panel
-    "fan_wire_d": 5.0,     # hole in the left panel for the fan's wire (behind the PCB)
+    "fan_wire_d": 5.0,     # hole in the side panel for the fan's wire, under the holder's front corner
     # Glass clips (same idea as the Feeder's hook; Feeder uses glass_gap 6.4 too)
     "glass_gap": 6.4,      # MEASURE: glass thickness + 0.4
     "clip_t": 4.5,         # clip plate thickness (Feeder: 4.5)
@@ -228,11 +228,12 @@ fan_z = vent_z0 - 1 - holder_size / 2                      # holder top 1 mm und
 holder_rect = (fan_y - holder_size / 2, fan_z - holder_size / 2, fan_y + holder_size / 2, fan_z + holder_size / 2)
 fan_bolts = [(fan_y + dy, fan_z + dz) for dy in (-fan_hole_pitch / 2, fan_hole_pitch / 2)
              for dz in (-fan_hole_pitch / 2, fan_hole_pitch / 2)]
-# The fan's wire leaves the holder through a notch in its back wall and enters the box behind the PCB.
-fan_wire = (t + 2.5 + fan_wire_d / 2, fan_z - 15)
+# The fan's wire leaves the holder through a notch in its bottom wall, near the front, and enters the box
+# through a hole just under it (away from the PCB, next to the boards on the floor).
+fan_wire = (holder_rect[2] - holder_wall - 3, holder_rect[1] - 1 - fan_wire_d / 2)
 assert holder_rect[0] >= t and holder_rect[2] <= side_y1, "the fan holder reaches into the hinge strip"
 assert holder_rect[1] >= t + 2, "the fan holder hangs below the side panel"
-assert fan_wire[0] + fan_wire_d / 2 + 1 <= holder_rect[0], "no room for the fan's wire hole behind the holder"
+assert fan_wire[1] - fan_wire_d / 2 >= t + 2, "no room for the fan's wire hole under the holder"
 for blk in side_blocks_yz:
     hole = (fan_wire[0] - fan_wire_d / 2, fan_wire[1] - fan_wire_d / 2,
             fan_wire[0] + fan_wire_d / 2, fan_wire[1] + fan_wire_d / 2)
@@ -348,9 +349,9 @@ def fan_holder():
     cut(h, cyl((xa, fan_y, fan_z), (xb, fan_y, fan_z), fan_hole))
     for by, bz in fan_bolts:
         cut(h, cyl((xa, by, bz), (xb, by, bz), pilot_d))
-    # notch in the back wall, level with the wire hole, for the fan's wire
-    cut(h, box_out(holder_pad, holder_rect[0] - 1, fan_wire[1] - 3, holder_pad + fan_t + 1,
-                   holder_rect[0] + holder_wall + 1, fan_wire[1] + 3))
+    # notch in the bottom wall, right above the wire hole, for the fan's wire
+    cut(h, box_out(holder_pad, fan_wire[0] - 3, holder_rect[1] - 1, holder_pad + fan_t + 1,
+                   fan_wire[0] + 3, holder_rect[1] + holder_wall + 1))
     return h
 
 
@@ -559,7 +560,8 @@ def _publish(app, design, existing):
               f"{vent_rect[2]:g} mm from the back, {vent_z0:g}-{vent_top:g} mm up",
               f"  {fan_side.capitalize()} side: {fan_size:g} mm fan under the slots, centred {fan_y:g} mm from the back and {fan_z:g} mm "
               f"up ({fan_hole:g} mm opening, screws {fan_hole_pitch:g} mm apart), in a holder that sticks out "
-              f"{holder_pad + fan_t:g} mm; its wire goes in through a {fan_wire_d:g} mm hole behind the PCB",
+              f"{holder_pad + fan_t:g} mm; its wire leaves through a notch in the holder's bottom wall, near the front, and goes in through a "
+              f"{fan_wire_d:g} mm hole just under it",
               f"  Both sides: the front {D - side_y1:.0f} mm is left clear (hinges on the left, lock on the right)",
               "", "BOARDS (seen from the front; x is measured from the box's outside right end)"]
     for name, b in BACK_BOARDS.items():
