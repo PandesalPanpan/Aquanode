@@ -1,10 +1,20 @@
 PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
-  1 x box.stl  180 x 70 x 120 mm, 163.2 cm3, open side up
-  1 x lid.stl  180 x 70 x 8 mm, 34.6 cm3, top face down, lip up
+  1 x box.stl  205 x 75 x 130 mm, 208.2 cm3, open side up
+  1 x lid.stl  205 x 75 x 8 mm, 41.9 cm3, top face down, lip up
   2 x glass_clip.stl  44 x 15 x 24 mm, 10.1 cm3, on its side, U shape flat on the bed
 
 HARDWARE
-  4 x M3 x 10 mm bolt + 4 x M3 nut (bolt head inside the box, nut in the clip's hex pocket)
+  4 x M3 x 10 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)
+  4 x M3 x 8 mm self-tapping screw for the PCB 3x4 in (10 mm standoffs)
+  4 x M3 x 6 mm self-tapping screw for the Relay module (6 mm standoffs)
+  4 x M3 x 6 mm self-tapping screw for the Buck converter (6 mm standoffs)
   6 x 16 mm rubber grommet (optional) for the floor holes: pH, turbidity, temperature, pump, servo, USB / power
+  5 x small zip tie (up to 4 mm wide) for the wire anchors
 
-Inside: 175.2 x 65.2 x 117.6 mm. Glass gap 6.4 mm (fits glass up to 6 mm; foam tape if thinner).
+BOARDS ON THE BACK WALL (seen from the front; positions are the board's lower-right corner,
+measured from the box's outside right end and bottom)
+  PCB 3x4 in: 101.6 x 76.2 mm, 26 mm from the right, 30 mm up, 10 mm off the wall
+  Relay module: 26 x 50 mm, 148 mm from the right, 62 mm up, 6 mm off the wall
+  Buck converter: 43 x 21 mm, 141 mm from the right, 30 mm up, 6 mm off the wall
+
+Inside: 200.2 x 70.2 x 127.6 mm. Glass gap 6.4 mm (fits glass up to 6 mm; foam tape if thinner).
