@@ -1,20 +1,25 @@
-"""Builds the AquaNode Component Box in Autodesk Fusion: a box for the electronics that hangs on the
-tank's long glass wall with two glass clips (the same hook idea as the Feeder's main body).
+"""Builds the AquaNode Component Box in Autodesk Fusion: a tall, narrow box for the electronics that
+hangs on the tank's glass wall with two glass clips (the same hook idea as the Feeder's main body).
 
-Inside, on the back wall, there are raised mounts (standoffs) for:
-  - the main PCB, 3 x 4 inches (76.2 x 101.6 mm)
-  - the relay module and the DC-DC buck converter, mounted on their own, away from the PCB
-plus zip-tie anchors and free space around everything for wires.
+Inside it works in layers, from the glass side forward:
+  1. back wall (the clips are bolted to it)
+  2. a gap for wires behind the plate (the clip bolt heads sit here too)
+  3. a removable MOUNT PLATE that slides down into slots in the side walls. It faces the hooks and
+     carries standoffs for the 3 x 4 inch PCB (on top), and for the relay module and the DC-DC buck
+     converter (below it, next to each other). Screw the boards to the plate outside the box, then
+     drop the plate in.
+  4. the boards, and free space in front of them for wires down to the cable holes in the floor.
 
 Run it from Fusion (Utilities > Scripts and Add-Ins, or through the Fusion MCP server):
     import runpy; runpy.run_path(r"<repo>\\cad\\component-box\\build_component_box.py")["run"]("")
 It opens a new design with the assembled box and writes, next to this file:
     component_box.f3d                       the assembled design (open in Fusion)
     print/<part>.step + .stl, parts.txt     one file per part, already in its print orientation
-    preview_front.png, preview_back_clips.png, preview_inside.png
+    preview_*.png                           pictures of the box, its inside and its layers
 
-To change a size, edit PARAMS / BOARDS / ANCHORS and run the script again.
+To change a size, edit PARAMS / BOARDS / TIES / PASS_THROUGH and run the script again.
 Coordinates are in mm: X along the glass, Y away from the glass (the box's back is at Y=0), Z up.
+Seen from the front of the box, X=0 is the RIGHT end.
 """
 import math
 import os
@@ -26,10 +31,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "print")
 
 PARAMS = {
-    # Box
-    "box_w": 205.0,        # outside width along the glass (fits a 220 mm print bed)
+    # Box (the tank is only 4 x 4 in, so the box is narrow along the glass and tall)
+    "box_w": 88.0,         # outside width along the glass
     "box_d": 75.0,         # outside depth, away from the glass
-    "box_h": 130.0,        # outside height (without the lid)
+    "box_h": 196.0,        # outside height (without the lid)
     "wall": 2.4,
     "floor": 2.4,
     "corner_r": 4.0,       # rounded vertical corners
@@ -38,16 +43,24 @@ PARAMS = {
     "lip_h": 6.0,          # lip that drops inside the box walls
     "lip_t": 1.6,
     "lid_clear": 0.3,      # gap between lip and box wall, each side
-    # Cable holes in the floor
+    # Mount plate and the slots that hold it
+    "plate_t": 3.0,
+    "plate_gap": 6.0,      # wire space between the back wall and the plate
+    "slot_clear": 0.6,     # slot is plate_t + this
+    "rib_in": 3.0,         # how far the slot's ribs stick out of the side walls
+    "rib_t": 2.4,          # thickness of the front rib
+    "plate_side_clear": 0.4,
+    "plate_top_clear": 1.0,  # gap between the plate's top and the lid's lip, so the lid holds it down
+    # Standoffs on the plate
+    "post_d": 6.5,
+    "pilot_d": 2.5,        # pilot hole for M3 self-tapping screws (2.8 for plain M3 bolts + nuts)
+    "min_floor_gap": 20.0, # free space between the floor and the lowest board
+    "board_gap": 8.0,      # minimum space between two boards
+    # Cable holes in the floor, in front of the plate: a grid
     "hole_d": 16.0,        # 16 mm grommet; the pH probe's BNC plug passes through
-    "hole_pitch": 26.0,
+    "hole_cols": 3, "hole_rows": 2, "hole_pitch_x": 26.0, "hole_pitch_y": 24.0,
     # Vents: vertical slots high on both short sides
     "vent_n": 4, "vent_w": 2.5, "vent_h": 22.0, "vent_pitch": 7.0, "vent_from_top": 12.0,
-    # Standoffs (the raised mounts on the back wall)
-    "post": 6.5,           # square post size
-    "pilot_d": 2.5,        # pilot hole for M3 self-tapping screws (use 2.8 for plain M3 bolts + nuts)
-    "min_floor_gap": 20.0, # free space between the floor and the lowest board, for cables coming in
-    "board_gap": 8.0,      # minimum space between two boards
     # Glass clips (same idea as the Feeder's hook; Feeder uses glass_gap 6.4 too)
     "glass_gap": 6.4,      # MEASURE: glass thickness + 0.4
     "clip_t": 4.5,         # clip plate thickness (Feeder: 4.5)
@@ -68,22 +81,24 @@ def corners(w, h, inset):
     return [(inset, inset), (w - inset, inset), (inset, h - inset), (w - inset, h - inset)]
 
 
-# Boards on the back wall. "at" is the board's corner nearest x=0, z=0 (seen from the front of the box,
-# x=0 is the RIGHT end), "size" is (width along X, height along Z), "holes" are measured from that
-# same corner, "standoff" is how far the board sits off the wall.
-# MEASURE the real modules before printing: these hole positions are the common ones.
+# Boards on the mount plate. "at" is the board's corner nearest x=0, z=0 (box coordinates), "size" is
+# (width along X, height along Z), "holes" are measured from that same corner, "standoff" is how far
+# the board sits off the plate. MEASURE the real modules before printing: these are the common sizes.
 BOARDS = {
-    "PCB 3x4 in": dict(size=(101.6, 76.2), at=(26.0, 30.0), standoff=10.0,
-                       holes=corners(101.6, 76.2, 3.5)),
-    "Relay module": dict(size=(26.0, 50.0), at=(148.0, 62.0), standoff=6.0,   # 1-channel, 50 x 26 mm
+    "PCB 3x4 in": dict(size=(76.2, 101.6), at=(5.9, 86.0), standoff=8.0,      # 4 in side upright
+                       holes=corners(76.2, 101.6, 3.5)),
+    "Relay module": dict(size=(26.0, 50.0), at=(12.0, 24.0), standoff=6.0,    # 1-channel, 50 x 26 mm
                          holes=corners(26.0, 50.0, 2.5)),
-    "Buck converter": dict(size=(43.0, 21.0), at=(141.0, 30.0), standoff=6.0,  # LM2596 size, 43 x 21 mm
-                           holes=corners(43.0, 21.0, 3.0)),
+    "Buck converter": dict(size=(21.0, 43.0), at=(55.0, 24.0), standoff=6.0,  # LM2596 size, 43 x 21 mm
+                           holes=corners(21.0, 43.0, 3.0)),
 }
-# Zip-tie anchors on the back wall: (x, z, direction the wires run).
-ANCHORS = [(134.5, 52.0, "vertical"), (134.5, 90.0, "vertical"),
-           (55.0, 14.0, "horizontal"), (110.0, 14.0, "horizontal"), (165.0, 14.0, "horizontal")]
-HOLE_USES = ["pH", "turbidity", "temperature", "pump", "servo", "USB / power"]
+# Zip-tie slot pairs through the plate: (x, z, direction the wires run). The tie goes in one slot,
+# behind the plate and out the other.
+TIES = [(46.5, 36.0, "vertical"), (46.5, 62.0, "vertical"),
+        (20.0, 13.0, "horizontal"), (44.0, 13.0, "horizontal"), (68.0, 13.0, "horizontal")]
+# Openings in the plate for wires to pass to the space behind it: (x, z, width, height).
+PASS_THROUGH = [(44.0, 80.0, 30.0, 7.0)]
+HOLE_USES = ["pH", "turbidity", "temperature", "pump", "servo", "power (DC barrel)"]
 
 # ------------------------------------------------------------------------------------------------
 tbm = adsk.fusion.TemporaryBRepManager.get()
@@ -158,50 +173,44 @@ def rounded_box(x0, y0, z0, w, d, h, r):
     return b
 
 
-def wedge_below(x0, x1, z_top, depth):
-    """45-degree support under something sticking out of the back wall, so it prints without supports."""
-    w = box(x0, wall - 0.2, z_top - depth, x1, wall + depth, z_top)
-    return cut_halfspace(w, (x0, wall + depth, z_top), (0, 1, -1))
-
-
-def standoff(xc, zc, h):
-    s = post / 2
-    return union(box(xc - s, wall - 0.2, zc - s, xc + s, wall + h, zc + s), wedge_below(xc - s, xc + s, zc - s, h))
-
-
-def anchor(xc, zc, direction):
-    """A small block with a tunnel for a zip tie, so a wire bundle can be tied to the back wall."""
-    depth, tw, tt = 6.0, 4.5, 2.2  # how far it sticks out, tunnel width, tunnel thickness
-    if direction == "vertical":
-        a = union(box(xc - 5, wall - 0.2, zc - 4, xc + 5, wall + depth, zc + 4), wedge_below(xc - 5, xc + 5, zc - 4, depth))
-        tunnel = box(xc - tw / 2, wall + 1.5, zc - 4 - depth - 1, xc + tw / 2, wall + 1.5 + tt, zc + 5)
+def slot_xz(xc, zc, w, h, y0, y1):
+    """Rounded slot through something lying in the XZ plane (round ends on the long side)."""
+    if w >= h:
+        s = union(box(xc - (w - h) / 2, y0, zc - h / 2, xc + (w - h) / 2, y1, zc + h / 2),
+                  cyl((xc - (w - h) / 2, y0, zc), (xc - (w - h) / 2, y1, zc), h),
+                  cyl((xc + (w - h) / 2, y0, zc), (xc + (w - h) / 2, y1, zc), h))
     else:
-        a = union(box(xc - 4, wall - 0.2, zc - 5, xc + 4, wall + depth, zc + 5), wedge_below(xc - 4, xc + 4, zc - 5, depth))
-        tunnel = box(xc - 5, wall + 1.5, zc - tw / 2, xc + 5, wall + 1.5 + tt, zc + tw / 2)
-    return a, tunnel
+        s = union(box(xc - w / 2, y0, zc - (h - w) / 2, xc + w / 2, y1, zc + (h - w) / 2),
+                  cyl((xc, y0, zc - (h - w) / 2), (xc, y1, zc - (h - w) / 2), w),
+                  cyl((xc, y0, zc + (h - w) / 2), (xc, y1, zc + (h - w) / 2), w))
+    return s
 
 
-def rect_circle_dist(x0, z0, x1, z1, cx, cz):
-    dx = max(x0 - cx, 0, cx - x1)
-    dz = max(z0 - cz, 0, cz - z1)
-    return math.hypot(dx, dz)
+# --- Layout -------------------------------------------------------------------------------------
+plate_y0 = wall + plate_gap                 # plate's back face (it rests against the back rib)
+plate_y1 = plate_y0 + plate_t               # plate's front face: the standoffs start here
+slot_y1 = plate_y0 + plate_t + slot_clear   # front rib starts here
+plate_x0, plate_x1 = wall + plate_side_clear, box_w - wall - plate_side_clear
+plate_top = box_h - lip_h - plate_top_clear
+rib_top = box_h - lip_h - 0.5
+post_xmin, post_xmax = wall + rib_in + 0.5, box_w - wall - rib_in - 0.5  # posts must pass the ribs
 
-
-# --- Layout checks -------------------------------------------------------------------------------
 clip_xs = (clip_inset, box_w - clip_inset)
 bolt_zs = (box_h - clip_t - clip_plate_h / 2 + bolt_pitch / 2,
            box_h - clip_t - clip_plate_h / 2 - bolt_pitch / 2)
+assert clip_xs[0] - clip_w / 2 >= 0 and clip_xs[0] + clip_w / 2 < clip_xs[1] - clip_w / 2, "clips overlap"
+assert plate_gap >= 3.5, "plate_gap must leave room for the clip bolt heads"
+
 rects = {}
 for name, b in BOARDS.items():
     (bw, bh), (bx, bz) = b["size"], b["at"]
     r = (bx, bz, bx + bw, bz + bh)
-    assert r[0] >= wall + 2 and r[2] <= box_w - wall - 2, f"{name} is too wide for the box"
     assert r[1] >= floor + min_floor_gap, f"{name} is too close to the floor (cables need space)"
-    assert r[3] <= box_h - lip_h - 3, f"{name} reaches the lid's lip"
-    assert b["standoff"] + 1.6 + 15 < box_d - 2 * wall, f"{name}: box too shallow"
-    for cx in clip_xs:
-        for cz in bolt_zs:
-            assert rect_circle_dist(*r, cx, cz) >= 5, f"{name} covers a clip bolt"
+    assert r[3] <= plate_top, f"{name} sticks out above the mount plate"
+    for hx, hz in b["holes"]:
+        assert post_xmin <= bx + hx - post_d / 2 and bx + hx + post_d / 2 <= post_xmax, \
+            f"{name}: a standoff hits the side-wall ribs; move the board or widen the box"
+    assert plate_y1 + b["standoff"] + 1.6 + 25 <= box_d - wall - 10, f"{name}: box too shallow"
     for other, o in rects.items():
         gap = max(o[0] - r[2], r[0] - o[2], o[1] - r[3], r[1] - o[3])
         assert gap >= board_gap, f"{name} and {other} are closer than {board_gap} mm"
@@ -211,37 +220,55 @@ for name, b in BOARDS.items():
 body = rounded_box(0, 0, 0, box_w, box_d, box_h, corner_r)
 cut(body, rounded_box(wall, wall, floor, box_w - 2 * wall, box_d - 2 * wall, box_h, max(corner_r - wall, 0.5)))
 
-for name, b in BOARDS.items():
-    bx, bz = b["at"]
-    for hx, hz in b["holes"]:
-        union(body, standoff(bx + hx, bz + hz, b["standoff"]))
-tunnels = []
-for ax, az, direction in ANCHORS:
-    a, t = anchor(ax, az, direction)
-    union(body, a)
-    tunnels.append(t)
-cut(body, *tunnels)
-for name, b in BOARDS.items():  # pilot holes stop at the wall, so the back stays closed
-    bx, bz = b["at"]
-    for hx, hz in b["holes"]:
-        cut(body, cyl((bx + hx, wall, bz + hz), (bx + hx, wall + b["standoff"] + 1, bz + hz), pilot_d))
+# Ribs on both side walls: the back rib holds the plate off the back wall, the front rib keeps it there.
+for x0, x1 in ((wall - 0.2, wall + rib_in), (box_w - wall - rib_in, box_w - wall + 0.2)):
+    union(body, box(x0, wall - 0.2, floor - 0.2, x1, plate_y0, rib_top),
+          box(x0, slot_y1, floor - 0.2, x1, slot_y1 + rib_t, rib_top))
 
-span = hole_pitch * (len(HOLE_USES) - 1)
-assert span + hole_d < box_w - 2 * wall - 6, "cable holes don't fit: lower hole_pitch"
-for i in range(len(HOLE_USES)):
-    x = box_w / 2 - span / 2 + i * hole_pitch
-    cut(body, cyl((x, box_d / 2, -1), (x, box_d / 2, floor + 1), hole_d))
+front_y0 = slot_y1 + rib_t  # cable holes go in front of the plate
+hx_span, hy_span = hole_pitch_x * (hole_cols - 1), hole_pitch_y * (hole_rows - 1)
+hole_cy = (front_y0 + box_d - wall) / 2
+assert hole_cols * hole_rows >= len(HOLE_USES), "not enough cable holes"
+assert hx_span + hole_d <= box_w - 2 * wall - 4, "cable holes don't fit across the floor"
+assert hole_cy - hy_span / 2 - hole_d / 2 >= front_y0 and hole_cy + hy_span / 2 + hole_d / 2 <= box_d - wall, \
+    "cable holes don't fit between the plate and the front wall"
+for i in range(hole_cols):
+    for j in range(hole_rows):
+        x, y = box_w / 2 - hx_span / 2 + i * hole_pitch_x, hole_cy - hy_span / 2 + j * hole_pitch_y
+        cut(body, cyl((x, y, -1), (x, y, floor + 1), hole_d))
 
 vz = box_h - vent_from_top - vent_h
 vspan = vent_pitch * (vent_n - 1)
+vent_y0 = (front_y0 + box_d - wall) / 2 - vspan / 2  # in front of the ribs
 for x0 in (-1, box_w - wall - 1):
     for i in range(vent_n):
-        y = box_d / 2 - vspan / 2 + i * vent_pitch - vent_w / 2
+        y = vent_y0 + i * vent_pitch - vent_w / 2
         cut(body, box(x0, y, vz, x0 + wall + 2, y + vent_w, vz + vent_h))
 
-for x in clip_xs:  # bolt holes in the back wall, matching the clips
+for x in clip_xs:  # bolt holes in the back wall, matching the clips; the heads sit behind the plate
     for z in bolt_zs:
         cut(body, cyl((x, -1, z), (x, wall + 1, z), bolt_d))
+
+# --- Mount plate ---------------------------------------------------------------------------------
+plate = box(plate_x0, plate_y0, floor, plate_x1, plate_y1, plate_top)
+for name, b in BOARDS.items():
+    bx, bz = b["at"]
+    for hx, hz in b["holes"]:
+        x, z = bx + hx, bz + hz
+        union(plate, cyl((x, plate_y1 - 0.2, z), (x, plate_y1 + b["standoff"], z), post_d))
+for name, b in BOARDS.items():
+    bx, bz = b["at"]
+    for hx, hz in b["holes"]:
+        x, z = bx + hx, bz + hz
+        cut(plate, cyl((x, plate_y0 - 1, z), (x, plate_y1 + b["standoff"] + 1, z), pilot_d))
+for tx, tz, direction in TIES:
+    for k in (-1, 1):
+        if direction == "vertical":   # slots side by side; the tie wraps around a vertical bundle
+            cut(plate, slot_xz(tx + 5 * k, tz, 2.4, 5.0, plate_y0 - 1, plate_y1 + 1))
+        else:                         # slots one above the other, for a horizontal bundle
+            cut(plate, slot_xz(tx, tz + 5 * k, 5.0, 2.4, plate_y0 - 1, plate_y1 + 1))
+for px, pz, pw, ph in PASS_THROUGH:
+    cut(plate, slot_xz(px, pz, pw, ph, plate_y0 - 1, plate_y1 + 1))
 
 # --- Lid -----------------------------------------------------------------------------------------
 lid = rounded_box(0, 0, box_h, box_w, box_d, lid_t, corner_r)
@@ -270,7 +297,7 @@ def make_clip(xc):
     The bridge's top is level with the box's top edge."""
     x0, x1, top = xc - clip_w / 2, xc + clip_w / 2, box_h
     g, t = glass_gap, clip_t
-    zb = top - t - clip_plate_h  # bottom of both plates (hook_len == clip_plate_h)
+    zb = top - t - clip_plate_h
     clip = union(box(x0, -t, zb, x1, 0, top),                    # plate on the box
                  box(x0, -(2 * t + g), top - t, x1, -t, top),    # bridge over the glass
                  box(x0, -(2 * t + g), top - t - hook_len, x1, -(t + g), top))  # plate inside the tank
@@ -316,7 +343,7 @@ def set_view(vp, target, direction, path, ortho=False):
     cam.isFitView = True
     vp.camera = cam
     vp.refresh()
-    vp.saveAsImageFile(path, 1200, 800)
+    vp.saveAsImageFile(path, 1200, 900)
 
 
 def run(_context: str):
@@ -327,20 +354,27 @@ def run(_context: str):
     design.fusionUnitsManager.distanceDisplayUnits = adsk.fusion.DistanceUnits.MillimeterDistanceUnits
     root = design.rootComponent
 
-    def add_part(name, sh):
+    def add_part(name, sh, color=None):
         occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
         occ.component.name = name
-        occ.component.bRepBodies.add(sh)
+        b = occ.component.bRepBodies.add(sh)
+        if color:
+            lib = app.materialLibraries.itemByName("Fusion Appearance Library")
+            src = lib.appearances.itemByName(color) if lib else None
+            if src:
+                b.appearance = design.appearances.itemByName(color) or design.appearances.addByCopy(src, color)
         return occ
 
     occs = {}
-    for name, sh in [("Box", body), ("Lid", lid), ("Clip Left", clips[0]), ("Clip Right", clips[1])]:
+    for name, sh in [("Box", body), ("Mount Plate", plate), ("Lid", lid),
+                     ("Clip Left", clips[0]), ("Clip Right", clips[1])]:
         occs[name] = add_part(name, sh)
 
     os.makedirs(OUT, exist_ok=True)
     em = design.exportManager
     prints = [
         ("box", to_bed(body), 1, "open side up"),
+        ("mount_plate", to_bed(plate, (1, 0, 0), 90), 1, "back face down, standoffs up"),
         ("lid", to_bed(lid, (1, 0, 0), 180), 1, "top face down, lip up"),
         ("glass_clip", to_bed(clips[0], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
     ]
@@ -358,21 +392,26 @@ def run(_context: str):
         lines.append(f"  {qty} x {stem}.stl  {size[0]:.0f} x {size[1]:.0f} x {size[2]:.0f} mm, "
                      f"{sh.volume:.1f} cm3, {how}")
 
-    screws = []
-    for name, b in BOARDS.items():
-        screws.append(f"  {len(b['holes'])} x M3 x {6 if b['standoff'] < 8 else 8} mm self-tapping screw for the {name} "
-                      f"({b['standoff']:g} mm standoffs)")
+    def screw_len(b):  # longest standard screw that doesn't poke out of the plate's back
+        return max(s for s in (6, 8, 10, 12, 16) if s <= 1.6 + b["standoff"] + plate_t - 1)
+
+    screws = [f"  {len(b['holes'])} x M3 x {screw_len(b)} mm self-tapping screw for the {name} "
+              f"({b['standoff']:g} mm standoffs)" for name, b in BOARDS.items()]
     lines += ["", "HARDWARE",
               "  4 x M3 x 10 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)",
               *screws,
               f"  {len(HOLE_USES)} x 16 mm rubber grommet (optional) for the floor holes: {', '.join(HOLE_USES)}",
-              f"  {len(ANCHORS)} x small zip tie (up to 4 mm wide) for the wire anchors",
-              "", "BOARDS ON THE BACK WALL (seen from the front; positions are the board's lower-right corner,",
+              f"  {len(TIES)} x small zip tie (up to 4 mm wide) for the tie slots in the plate",
+              "", "LAYERS, FROM THE GLASS SIDE",
+              f"  back wall {wall:g} mm | wire gap {plate_gap:g} mm | mount plate {plate_t:g} mm | "
+              f"standoffs + boards | {box_d - wall - plate_y1 - max(b['standoff'] for b in BOARDS.values()) - 1.6:.0f} mm "
+              f"to the front wall (parts on the boards + wires)",
+              "", "BOARDS ON THE MOUNT PLATE (seen from the front; positions are the board's lower-right corner,",
               "measured from the box's outside right end and bottom)"]
     for name, b in BOARDS.items():
         (bw, bh), (bx, bz) = b["size"], b["at"]
         lines.append(f"  {name}: {bw:g} x {bh:g} mm, {bx:g} mm from the right, {bz:g} mm up, "
-                     f"{b['standoff']:g} mm off the wall")
+                     f"{b['standoff']:g} mm off the plate")
     lines += ["", f"Inside: {box_w - 2 * wall:g} x {box_d - 2 * wall:g} x {box_h - floor:g} mm. "
               f"Glass gap {glass_gap:g} mm (fits glass up to {glass_gap - 0.4:g} mm; foam tape if thinner)."]
     text = "\n".join(lines)
@@ -381,18 +420,31 @@ def run(_context: str):
 
     em.execute(em.createFusionArchiveExportOptions(os.path.join(HERE, "component_box.f3d"), root))
 
+    # Previews. Stand-in boards (green PCB, blue modules) show where everything goes.
+    boards = []
+    for name, b in BOARDS.items():
+        (bw, bh), (bx, bz) = b["size"], b["at"]
+        y0 = plate_y1 + b["standoff"]
+        boards.append(add_part(f"tmp_{name}", box(bx, y0, bz, bx + bw, y0 + 1.6, bz + bh),
+                               "Paint - Enamel Glossy (Green)" if name.startswith("PCB") else "Paint - Enamel Glossy (Blue)"))
     vp = app.activeViewport
     centre = (box_w / 2, box_d / 2, box_h / 2)
-    set_view(vp, centre, (-0.55, 1, 0.55), os.path.join(HERE, "preview_front.png"))
-    set_view(vp, centre, (0.6, -1, 0.45), os.path.join(HERE, "preview_back_clips.png"))
-    # Inside: the box with its front half cut away, looking straight at the back wall.
-    section = cut_halfspace(tbm.copy(body), (0, box_d / 2, 0), (0, 1, 0))
-    for occ in occs.values():
-        occ.isLightBulbOn = False
-    tmp = add_part("tmp_section", section)
+    set_view(vp, centre, (0.7, -1, 0.45), os.path.join(HERE, "preview_back_clips.png"))
+    hidden = [occs["Box"], occs["Lid"]]
+    for o in hidden:
+        o.isLightBulbOn = False
+    front_cut = add_part("tmp_box_front_cut", cut_halfspace(tbm.copy(body), (0, box_d / 2, 0), (0, 1, 0)))
     set_view(vp, (box_w / 2, 0, box_h / 2), (0, 1, 0), os.path.join(HERE, "preview_inside.png"), ortho=True)
-    tmp.deleteMe()
-    for occ in occs.values():
-        occ.isLightBulbOn = True
-    set_view(vp, centre, (-0.55, 1, 0.55), os.path.join(HERE, "preview_front.png"))
+    front_cut.deleteMe()
+    side_cut = add_part("tmp_box_side_cut", cut_halfspace(tbm.copy(body), (box_w / 2, 0, 0), (-1, 0, 0)))
+    occs["Mount Plate"].isLightBulbOn = False
+    plate_cut = add_part("tmp_plate_cut", cut_halfspace(tbm.copy(plate), (box_w / 2, 0, 0), (-1, 0, 0)))
+    set_view(vp, (box_w / 2, box_d / 2, box_h / 2), (-1, 0, 0), os.path.join(HERE, "preview_layers.png"), ortho=True)
+    for o in (side_cut, plate_cut):
+        o.deleteMe()
+    for o in [*hidden, occs["Mount Plate"], *boards]:
+        o.isLightBulbOn = True
+    for o in boards:
+        o.deleteMe()
+    set_view(vp, centre, (-0.6, 1, 0.5), os.path.join(HERE, "preview_front.png"))
     print(text)
