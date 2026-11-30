@@ -7,6 +7,7 @@ This is the box for the electronics. It **hangs on the glass of the 4 × 4 inch 
 - **Layers inside.** There's a layer for the **3 × 4 inch PCB**, a layer for the **relay module and DC-DC buck converter**, and space for wires around them.
 - **Vents.** Each side panel has 6 slots, 27 mm long, high on the panel (58–85 mm up).
 - **Power jack.** The top has a hole for a DC power jack: a female 5.5 × 2.1 mm barrel jack with a green screw terminal. It's near the back-left corner, seen from the front, just in front of the PCB layer. The jack goes in from inside, with its round nose up through an 11.2 mm hole, and its body sits in a 15.6 × 11.6 mm sleeve, 8 mm deep, under the top. A drop of hot glue holds it.
+- **Wire holes.** The top has a row of 5 holes near the front, for the wires that leave the box. Seen from the front, left to right: temperature (DS18B20) 11 mm, turbidity 11 mm, **pH 16 mm** (big enough for its BNC plug), pump 11 mm, servo 11 mm. Rubber grommets are optional. Change `WIRE_HOLES` in the script for other sizes or a different order.
 - **Fan.** A **40 mm DC fan** (4010: 40 × 40 × 10 mm) sits **outside** the left side panel (seen from the front), under the slots, in a fan holder that sticks out 13 mm. It's outside because inside there's no room next to the PCB. Its wire leaves through a notch low in the holder's front wall and goes into the box through a 5 mm hole just in front of it, next to the boards on the floor.
 
 The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes are made there; see "Changing a size".
