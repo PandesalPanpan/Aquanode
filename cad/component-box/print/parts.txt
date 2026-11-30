@@ -34,4 +34,4 @@ BOARDS (seen from the front; x is measured from the box's outside right end)
   Buck converter: 43 x 21 mm on the floor, x 64, 36 mm from the back, 6 mm off the floor
 
 Outside: 112 x 75 x 98 mm without the door. Inside: 106 x 72 x 92 mm.
-Glass gap 6.4 mm (fits glass up to 6 mm; foam tape if thinner). The clips' tops are level with the box's top (4.5 mm above the glass). The box's bottom is 93.5 mm below the top of the glass; the clips reach 50 mm down the box's back and 50 mm down inside the tank.
+Glass gap 6.4 mm (fits glass up to 6 mm; foam tape if thinner). The clips' tops are 10 mm under the box's top; the box's top is 14.5 mm above the glass and its bottom 83.5 mm below the top of the glass; the clips reach 50 mm down the box's back and 50 mm down inside the tank.

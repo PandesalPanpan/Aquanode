@@ -67,12 +67,12 @@ From the glass side forward (distance from the box's back):
 
 ## How it works
 
-- **Clips.** Each clip is an upside-down U that sits over the top edge of the glass. One plate is bolted to the box's back, reaching 50 mm down from the top of the glass, and the other reaches 50 mm down inside the tank. The top of the clip is level with the top of the box. The two clips are 68 mm apart, so both are on the tank's 4-inch glass. They are separate parts, so if the glass is thicker or thinner than expected you only reprint the clips.
+- **Clips.** Each clip is an upside-down U that sits over the top edge of the glass. One plate is bolted to the box's back, reaching 50 mm down from the top of the glass, and the other reaches 50 mm down inside the tank. The clips sit 10 mm below the top of the box, so the box's top stands 14.5 mm above the glass and the plant container can rest partly on it. The two clips are 56 mm apart, so both are on the tank's 4-inch glass. They are separate parts, so if the glass is thicker or thinner than expected you only reprint the clips.
 - **Space inside.** 106 × 72 × 92 mm.
 
 ## Before printing
 
-- **Tank height.** The box hangs 93.5 mm below the top of the glass. A 4-inch (101.6 mm) tall tank leaves about 8 mm between the box and the table.
+- **Tank height.** The box hangs 83.5 mm below the top of the glass. A 4-inch (101.6 mm) tall tank leaves about 18 mm between the box and the table.
 - **Measure the relay module and buck converter.** Check their size and where their mounting holes are, then change `FLOOR_BOARDS` in the script if needed. The defaults are a 1-channel 50 × 26 mm relay module with holes 2.5 mm from each edge, and an LM2596-size 43 × 21 mm buck converter with holes 3 mm from each edge. Many LM2596 boards have only two holes, on opposite corners; the other two posts then just hold the board flat.
 - **Measure the PCB's mounting holes.** The default is 3.5 mm from each edge (`BACK_BOARDS`).
 - **`glass_gap`:** the glass thickness + 0.4 mm. It's 6.4 mm by default, the same as the Feeder. If the glass is thinner, stick foam tape inside the clip.
