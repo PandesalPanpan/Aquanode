@@ -115,6 +115,13 @@ FLOOR_BOARDS = {
     "Buck converter": dict(size=(43.0, 21.0), at=(64.0, 36.0), standoff=6.0,  # LM2596 size, 43 x 21 mm
                            holes=corners(43.0, 21.0, 3.0)),
 }
+# Wire holes in the top, in a row near the front, listed left to right seen from the front: (name, diameter).
+# The pH probe's BNC plug needs 16 mm; the others pass a small 2-4 pin plug. Rubber grommets are optional.
+WIRE_HOLES = [("Temperature (DS18B20)", 11.0), ("Turbidity", 11.0), ("pH (BNC)", 16.0), ("Pump", 11.0),
+              ("Servo", 11.0)]
+WIRE_HOLE_Y = 60.0      # distance of the row from the box's back
+WIRE_HOLE_GAP = 7.0     # plastic left between two holes
+
 # Zip-tie anchors on the floor near the front: (x, y). The tie goes through the tunnel under the bundle.
 # None: the team adds its own wire holders after printing.
 ANCHORS = []
@@ -301,6 +308,20 @@ assert jack_rect[3] <= D - 2, "the power jack is too close to the front"
 union(top_p, box(jack_rect[0], jack_rect[1], H - t - jack_sleeve_h, jack_rect[2], jack_rect[3], H - t + 0.2))
 cut(top_p, box(_jx - _bw / 2, _jy - _bd / 2, H - t - jack_sleeve_h - 1, _jx + _bw / 2, _jy + _bd / 2, H - t))
 cut(top_p, cyl((_jx, _jy, H - t - 1), (_jx, _jy, H + 1), jack_nose_d))
+# Wire holes: a row centred across the top, listed from the left (high x) to the right (low x).
+_span = sum(d for _, d in WIRE_HOLES) + WIRE_HOLE_GAP * (len(WIRE_HOLES) - 1)
+wire_holes, _x = [], W / 2 + _span / 2
+for name, d in WIRE_HOLES:
+    wire_holes.append((name, _x - d / 2, WIRE_HOLE_Y, d))
+    _x -= d + WIRE_HOLE_GAP
+_keep_out = [(t - 1, y - cleat_l / 2 - 1, t + cleat_in + 1, y + cleat_l / 2 + 1)
+             for y in SIDE_FLOOR_Y] +             [(W - t - cleat_in - 1, y - cleat_l / 2 - 1, W - t + 1, y + cleat_l / 2 + 1) for y in SIDE_FLOOR_Y] +             [(x - cleat_l / 2 - 1, 0, x + cleat_l / 2 + 1, t + cleat_in + 1) for x in BACK_FLOOR_X] +             [(jack_rect[0] - 1, jack_rect[1] - 1, jack_rect[2] + 1, jack_rect[3] + 1)]
+for name, x, y, d in wire_holes:
+    r = (x - d / 2, y - d / 2, x + d / 2, y + d / 2)
+    assert r[0] >= t + 1 and r[2] <= W - t - 1 and r[1] >= t + 1 and r[3] <= D - 2, f"wire hole {name} is off the top"
+    for k in _keep_out:
+        assert rects_gap(r, k) >= 0.5, f"wire hole {name} hits a joint block or the power jack"
+    cut(top_p, cyl((x, y, H - t - 1), (x, y, H + 1), d))
 for x, y in floor_screws:
     cut(top_p, cyl((x, y, H - t - 1), (x, y, H + 1), screw_clear))
 
@@ -577,6 +598,8 @@ def _publish(app, design, existing):
               f"  {2 * len(SIDE_FLOOR_Y)} x M3 x 8 mm self-tapping screw: top into the side panels (shorter blocks)",
               "  The door, its hinges (left side, seen from the front) and its lock (right side) are in a "
               "separate design",
+              "  Optional: rubber grommets for the wire holes in the top ("
+              + ", ".join(f"{d:g} mm" for _, d in WIRE_HOLES) + ")",
               "  4 x M3 x 12 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)",
               f"  1 x {fan_size:g} mm DC fan (4010, {fan_size:g} x {fan_size:g} x {fan_t:g} mm) in the fan holder "
               f"outside the {fan_side} side panel, + 4 x M3 x 16 mm self-tapping screw (through the fan and the holder "
@@ -591,6 +614,10 @@ def _publish(app, design, existing):
               + ", ".join(FLOOR_BOARDS) + " on the floor (wire space above them)",
               f"  {max(r[3] for r in rects.values()):g}-{D - t:g}  wire space along the open front"
               + (", with zip-tie anchors" if ANCHORS else ""),
+              "", "TOP",
+              f"  Power jack: {jack_nose_d:g} mm hole at x {jack_at[0]:g}, {jack_at[1]:g} mm from the back",
+              f"  Wire holes, {WIRE_HOLE_Y:g} mm from the back, left to right seen from the front: "
+              + ", ".join(f"{n} {d:g} mm" for n, _, _, d in wire_holes),
               "", "SIDES",
               f"  Vents: {vent_n} slots {vent_w:g} x {vent_h:g} mm on each side panel, {vent_rect[0]:g}-"
               f"{vent_rect[2]:g} mm from the back, {vent_z0:g}-{vent_top:g} mm up",
