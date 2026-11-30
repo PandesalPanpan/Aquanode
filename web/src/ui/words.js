@@ -78,8 +78,16 @@ export function describeEvent(e) {
     case 'pump_on': return { kind: 'pump', text: manual ? 'You started the water pump' : 'The water pump started' };
     case 'pump_off': return { kind: 'pump-off', text: manual ? 'You stopped the water pump' : 'The water pump is resting' };
     case 'boot': return { kind: 'boot', text: 'AquaNode switched on' };
+    case 'calibrated': return { kind: 'cal', text: calibratedText(e.reason) };
+    case 'calibration_reset': return { kind: 'cal', text: e.reason === 'ph' ? 'The acidity sensor went back to its factory settings' : 'The clarity sensor went back to its factory settings' };
     default: return { kind: 'other', text: e.type };
   }
+}
+
+// Device event reasons: "turbidity" or "ph 6.86" (the buffer's pH).
+function calibratedText(reason = '') {
+  if (reason.startsWith('ph')) return `The acidity sensor was calibrated in pH ${reason.slice(3)} buffer`;
+  return 'The clarity sensor was calibrated in clear water';
 }
 
 export function authError(code = '') {

@@ -28,7 +28,7 @@ static void setPump(bool on, const char* why) {
 }
 
 static void feed(const String& reason) {
-  feederRun(S.portion);
+  feederRun(S.portion, S.spinMs[constrain((int)S.portion, 1, 3) - 1]);
   status.lastFeedTs = nowMs();
   sendEvent("fed", reason);
   sendStatus(status);
@@ -63,18 +63,48 @@ static void onSettings(const String& json) {
   bool pumpTimingChanged = n.pumpOnMin != S.pumpOnMin || n.pumpOffMin != S.pumpOffMin;
   S = n;
   settingsSave(json);
+  feederSetStopUs(S.stopUs);
   if (pumpTimingChanged) phaseEndMs = millis() + minutesToMs(status.pumpOn ? S.pumpOnMin : S.pumpOffMin);
   Serial.printf("[settings] applied: every %us, pump %.1f/%.1f min, %u feed times\n",
                 S.readingIntervalSec, S.pumpOnMin, S.pumpOffMin, S.feedCount);
 }
 
-static const char* onCommand(const String& type, uint64_t ts) {
-  if (nowMs() - ts > COMMAND_EXPIRE_MS) { Serial.printf("[cmd] %s expired\n", type.c_str()); return "expired"; }
+// ---- Calibration: measured here, saved in flash, reported in the status (never part of Settings) ----
+// what: "turbidity", "ph", "reset turbidity" or "reset ph". Returns "" when saved, else why not.
+static String calibrate(const String& what, float buffer) {
+  String why, event;
+  if (what == "turbidity") { why = sensorsCalibrateTurbidity(); event = "turbidity"; }
+  else if (what == "ph") { why = sensorsCalibratePh(buffer); event = String("ph ") + String(buffer, 2); }
+  else if (what == "reset turbidity") { sensorsResetTurbidity(); event = "turbidity"; }
+  else if (what == "reset ph") { sensorsResetPh(); event = "ph"; }
+  if (why.length()) return why;
+  status.cal = sensorsCalibration();
+  sendEvent(what.startsWith("reset") ? "calibration_reset" : "calibrated", event);
+  sendStatus(status);
+  return "";
+}
+
+static const char* onCommand(const String& type, uint64_t ts, float arg, String& reason) {
+  // ts can be a few seconds AHEAD of this clock (the phone's clock runs fast): unsigned now - ts would
+  // wrap to a huge age. transport_mqtt.cpp already refuses ts more than 30 s ahead.
+  const uint64_t now = nowMs();
+  if (now > ts && now - ts > COMMAND_EXPIRE_MS) { Serial.printf("[cmd] %s expired\n", type.c_str()); return "expired"; }
   Serial.printf("[cmd] %s\n", type.c_str());
   if (type == "pump_on") setPump(true, "manual");
   else if (type == "pump_off") setPump(false, "manual");
   else if (type == "feed_now") feed("manual");
-  return "done";
+  else if (type == "cal_turbidity") reason = calibrate("turbidity", NAN);
+  else if (type == "cal_ph") reason = calibrate("ph", arg);
+  else if (type == "cal_reset_turbidity") reason = calibrate("reset turbidity", NAN);
+  else if (type == "cal_reset_ph") reason = calibrate("reset ph", NAN);
+  return reason.length() ? "failed" : "done";
+}
+
+static void printCalibration() {
+  const Calibration& c = sensorsCalibration();
+  Serial.printf("[cal] turbidity: offset %+.3f V (%s)\n", c.turbOffsetV, c.turbTs ? "measured" : "config.h default");
+  Serial.printf("[cal] pH: pH = %.3f * V %+.3f (%u buffers%s)\n", c.phSlope, c.phOffset, c.phCount, c.phTs ? "" : ", config.h default");
+  for (uint8_t i = 0; i < c.phCount; i++) Serial.printf("[cal]   buffer pH %.2f = %.3f V\n", c.ph[i].buffer, c.ph[i].v);
 }
 
 static void checkAlerts(const Reading& r) {
@@ -99,7 +129,8 @@ static void printReading(const Reading& r) {
 
 static void consoleHelp() {
   Serial.println("[console] commands: read | pump on | pump off | feed 1|2|3 | stop <us> (e.g. stop 1480)");
-  Serial.println("[console]           time | time YYYY-MM-DD HH:MM | cal turbidity (probe in CLEAR water) | cal reset | help");
+  Serial.println("[console]           time | time YYYY-MM-DD HH:MM | help");
+  Serial.println("[console]           cal | cal turbidity (probe in CLEAR water) | cal ph <buffer pH, e.g. 6.86> | cal reset [ph|turbidity]");
 }
 
 static void handleConsole(String line) {
@@ -112,8 +143,18 @@ static void handleConsole(String line) {
     if (clockSetLocal(line.substring(5))) clockPrint();
     else Serial.println("[console] use: time 2026-11-26 14:30 (local time, 24-hour)");
   }
-  else if (line == "cal turbidity") sensorsCalibrateTurbidity();
-  else if (line == "cal reset") sensorsResetCalibration();
+  else if (line == "cal") printCalibration();
+  else if (line == "cal turbidity" || line.startsWith("cal ph ") || line.startsWith("cal reset")) {
+    String why;
+    if (line == "cal turbidity") why = calibrate("turbidity", NAN);
+    else if (line.startsWith("cal ph ")) why = calibrate("ph", line.substring(7).toFloat());
+    else {
+      String which = line.substring(9); which.trim();
+      if (which != "turbidity") calibrate("reset ph", NAN);
+      if (which != "ph") calibrate("reset turbidity", NAN);
+    }
+    if (why.length()) Serial.printf("[cal] not saved: %s\n", why.c_str());
+  }
   else if (line == "read") { last = sensorsRead(); printReading(last); }
   else if (line == "pump on") setPump(true, "console");
   else if (line == "pump off") setPump(false, "console");
@@ -151,7 +192,9 @@ void setup() {
   clockBegin();
   loadFeedSlot();
   sensorsBegin();
+  status.cal = sensorsCalibration();
   actuatorsBegin();
+  feederSetStopUs(S.stopUs);
   transportBegin(onSettings, onCommand);
   // Start in the OFF phase: a restart never switches the pump on by itself.
   phaseEndMs = millis() + minutesToMs(S.pumpOffMin);

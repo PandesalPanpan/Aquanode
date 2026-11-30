@@ -1,0 +1,134 @@
+{
+ "fps": 24,
+ "duration": 31.0,
+ "safe": {
+  "ph": [
+   6.8,
+   7.6
+  ],
+  "tempC": [
+   22.0,
+   28.0
+  ],
+  "turbidityNTU": [
+   null,
+   50.0
+  ]
+ },
+ "beats": [
+  {
+   "kind": "intro",
+   "t": 0.0,
+   "dur": 3.5,
+   "clock": "07:59",
+   "reading": {
+    "ph": 6.88,
+    "temp": 26.0,
+    "ntu": 1,
+    "pump": false
+   },
+   "banner": "Replay of the real AquaNode firmware, run in Wokwi",
+   "alert": null
+  },
+  {
+   "kind": "feed",
+   "t": 3.5,
+   "dur": 4.5,
+   "clock": "08:00",
+   "reading": {
+    "ph": 6.88,
+    "temp": 26.0,
+    "ntu": 1,
+    "pump": false
+   },
+   "banner": "08:00 scheduled feed: portion 2, servo turns the screw 3.0 s",
+   "alert": null,
+   "spin_s": 3.0
+  },
+  {
+   "kind": "pump_on",
+   "t": 8.0,
+   "dur": 4.0,
+   "clock": "08:00",
+   "reading": {
+    "ph": 6.88,
+    "temp": 26.0,
+    "ntu": 1,
+    "pump": true
+   },
+   "banner": "Pump ON  (relay IN = GPIO26 pulled LOW)",
+   "alert": null
+  },
+  {
+   "kind": "hot",
+   "t": 12.0,
+   "dur": 3.5,
+   "clock": "08:00",
+   "reading": {
+    "ph": 6.88,
+    "temp": 29.0,
+    "ntu": 1,
+    "pump": true
+   },
+   "banner": "Water warms to 29.0 \u00b0C",
+   "alert": "ALERT: temperature 29.0 \u00b0C too high (safe 22-28 \u00b0C)"
+  },
+  {
+   "kind": "pump_off",
+   "t": 15.5,
+   "dur": 3.0,
+   "clock": "08:00",
+   "reading": {
+    "ph": 6.88,
+    "temp": 29.0,
+    "ntu": 1,
+    "pump": false
+   },
+   "banner": "Pump OFF  (GPIO26 released, relay off)",
+   "alert": null
+  },
+  {
+   "kind": "cloudy",
+   "t": 18.5,
+   "dur": 4.5,
+   "clock": "17:59",
+   "reading": {
+    "ph": 6.88,
+    "temp": 29.0,
+    "ntu": 2184,
+    "pump": false
+   },
+   "banner": "Evening: the water turns cloudy",
+   "alert": "ALERT: turbidity 2184 NTU too high (safe up to 50 NTU)"
+  },
+  {
+   "kind": "skip",
+   "t": 23.0,
+   "dur": 5.0,
+   "clock": "18:00",
+   "reading": {
+    "ph": 6.88,
+    "temp": 29.0,
+    "ntu": 2184,
+    "pump": false
+   },
+   "banner": "18:00 feed SKIPPED by the Skip-Feed Rule: turbidity 2183 NTU > 50 at 18:00",
+   "alert": "ALERT: turbidity 2184 NTU too high (safe up to 50 NTU)"
+  },
+  {
+   "kind": "outro",
+   "t": 28.0,
+   "dur": 3.0,
+   "clock": "18:00",
+   "reading": {
+    "ph": 6.88,
+    "temp": 29.0,
+    "ntu": 2184,
+    "pump": false
+   },
+   "banner": "Same code that runs on the ESP32: firmware/src",
+   "alert": null
+  }
+ ],
+ "source": "firmware/wokwi/day_am.log + day_pm.log (Wokwi scenarios day_am / day_pm)"
+}

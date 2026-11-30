@@ -32,7 +32,7 @@ struct IncomingMessage {
   char payload[MESSAGE_BYTES];
 };
 
-enum class CommandOutcome : uint8_t { empty, claimed, done, expired };
+enum class CommandOutcome : uint8_t { empty, claimed, done, expired, failed };
 struct CommandRecord {
   uint64_t ts;
   char id[COMMAND_ID_BYTES];
@@ -66,7 +66,16 @@ static bool saveLedger() {
   return ledgerReady && ledger.putBytes("recent", commands, sizeof(commands)) == sizeof(commands);
 }
 
-static const char* commandResult(const char* id, const char* type, uint64_t ts) {
+static const char* const COMMAND_TYPES[] = {
+  "feed_now", "pump_on", "pump_off", "cal_turbidity", "cal_ph", "cal_reset_turbidity", "cal_reset_ph",
+};
+
+bool knownCommand(const char* type) {
+  for (const char* known : COMMAND_TYPES) if (strcmp(type, known) == 0) return true;
+  return false;
+}
+
+static const char* commandResult(const char* id, const char* type, uint64_t ts, float arg, String& reason) {
   CommandRecord* slot = nullptr;
   const uint64_t now = nowMs();
   for (CommandRecord& entry : commands) {
@@ -74,13 +83,15 @@ static const char* commandResult(const char* id, const char* type, uint64_t ts) 
       switch (entry.outcome) {
         case CommandOutcome::done: return "done";
         case CommandOutcome::expired: return "expired";
+        case CommandOutcome::failed: reason = "already tried: it did not work"; return "failed";
         default: return "uncertain";
       }
     }
     if (!slot && (entry.outcome == CommandOutcome::empty || expired(entry.ts, now))) slot = &entry;
   }
   if (expired(ts, now)) return "expired";
-  if (strcmp(type, "feed_now") && strcmp(type, "pump_on") && strcmp(type, "pump_off")) return "failed";
+  if (!strncmp(type, "cal_", 4) && now > ts && now - ts > CAL_COMMAND_EXPIRE_MS) return "expired";
+  if (!knownCommand(type)) { reason = "this firmware does not know that command"; return "failed"; }
   if (!slot) return "failed";
 
   // Claim before moving hardware. A reset between claim and completion makes the outcome uncertain.
@@ -94,13 +105,14 @@ static const char* commandResult(const char* id, const char* type, uint64_t ts) 
     return "failed";
   }
 
-  const bool done = strcmp(commandCb(type, ts), "done") == 0;
-  slot->outcome = done ? CommandOutcome::done : CommandOutcome::expired;
+  const char* result = commandCb(type, ts, arg, reason);
+  slot->outcome = !strcmp(result, "done") ? CommandOutcome::done
+                : !strcmp(result, "failed") ? CommandOutcome::failed : CommandOutcome::expired;
   if (!saveLedger()) {
     slot->outcome = CommandOutcome::claimed;
     return "uncertain";
   }
-  return done ? "done" : "expired";
+  return result;
 }
 
 static bool publish(const char* topic, const JsonDocument& document) {
@@ -212,11 +224,14 @@ static void applyMessage(const IncomingMessage& message) {
   if (deserializeJson(document, message.payload)) return;
   const char* id = document["id"] | "";
   if (!validId(id) || !document["ts"].is<uint64_t>()) return;
-  const char* result = commandResult(id, document["type"] | "", document["ts"].as<uint64_t>());
+  const float arg = document["buffer"].is<float>() ? document["buffer"].as<float>() : NAN;
+  String reason;
+  const char* result = commandResult(id, document["type"] | "", document["ts"].as<uint64_t>(), arg, reason);
   JsonDocument response;
   response["id"] = id;
   response["status"] = result;
   response["doneTs"] = nowMs();
+  if (reason.length()) response["reason"] = reason;
   publish("command-results", response);
 }
 
@@ -269,6 +284,7 @@ void sendReading(const Reading& r) {
   setNum(document, "tempC", r.tempC);
   setNum(document, "turbidityNTU", r.turbidityNTU);
   setNum(document, "turbidityV", r.turbidityV);
+  setNum(document, "phV", r.phV);
   document["ts"] = r.ts;
   publish("readings", document);
 }
@@ -281,6 +297,23 @@ void sendStatus(const Status& s) {
   document["pumpOn"] = s.pumpOn;
   document["fw"] = FW_VERSION;
   if (s.lastFeedTs) document["lastFeedTs"] = s.lastFeedTs;
+  // Calibration (measured and kept by the device). ts 0 = never calibrated, config.h values in use.
+  const Calibration& c = s.cal;
+  JsonObject turb = document["cal"]["turbidity"].to<JsonObject>();
+  turb["offsetV"] = c.turbOffsetV;
+  if (!isnan(c.turbClearV)) turb["clearV"] = c.turbClearV;
+  if (c.turbTs) turb["ts"] = c.turbTs;
+  JsonObject ph = document["cal"]["ph"].to<JsonObject>();
+  ph["slope"] = c.phSlope;
+  ph["offset"] = c.phOffset;
+  if (c.phTs) ph["ts"] = c.phTs;
+  JsonArray points = ph["points"].to<JsonArray>();
+  for (uint8_t i = 0; i < c.phCount; i++) {
+    JsonObject point = points.add<JsonObject>();
+    point["buffer"] = c.ph[i].buffer;
+    point["v"] = c.ph[i].v;
+    point["ts"] = c.ph[i].ts;
+  }
   publish("status", document);
 }
 

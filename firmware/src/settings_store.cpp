@@ -1,6 +1,7 @@
 #include "settings_store.h"
 #include <ArduinoJson.h>
 #include <Preferences.h>
+#include "config.h"
 
 static void readRange(JsonVariantConst v, Range& r) {
   if (v.isNull()) return;
@@ -21,6 +22,16 @@ bool settingsFromJson(const String& json, Settings& s) {
   s.feedEnabled = f["enabled"] | s.feedEnabled;
   s.portion = constrain(f["portion"] | (int)s.portion, 1, 3);
   s.skipIfTurbid = f["skipIfTurbid"] | s.skipIfTurbid;
+  // Feeder tuning: seconds per portion and the servo stop pulse. Same limits as the Dashboard.
+  if (f["spinSec"].is<JsonArrayConst>()) {
+    uint8_t i = 0;
+    for (JsonVariantConst v : f["spinSec"].as<JsonArrayConst>()) {
+      if (i >= 3) break;
+      if (v.is<float>()) s.spinMs[i] = constrain(lroundf(v.as<float>() * 1000.0f), (long)SPIN_MS_MIN, (long)SPIN_MS_MAX);
+      i++;
+    }
+  }
+  if (f["stopUs"].is<int>()) s.stopUs = constrain(f["stopUs"].as<int>(), STOP_US_MIN, STOP_US_MAX);
   if (f["times"].is<JsonArrayConst>()) {
     s.feedCount = 0;
     for (JsonVariantConst t : f["times"].as<JsonArrayConst>()) {

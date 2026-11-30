@@ -1,0 +1,42 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1156
+load:0x40078000,len:11456
+ho 0 tail 12 room 4
+load:0x40080400,len:2972
+entry 0x400805dc
+
+=== AquaNode 0.3.0-mqtt (bench-01) ===
+[   923][E][Preferences.cpp:50] begin(): nvs_open failed: NOT_FOUND
+[   933][E][Preferences.cpp:50] begin(): nvs_open failed: NOT_FOUND
+[time] clock not set: the feeding schedule waits for internet time or 'time YYYY-MM-DD HH:MM'
+[time] not set
+[   940][E][Preferences.cpp:50] begin(): nvs_open failed: NOT_FOUND
+[   956][E][Preferences.cpp:50] begin(): nvs_open failed: NOT_FOUND
+[sensors] DS18B20 found: 1
+[pump] OFF (GPIO 26 = HIGH, released)
+[cloud] disabled (ENABLE_CLOUD 0)
+[pump] starts OFF; timer turns it ON in 45.0 min (or type 'pump on')
+[console] commands: read | pump on | pump off | feed 1|2|3 | stop <us> (e.g. stop 1480)
+[console]           time | time YYYY-MM-DD HH:MM | cal turbidity (probe in CLEAR water) | cal reset | help
+[reading] pH 6.88 (2.536 V) | temp 26.00 C | turbidity 1 NTU (4.353 V) | pump off
+[time] 2026-11-30 07:59:00 (source: console)
+[reading] pH 6.88 (2.536 V) | temp 26.00 C | turbidity 1 NTU (4.353 V) | pump off
+[reading] pH 6.88 (2.536 V) | temp 26.00 C | turbidity 1 NTU (4.353 V) | pump off
+[reading] pH 6.88 (2.536 V) | temp 26.00 C | turbidity 1 NTU (4.353 V) | pump off
+[reading] pH 6.88 (2.536 V) | temp 26.00 C | turbidity 1 NTU (4.353 V) | pump off
+[reading] pH 6.88 (2.536 V) | temp 26.00 C | turbidity 1 NTU (4.353 V) | pump off
+[reading] pH 6.88 (2.536 V) | temp 26.00 C | turbidity 1 NTU (4.353 V) | pump off
+[feeder] portion 2: spin 3000 ms
+[event] fed schedule 08:00[reading] pH 6.88 (2.536 V) | temp 26.00 C | turbidity 1 NTU (4.353 V) | pump off
+[pump] ON (GPIO 26 = LOW)
+[event] pump_on console
+[reading] pH 6.88 (2.536 V) | temp 26.00 C | turbidity 1 NTU (4.353 V) | pump ON
+[reading] pH 6.88 (2.536 V) | temp 29.00 C | turbidity 1 NTU (4.353 V) | pump ON
+[ALERT] tempC=29.00 too high
+[pump] OFF (GPIO 26 = HIGH, released)
+[event] pump_off console

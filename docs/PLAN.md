@@ -102,7 +102,7 @@ General rule: **upload the full firmware once, then wire one component at a time
 | T13 | Resilience | Unplug router for 1 min | local schedule keeps running; data resumes after reconnect |
 | T15 | Wi-Fi Setup Mode (after T9) | No saved Wi-Fi, or hold BOOT 3 s after startup → ESP32 opens `AquaNode-Setup`; phone joins, picks the 2.4 GHz network, enters password | ESP32 joins the new Wi-Fi and keeps it after a reboot; a router outage (T13) never opens Setup Mode |
 | T16 | Stretch: Alert push | Dashboard installed on a phone (iPhone: iOS 16.4+, added to Home Screen); allow notifications; make water cloudy | phone shows the turbidity Alert with the app closed. Console prep done: FCM API (V1) enabled, Web Push key in `web/push-config.json`; still needs a service-account key for the bridge + the code |
-| T14 | Stretch: calibration | Turbidity clear-water baseline (`cal turbidity`, do it before T12), servo portion size (pH buffers skipped; pH stays uncalibrated) | values saved in `config.h` |
+| T14 | Stretch: calibration | Dashboard → Calibrate the sensors: clarity in clear water (before T12), pH with 6.86 and 4.01 buffers if the group has them, feeder seconds per portion (Settings → Feeder). Serial Monitor: `cal`, `cal turbidity`, `cal ph <buffer>`, `cal reset` | Calibration saved in the ESP32's flash; feeder seconds in Settings |
 
 T12 is the strongest tutorial moment, so film it carefully.
 
@@ -120,10 +120,10 @@ Use the raw pH volts in buffer solutions for the T14 calibration.
 | pH module | 5V | analog out → **voltage divider** (10kΩ/20kΩ) → GPIO35 (R3/R2) | ADC1 only (ADC2 dies with WiFi) |
 | Turbidity module | 5V | analog out → **voltage divider** (10kΩ/20kΩ) → GPIO34 (R4/R5) | ADC1 only |
 | DS18B20 module | **3.3V** (not 5V) | data → GPIO25 | 4.7kΩ pull-up DQ→3.3V (R1); a module board already has it |
-| Relay module | 5V | IN → GPIO26 | check active-LOW vs HIGH. The schematic drives a bare relay via NPN from IO0: not used, IO0 is a boot pin |
+| Relay module | **3.3V** (ESP32 3V3 pin) | IN → GPIO26 | active-LOW, open-drain. On 5V the relay LED stayed dimly on after Stop. The schematic drives a bare relay via NPN from IO0: not used, IO0 is a boot pin |
 | Pump | own supply via relay COM/NO | — | never run dry |
 | Servo (SGD90-360, continuous) | **external 5V** | PWM → GPIO13 | not from ESP32 3.3V pin |
-| Power bank (via USB breakout) | 5V rail for pump, servo, relay, pH, turbidity | — | buck converter not used on the bench; GND common with ESP32 |
+| Power bank (via USB breakout) | 5V rail for pump, servo, pH, turbidity | — | buck converter not used on the bench; GND common with ESP32 |
 
 **All grounds common.** Measure a module's analog output with a multimeter before connecting it to the ESP32 if unsure of its range.
 

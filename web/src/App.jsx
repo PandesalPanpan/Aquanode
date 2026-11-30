@@ -5,6 +5,7 @@ import { useSub, useNow, useNewEvents } from './ui/hooks.js';
 import { headline, issuesOf, since, authError } from './ui/words.js';
 import TankScene from './ui/TankScene.jsx';
 import { Readings, Actions, Timeline, History, SettingsSentences } from './ui/Panels.jsx';
+import { Calibration } from './ui/Calibration.jsx';
 
 export default function App() {
   const [user, setUser] = useState(undefined);
@@ -110,6 +111,7 @@ function Dashboard({ user }) {
           <Timeline events={events ?? []} now={now} />
         </div>
         <SettingsSentences settings={settings} toast={toast} />
+        <Calibration status={status} latest={latest} readings={readings} settings={settings} online={online} now={now} toast={toast} />
         <footer className="foot">
           <p>AquaNode, an automated aquaponics balancer. Embedded Systems final project.</p>
           <p className="fine">Placeholder photo: “Nature Aquarium Aquascape”, Wikimedia Commons, public domain (CC0). To be replaced with a photo of our own tank.</p>

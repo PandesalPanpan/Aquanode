@@ -11,8 +11,10 @@ static int stopUs = SERVO_STOP_US;
 
 void feederSetStopUs(int us) {
 #if FEEDER_CONTINUOUS
-  stopUs = constrain(us, 1000, 2000);
-  Serial.printf("[feeder] stop pulse = %d us (copy into SERVO_STOP_US when it holds still)\n", stopUs);
+  us = constrain(us, 1000, 2000);
+  if (us == stopUs) return;
+  stopUs = us;
+  Serial.printf("[feeder] stop pulse = %d us\n", stopUs);
 #else
   Serial.println("[feeder] stop trim only applies when FEEDER_CONTINUOUS is 1");
 #endif
@@ -65,17 +67,16 @@ static void rampServo(int fromUs, int toUs) {
 #endif
 
 // One feeding. Servo is detached afterwards to stop jitter/creep and save power.
-void feederRun(uint8_t portion) {
+void feederRun(uint8_t portion, uint16_t spinMs) {
   const int i = constrain((int)portion, 1, 3) - 1;
 #if FEEDER_CONTINUOUS
-  // Continuous-rotation servo: pulse width sets speed/direction, so a portion is a spin TIME.
-  static const uint16_t spinMs[3] = PORTION_SPIN_MS;
-  Serial.printf("[feeder] portion %d: spin %u ms\n", i + 1, spinMs[i]);
+  // Continuous-rotation servo: pulse width sets speed/direction, so a portion is a spin TIME (from Settings).
+  Serial.printf("[feeder] portion %d: spin %u ms\n", i + 1, spinMs);
 #if ENABLE_FEEDER
   servo.attach(PIN_SERVO, 500, 2400);
   servo.writeMicroseconds(stopUs); delay(100);
   rampServo(stopUs, SERVO_SPIN_US);   // gradual start: a sudden one browns out the ESP32 on USB power
-  delay(spinMs[i]);
+  delay(spinMs);
   rampServo(SERVO_SPIN_US, stopUs);
   delay(200);
   servo.detach();

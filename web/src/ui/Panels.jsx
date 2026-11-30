@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AreaChart, Area, XAxis, YAxis, ReferenceArea, ResponsiveContainer, Tooltip } from 'recharts';
 import * as T from '../data/transport.js';
-import { outOfRange, cleanIntervalSec, READING_INTERVAL } from '../data/defaults.js';
+import { outOfRange, cleanIntervalSec, cleanSpinSec, cleanStopUs, READING_INTERVAL, SPIN_SEC, STOP_US } from '../data/defaults.js';
 import { READINGS, clarityWord, describeEvent, dayLabel, timeOfDay, since } from './words.js';
 import { useTween } from './hooks.js';
 
@@ -235,13 +235,16 @@ export function SettingsSentences({ settings, toast }) {
     const clean = {
       ...s,
       readingIntervalSec: cleanIntervalSec(s.readingIntervalSec),
-      feed: { ...s.feed, times: [...new Set(times.filter(Boolean))].sort() },
+      feed: { ...s.feed, times: [...new Set(times.filter(Boolean))].sort(), spinSec: cleanSpinSec(s.feed.spinSec), stopUs: cleanStopUs(s.feed.stopUs) },
     };
     await T.saveSettings(clean);
     setDraft(null);
     toast('Changes saved. AquaNode picks them up within 15 seconds.');
   };
   const portion = PORTIONS.find((p) => p.value === s.feed.portion) ?? PORTIONS[1];
+  const spin = Array.isArray(s.feed.spinSec) ? s.feed.spinSec : cleanSpinSec(null);
+  const setSpin = (i, v) => set('feed.spinSec', [0, 1, 2].map((j) => (j === i ? v : spin[j])));
+  const spinNum = (i, name) => <Num value={spin[i]} onChange={(v) => setSpin(i, v)} label={`Seconds the feeder turns for a ${name} portion`} step="0.1" min={SPIN_SEC.min} max={SPIN_SEC.max} />;
 
   return (
     <section className="panel settings">
@@ -286,6 +289,18 @@ export function SettingsSentences({ settings, toast }) {
         <p>
           <Toggle on={s.feed.skipIfTurbid} onChange={(v) => set('feed.skipIfTurbid', v)} label="Skip feeding when the water is cloudy" />{' '}
           Skip feeding when the water is cloudy, so leftover food doesn’t make it worse.
+        </p>
+      </div>
+
+      <div className="rule">
+        <h3>Feeder</h3>
+        <p>
+          Turn the feeder for {spinNum(0, 'small')} seconds for a small portion, {spinNum(1, 'medium')} for medium, and {spinNum(2, 'large')} for large{' '}
+          <span className="fine">({SPIN_SEC.min} to {SPIN_SEC.max} seconds; see Calibrate → Feeder to test them)</span>.
+        </p>
+        <p>
+          Hold the feeder still with a <Num value={s.feed.stopUs} onChange={(v) => set('feed.stopUs', v)} label="Servo stop pulse in microseconds" step={10} min={STOP_US.min} max={STOP_US.max} width={5} /> µs stop pulse{' '}
+          <span className="fine">(1500 is standard; change it only if the feeder creeps while it should be still)</span>.
         </p>
       </div>
 

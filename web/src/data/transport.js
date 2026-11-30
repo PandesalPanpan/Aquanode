@@ -39,4 +39,10 @@ export const subscribeAlerts = (n, cb) => listOf('alerts', n, cb);
 export const subscribeEvents = (n, cb) => listOf('events', n, cb);
 
 export const saveSettings = (settings) => set(r('settings'), settings);
-export const sendCommand = (type) => push(r('commands'), { type, ts: Date.now(), status: 'pending' });
+// extra: the Command's value, e.g. { buffer: 6.86 } for cal_ph. Resolves once Firebase has the Command; .id is its key.
+export function sendCommand(type, extra = {}) {
+  const row = push(r('commands'), { type, ts: Date.now(), status: 'pending', ...extra });
+  return Object.assign(row.then(() => row.key), { id: row.key });
+}
+// Follows one Command until the device (or bridge) records its result: status, doneTs, reason.
+export const subscribeCommand = (id, cb) => valueOf(`commands/${id}`, cb);
