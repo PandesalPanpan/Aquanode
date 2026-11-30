@@ -1,24 +1,28 @@
 PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
-  1 x box.stl  88 x 75 x 196 mm, 165.8 cm3, open side up
-  1 x mount_plate.stl  82 x 187 x 11 mm, 47.3 cm3, back face down, standoffs up
-  1 x lid.stl  88 x 75 x 8 mm, 18.6 cm3, top face down, lip up
+  1 x box.stl  112 x 100 x 98 mm, 121.7 cm3, open side up
+  1 x mount_plate.stl  106 x 89 x 11 mm, 29.1 cm3, back face down, standoffs up
+  1 x lid.stl  112 x 100 x 8 mm, 30.5 cm3, top face down, lip up
   2 x glass_clip.stl  45 x 15 x 24 mm, 10.1 cm3, on its side, U shape flat on the bed
 
 HARDWARE
   4 x M3 x 10 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)
-  4 x M3 x 10 mm self-tapping screw for the PCB 3x4 in (8 mm standoffs)
-  4 x M3 x 8 mm self-tapping screw for the Relay module (6 mm standoffs)
-  4 x M3 x 8 mm self-tapping screw for the Buck converter (6 mm standoffs)
+  4 x M3 x 10 mm self-tapping screw for the PCB 3x4 in (mount plate, 8 mm standoffs)
+  4 x M3 x 8 mm self-tapping screw for the Relay module (floor, 6 mm standoffs)
+  4 x M3 x 8 mm self-tapping screw for the Buck converter (floor, 6 mm standoffs)
   6 x 16 mm rubber grommet (optional) for the floor holes: pH, turbidity, temperature, pump, servo, power (DC barrel)
-  5 x small zip tie (up to 4 mm wide) for the tie slots in the plate
+  3 x small zip tie (up to 4 mm wide) for the anchors on the floor
 
-LAYERS, FROM THE GLASS SIDE
-  back wall 2.4 mm | wire gap 6 mm | mount plate 3 mm | standoffs + boards | 52 mm to the front wall (parts on the boards + wires)
+LAYERS, FROM THE GLASS SIDE (Y, mm from the box's back)
+  0-8.4  back wall + gap for the clip bolt heads and wires
+  8.4-46  PCB layer: mount plate, standoffs, PCB, parts on the PCB (cable holes in the floor here)
+  46-54  wire space
+  54-80  component layer: Relay module, Buck converter on the floor (wire space above them)
+  80-97.6  wire space along the front, with zip-tie anchors
 
-BOARDS ON THE MOUNT PLATE (seen from the front; positions are the board's lower-right corner,
-measured from the box's outside right end and bottom)
-  PCB 3x4 in: 76.2 x 101.6 mm, 5.9 mm from the right, 86 mm up, 8 mm off the plate
-  Relay module: 26 x 50 mm, 12 mm from the right, 24 mm up, 6 mm off the plate
-  Buck converter: 21 x 43 mm, 55 mm from the right, 24 mm up, 6 mm off the plate
+BOARDS (seen from the front; x is measured from the box's outside right end)
+  PCB 3x4 in: 101.6 x 76.2 mm on the mount plate, x 5.2, 14 mm up, 8 mm off the plate
+  Relay module: 50 x 26 mm on the floor, x 6, 54 mm from the back, 6 mm off the floor
+  Buck converter: 43 x 21 mm on the floor, x 64, 54 mm from the back, 6 mm off the floor
 
-Inside: 83.2 x 70.2 x 193.6 mm. Glass gap 6.4 mm (fits glass up to 6 mm; foam tape if thinner).
+Inside: 107.2 x 95.2 x 95.6 mm. Glass gap 6.4 mm (fits glass up to 6 mm; foam tape if thinner).
+The box hangs 93.5 mm below the top of the glass.
