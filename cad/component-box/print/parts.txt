@@ -1,7 +1,7 @@
 PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
   1 x floor.stl  112 x 100 x 9 mm, 35.1 cm3, as it sits in the box, standoffs up
   1 x back.stl  112 x 92 x 13 mm, 33.0 cm3, outside face down
-  1 x side_left.stl  92 x 97 x 9 mm, 26.3 cm3, outside face down
+  1 x side_left.stl  92 x 97 x 9 mm, 24.1 cm3, outside face down
   1 x side_right.stl  92 x 97 x 9 mm, 26.3 cm3, outside face down
   1 x top.stl  112 x 100 x 3 mm, 33.4 cm3, as it sits on the box
   2 x glass_clip.stl  45 x 15 x 24 mm, 10.1 cm3, on its side, U shape flat on the bed
@@ -10,6 +10,7 @@ HARDWARE
   16 x M3 x 10 mm self-tapping screw to join the panels
   The door, its hinges (left side, seen from the front) and its lock (right side) are in a separate design
   4 x M3 x 12 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)
+  1 x 40 mm DC fan (4010, 40 x 40 x 10 mm) + 4 x M3 x 16 mm bolt + 4 x M3 nut, on the inside of the left side panel
   4 x M3 x 12 mm self-tapping screw for the PCB 3x4 in (back panel, 10 mm standoffs)
   4 x M3 x 8 mm self-tapping screw for the Relay module (floor, 6 mm standoffs)
   4 x M3 x 8 mm self-tapping screw for the Buck converter (floor, 6 mm standoffs)
@@ -22,8 +23,10 @@ LAYERS, FROM THE GLASS SIDE (Y, mm from the box's back)
   80-97  wire space along the open front, with zip-tie anchors
 
 SIDES
-  Vents: 8 slots 3 x 36 mm on each side panel, centred front to back, from 42 to 78 mm up (a bit above the middle)
-  Left side: the front 22 mm is left clear for the hinge leaves
+  Vents: slots 3 x 36 mm, from 49 to 85 mm up
+  Right side: 8 slots, centred front to back
+  Left side: 5 slots at the back (13-44 mm from the back), then the 40 mm fan: 36 mm opening centred 64 mm from the back and 66 mm up, M3 holes 32 mm apart
+  Left side: the front 18 mm is left clear for the hinge leaves
 
 BOARDS (seen from the front; x is measured from the box's outside right end)
   PCB 3x4 in: 101.6 x 76.2 mm on the back panel, x 5.2, 14 mm up, 10 mm off the back

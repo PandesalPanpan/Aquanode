@@ -46,7 +46,7 @@ PARAMS = {
     "cleat_h": 8.0,        # block size along the screw
     "screw_clear": 3.4,    # M3 clearance hole in the panel the screw passes through
     "pilot_d": 2.5,        # pilot hole for M3 self-tapping screws
-    "hinge_space": 20.0,   # clear strip along the front of the left side panel for the hinge leaves
+    "hinge_space": 18.0,   # clear strip along the front of the left side panel for the hinge leaves
     # Standoffs
     "post_d": 6.0,
     "board_gap": 8.0,      # minimum space between two boards
@@ -54,7 +54,14 @@ PARAMS = {
     "front_wire_gap": 15.0,  # free strip between the floor boards and the open front
     # Vents: one block of vertical slots, centred on each side panel
     "vent_n": 8, "vent_w": 3.0, "vent_h": 36.0, "vent_pitch": 7.0,
-    "vent_z_mid": 60.0,    # height of the vents' middle (the panel's middle is 49): a bit above centre
+    "vent_z_mid": 67.0,    # height of the vents' middle (the panel's middle is 49): in the upper half
+    # Left side: fewer slots, pushed to the back, and a 40 mm DC fan (4010: 40 x 40 x 10 mm) in front of them
+    "left_vent_n": 5,
+    "fan_size": 40.0, "fan_t": 10.0,
+    "fan_hole": 36.0,      # round opening for the fan's air
+    "fan_hole_pitch": 32.0,  # standard screw spacing of 40 mm fans
+    "fan_bolt_d": 3.4,     # M3 clearance
+    "fan_z": 66.0,         # height of the fan's centre (its frame stays 1 mm under the top joint blocks)
     # Glass clips (same idea as the Feeder's hook; Feeder uses glass_gap 6.4 too)
     "glass_gap": 6.4,      # MEASURE: glass thickness + 0.4
     "clip_t": 4.5,         # clip plate thickness (Feeder: 4.5)
@@ -214,6 +221,21 @@ assert vent_rect[2] <= D - hinge_space, "the vents reach into the hinge strip; u
 for blk in side_blocks_yz:
     assert rects_gap(vent_rect, blk) >= 2, "the vents hit a joint block inside the side panel"
 
+# Left side: left_vent_n slots starting just in front of the side-to-back blocks, then the fan.
+left_vent_y0 = t + cleat_h + 2
+left_vent_rect = (left_vent_y0, vent_z0, left_vent_y0 + vent_pitch * (left_vent_n - 1) + vent_w, vent_z0 + vent_h)
+fan_y = left_vent_rect[2] + 2 + fan_hole / 2
+fan_bolts = [(fan_y + dy, fan_z + dz) for dy in (-fan_hole_pitch / 2, fan_hole_pitch / 2)
+             for dz in (-fan_hole_pitch / 2, fan_hole_pitch / 2)]
+fan_outside = (min(fan_y - fan_hole / 2, fan_bolts[0][0] - fan_bolt_d / 2), fan_z - fan_hole / 2,
+               max(fan_y + fan_hole / 2, fan_bolts[-1][0] + fan_bolt_d / 2), fan_z + fan_hole / 2)
+fan_frame = (fan_y - fan_size / 2, fan_z - fan_size / 2, fan_y + fan_size / 2, fan_z + fan_size / 2)
+assert fan_outside[2] <= D - hinge_space, "the fan opening reaches into the hinge strip; use fewer slots"
+for blk in side_blocks_yz:
+    assert rects_gap(left_vent_rect, blk) >= 2, "the left vents hit a joint block inside the side panel"
+    assert rects_gap(fan_frame, blk) >= 1, "the fan's frame hits a joint block inside the left side panel"
+assert fan_frame[1] >= t + 35, "the fan sits too low: it would hit the boards on the floor"
+
 
 def cleat_with_pilot(x0, y0, z0, x1, y1, z1, pilot_from, pilot_axis):
     """A joint block, and the pilot hole for its screw (starting at pilot_from, going along pilot_axis)."""
@@ -287,9 +309,14 @@ def side_panel(hinge):
                                     (xc, t - 0.01, z), (0, 1, 0))
         union(p, blk)
         cut(p, pil)
-    for i in range(vent_n):
-        y = vent_y0 + i * vent_pitch
+    n, y0 = (left_vent_n, left_vent_y0) if hinge else (vent_n, vent_y0)
+    for i in range(n):
+        y = y0 + i * vent_pitch
         cut(p, box(x0 - 1, y, vent_z0, x1 + 1, y + vent_w, vent_z0 + vent_h))
+    if hinge:  # the fan: round opening and 4 bolt holes
+        cut(p, cyl((x0 - 1, fan_y, fan_z), (x1 + 1, fan_y, fan_z), fan_hole))
+        for by, bz in fan_bolts:
+            cut(p, cyl((x0 - 1, by, bz), (x1 + 1, by, bz), fan_bolt_d))
     return p
 
 
@@ -478,6 +505,8 @@ def _publish(app, design, existing):
               "  The door, its hinges (left side, seen from the front) and its lock (right side) are in a "
               "separate design",
               "  4 x M3 x 12 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)",
+              f"  1 x {fan_size:g} mm DC fan (4010, {fan_size:g} x {fan_size:g} x {fan_t:g} mm) + "
+              "4 x M3 x 16 mm bolt + 4 x M3 nut, on the inside of the left side panel",
               *screws,
               f"  {len(ANCHORS)} x small zip tie (up to 4 mm wide) for the anchors on the floor",
               "", "LAYERS, FROM THE GLASS SIDE (Y, mm from the box's back)",
@@ -488,9 +517,12 @@ def _publish(app, design, existing):
               + ", ".join(FLOOR_BOARDS) + " on the floor (wire space above them)",
               f"  {max(r[3] for r in rects.values()):g}-{D - t:g}  wire space along the open front, with zip-tie anchors",
               "", "SIDES",
-              f"  Vents: {vent_n} slots {vent_w:g} x {vent_h:g} mm on each side panel, centred front to back, "
-              f"from {vent_z0:g} to {vent_z0 + vent_h:g} mm up (a bit above the middle)",
-              f"  Left side: the front {D - vent_rect[2]:.0f} mm is left clear for the hinge leaves",
+              f"  Vents: slots {vent_w:g} x {vent_h:g} mm, from {vent_z0:g} to {vent_z0 + vent_h:g} mm up",
+              f"  Right side: {vent_n} slots, centred front to back",
+              f"  Left side: {left_vent_n} slots at the back ({left_vent_rect[0]:g}-{left_vent_rect[2]:g} mm from "
+              f"the back), then the {fan_size:g} mm fan: {fan_hole:g} mm opening centred {fan_y:g} mm from the "
+              f"back and {fan_z:g} mm up, M3 holes {fan_hole_pitch:g} mm apart",
+              f"  Left side: the front {D - fan_outside[2]:.0f} mm is left clear for the hinge leaves",
               "", "BOARDS (seen from the front; x is measured from the box's outside right end)"]
     for name, b in BACK_BOARDS.items():
         (bw, bh), (bx, bz) = b["size"], b["at"]
@@ -522,6 +554,8 @@ def _publish(app, design, existing):
         z0 = t + b["standoff"]
         stand_ins.append(add_part(f"tmp_{name}", box(bx, by, z0, bx + bw, by + bd, z0 + 1.6),
                                   "Paint - Enamel Glossy (Blue)"))
+    stand_ins.append(add_part("tmp_fan", box(W - t - fan_t, fan_frame[0], fan_frame[1], W - t, fan_frame[2], fan_frame[3]),
+                              "Paint - Enamel Glossy (Black)"))
     vp = app.activeViewport
     centre = (W / 2, D / 2, H / 2)
 
