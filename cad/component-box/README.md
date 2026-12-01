@@ -1,54 +1,105 @@
 # Component Box
 
-> [!WARNING]
-> **NOT FINAL sizes in this design:** the buck's size and screw posts (hole positions guessed), and the pH, turbidity, relay and DS18B20 board sizes (typical sizes, not measured). In the pictures they are **yellow/black striped with red labels**. Change them in `cad/component-box/draft_mounts.py` (buck) and `cad/fit-check/build_fit_check.py` (boards).
+This is the box for the electronics. It **hangs on the glass of the 4 × 4 inch tank** using two glass clips, which work like the hook on the Feeder's main body. It is about **112 × 75 × 98 mm** (wide × deep × tall), so it doesn't stick out far from the glass. It is a little wider than the tank's 101.6 mm glass, but both clips sit on the glass.
 
-This is a small box for the electronics. It **hangs on the tank's long glass wall** using two glass clips, which work like the hook on the Feeder's main body. The **lid lifts off**. The tank is about 400 × 200 mm and 350–400 mm tall.
+- **Open front.** The door is designed in its own Fusion file. It hangs on hinges on the left side (seen from the front), and the lock goes on the right side. Both side panels keep their front 18 mm clear, for the hinge leaves on the left and the lock on the right.
+- **Separate panels.** Every side is its own flat part: floor, back, left side, right side and top, plus a small fan holder. They screw together, and each one prints flat without supports.
+- **Layers inside.** There's a layer for the **3 × 4 inch PCB**, a layer for the **relay module and DC-DC buck converter**, and space for wires around them.
+- **Vents.** Each side panel has 6 slots, 27 mm long, high on the panel (58–85 mm up).
+- **Power jack.** The top has a hole for a DC power jack: a female 5.5 × 2.1 mm barrel jack with a green screw terminal. It's near the back-left corner, seen from the front, just in front of the PCB layer. The jack goes in from inside, with its round nose up through an 11.2 mm hole, and its body sits in a 15.6 × 11.6 mm sleeve, 8 mm deep, under the top. A drop of hot glue holds it.
+- **Wire holes.** The top has a row of 5 holes near the front, for the wires that leave the box. Seen from the front, left to right: temperature (DS18B20) 11 mm, turbidity 11 mm, **pH 16 mm** (big enough for its BNC plug), pump 11 mm, servo 11 mm. Rubber grommets are optional. Change `WIRE_HOLES` in the script for other sizes or a different order.
+- **Fan.** A **40 mm DC fan** (4010: 40 × 40 × 10 mm) sits **outside** the left side panel (seen from the front), under the slots, in a fan holder that sticks out 13 mm. It's outside because inside there's no room next to the PCB. Its wire leaves through a notch low in the holder's front wall and goes into the box through a 5 mm hole just in front of it, next to the boards on the floor.
 
-![Hanging on the glass](preview_front.png) ![Back, showing the clips](preview_back_clips.png)
+The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes are made there; see "Changing a size".
 
-**Draft:** nothing has been measured yet, and the sizes are guesses based on our modules.
+![Closed](preview_front.png) ![Left side](preview_left_side.png)
+
+| Inside, top off | Layers, seen from the side | Panels pulled apart |
+|---|---|---|
+| ![Inside](preview_inside.png) | ![Layers](preview_layers.png) | ![Panels](preview_panels.png) |
+
+![Back, showing the clips](preview_back_clips.png)
+
+Green is the PCB, blue is the relay and buck converter, and black is the fan. These boards appear only in the pictures; they are not printed.
+
+**Draft:** nothing has been measured or printed yet. The relay and buck converter use the common sizes and hole positions for those modules (see "Before printing").
 
 ## Parts
 
-`print/parts.txt` is rewritten every time the script runs.
+`print/parts.txt` is rewritten every time the script runs. Everything prints in PLA or PETG with no supports.
 
-| Print (PLA or PETG, no supports) | Qty | Size | How it sits on the bed |
+| Print | Qty | Size | How it sits on the bed |
 |---|---|---|---|
-| `print/box.stl` | 1 | 180 × 70 × 120 mm | Open side up |
-| `print/lid.stl` | 1 | 180 × 70 × 8 mm | Top face down |
-| `print/glass_clip.stl` | 2 | 50 × 15 × 30 mm | On its side, with the U shape flat |
+| `print/floor.stl` | 1 | 112 × 75 × 9 mm | As it sits in the box, standoffs up |
+| `print/back.stl` | 1 | 112 × 92 × 13 mm | Outside face down |
+| `print/side_left.stl` | 1 | 92 × 72 × 9 mm | Outside face down |
+| `print/side_right.stl` | 1 | 92 × 72 × 9 mm | Outside face down |
+| `print/top.stl` | 1 | 112 × 75 × 11 mm | Outside face down, jack sleeve up |
+| `print/fan_holder.stl` | 1 | 44 × 44 × 13 mm | Plate down, open side up |
+| `print/glass_clip.stl` | 2 | 55 × 15 × 24 mm | On its side, with the U shape flat |
 
 Hardware:
-- 4 × M3 × 10 mm bolts and 4 × M3 nuts. The bolt head goes inside the box, and the nut drops into a hex pocket on the clip so nothing scratches the glass.
-- Optional: 6 × 16 mm rubber grommets.
+- 12 × M3 × 10 mm self-tapping screws to join the panels, plus 4 × M3 × 8 mm for the top into the side panels (those blocks are shorter so they stay above the PCB).
+- The door, its hinges and its lock are in a separate design. The panels are 3 mm thick, so use short screws or small bolts with nuts for the hinges and the lock.
+- Fan: one 40 mm DC fan (4010) and 4 × M3 × 16 mm self-tapping screws. They go through the fan and the holder into the side panel.
+- Clips: 4 × M3 × 12 mm bolts and 4 × M3 nuts. The bolt head goes inside the box, and the nut drops into a hex pocket on the clip so nothing scratches the glass.
+- 4 × M3 × 12 mm self-tapping screws for the PCB.
+- 8 × M3 × 8 mm self-tapping screws for the relay module and the buck converter.
+
+## Inside the box: layers
+
+From the glass side forward (distance from the box's back):
+
+| mm | Layer | What's there |
+|---|---|---|
+| 0–35 | **PCB layer** | The 3 × 4 in PCB on 10 mm standoffs on the back panel, with its 4-inch side along the glass, facing the front. There's 20 mm of room for the parts on the PCB. Its screws are reached through the open front. Wires can also run in the 10 mm behind the PCB. |
+| 36–62 | **Component layer** | The **relay module** (50 × 26 mm) and the **buck converter** (43 × 21 mm) on 6 mm standoffs on the floor, side by side, right in front of the PCB's parts. Above them, there's about 60 mm of space for wires. |
+| 62–72 | Wire space | Along the open front. The team adds its own wire holders after printing. |
+
+## Putting it together
+
+1. Bolt the two glass clips to the back panel first, because the bolt heads end up behind the PCB.
+2. Screw the PCB to the back panel, and the relay module and the buck converter to the floor.
+3. Join the panels. Each joint is an M3 self-tapping screw through one panel into a small block on the other:
+   - floor to the back and both sides, screws from below
+   - back to both sides, screws from behind
+   - top to the back and both sides, screws from above
+4. Put the fan in the fan holder and screw both to the outside of the left side panel, with the fan's wire through the notch in the holder's front wall and the hole next to it. Keep the hinge leaf clear of that hole. Turn the fan so it blows air out of the box; cool air then comes in through the vents.
+5. Fit the door (separate design) with its hinges on the left side panel and its lock on the right side.
 
 ## How it works
 
-- **Clips.** Each clip is an upside-down U that sits over the top edge of the glass. One plate is bolted to the box's back, and the other reaches 35 mm down inside the tank. The top of the clip is level with the top of the box. The two clips are separate parts, so if the glass is thicker or thinner than expected you only reprint the clips.
-- **Cables.** They leave through six 16 mm holes in the **floor**: pH, turbidity, temperature, pump, servo, and USB/power. Water running down a cable drips off underneath instead of getting in. A BNC plug fits through a 16 mm hole.
-- **Vents.** There are four slots high on each short side.
-- **Lid.** It has a lip that drops inside the walls, and a finger notch on the front edge for lifting it.
-- **Space inside.** 175 × 65 × 117 mm. That's room for the ESP32, the relay, and the pH, turbidity and DS18B20 boards. The power bank stays outside.
-
-## Mounting (DRAFT, not final)
-
-- **PCB:** 4 posts on the back wall, 8 mm tall, at the PCB's corner holes (board mounted upside down, see `cad/fit-check/`). M3 self-tapping screws into 2.5 mm pilot holes; the holes stop inside the post and never open on the glass side.
-- **Buck:** 4 posts, 6 mm tall, low on the left of the back wall. Hole positions are **guessed** (3 mm in from each corner of a 66 × 36 board): measure the replacement buck and change `POSTS`.
-- **Fan:** 4 M3 through-holes in the left end wall around the vents, for the decided **4010 fan (40 × 40 × 10 mm, 12 V)**, 32 mm hole spacing.
-- Small boards (pH, turbidity, relay, DS18B20): double-sided foam tape on the inside of the front wall.
+- **Clips.** Each clip is an upside-down U that sits over the top edge of the glass. One plate is bolted to the box's back, reaching 50 mm down from the top of the glass, and the other reaches 50 mm down inside the tank. The clips sit 10 mm below the top of the box, so the box's top stands 14.5 mm above the glass and the plant container can rest partly on it. The two clips are 56 mm apart, so both are on the tank's 4-inch glass. They are separate parts, so if the glass is thicker or thinner than expected you only reprint the clips.
+- **Space inside.** 106 × 72 × 92 mm.
 
 ## Before printing
 
+- **Tank height.** The box hangs 83.5 mm below the top of the glass. A 4-inch (101.6 mm) tall tank leaves about 18 mm between the box and the table.
+- **Measure the relay module and buck converter.** Check their size and where their mounting holes are, then change `FLOOR_BOARDS` in the script if needed. The defaults are a 1-channel 50 × 26 mm relay module with holes 2.5 mm from each edge, and an LM2596-size 43 × 21 mm buck converter with holes 3 mm from each edge. Many LM2596 boards have only two holes, on opposite corners; the other two posts then just hold the board flat.
+- **Measure the power jack.** Measure the round nose's diameter and the body's width and thickness, then change `jack_nose_d` and `jack_body` (each about 0.5 mm bigger than the part).
+- **Measure the PCB's mounting holes.** The default is 3.5 mm from each edge (`BACK_BOARDS`).
 - **`glass_gap`:** the glass thickness + 0.4 mm. It's 6.4 mm by default, the same as the Feeder. If the glass is thinner, stick foam tape inside the clip.
 - **Plastic rim:** check whether the tank has a plastic rim on top. If it does, the clips need a bigger gap or a different shape.
 
 ## Changing a size
 
-Edit `PARAMS` at the top of `build_component_box.py`, then run:
+The model is built by `build_component_box.py`, a script that runs inside **Autodesk Fusion**. Edit `PARAMS`, `BACK_BOARDS`, `FLOOR_BOARDS` or `ANCHORS` (zip-tie anchors on the floor, none for now) at the top of the script. Set `fan_on_left` to `False` to put the fan on the right side instead. Before building anything, the script checks the layout and stops with a message if something doesn't fit. It checks that:
 
-```
-Y:\Applications\FreeCAD\bin\freecadcmd.exe cad\component-box\build_component_box.py
+- both clips sit on the tank's glass
+- the PCB's standoffs clear the joint blocks, and the PCB can slide in from the front past the side panels' blocks
+- the relay and buck converter stay out of the PCB layer and off the joint blocks, and leave wire space at the front
+- the boards are at least 8 mm apart
+- the vents, the fan holder and the fan's wire hole clear the joint blocks and the front strip
+
+Open **"COMPONENT BOX EDITED"** in Fusion. Then run this through the Fusion MCP server, or paste it into a new script under **Utilities → Scripts and Add-Ins**:
+
+```python
+import runpy
+
+def run(_context: str):
+    runpy.run_path(r"C:\path\to\Aquanode\cad\component-box\build_component_box.py")["update_open_document"]()
 ```
 
-To view the assembled box hanging on a slice of glass, open `component_box.FCStd` in FreeCAD.
+It replaces each part's body inside the open file, keeping the components and their colors, and doesn't save the file. Use `["run"]("")` instead to build the box in a new design. Both also rewrite `component_box.f3d`, the files in `print/`, and the preview images.
+
+Changes made by hand in Fusion are lost when the script replaces that part, so either make changes in the script or tell whoever runs it.

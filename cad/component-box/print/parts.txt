@@ -1,13 +1,42 @@
 PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
-  1 x box.stl  180 x 70 x 120 mm, 165.0 cm3, open side up
-  1 x lid.stl  180 x 70 x 8 mm, 34.6 cm3, top face down, lip up
-  2 x glass_clip.stl  44 x 15 x 24 mm, 10.1 cm3, on its side, U shape flat on the bed
+  1 x floor.stl  112 x 75 x 9 mm, 26.1 cm3, as it sits in the box, standoffs up
+  1 x back.stl  112 x 92 x 13 mm, 33.0 cm3, outside face down
+  1 x side_left.stl  92 x 72 x 9 mm, 17.1 cm3, outside face down
+  1 x side_right.stl  92 x 72 x 9 mm, 20.3 cm3, outside face down
+  1 x top.stl  112 x 75 x 11 mm, 24.0 cm3, outside face down, jack sleeve up
+  1 x fan_holder.stl  44 x 44 x 13 mm, 5.9 cm3, plate down, open side up
+  2 x glass_clip.stl  55 x 15 x 24 mm, 12.2 cm3, on its side, U shape flat on the bed
 
 HARDWARE
-  4 x M3 x 10 mm bolt + 4 x M3 nut (bolt head inside the box, nut in the clip's hex pocket)
-  8 x M3 x 8 mm self-tapping screw (4 PCB, 4 buck) into the back-wall posts   <-- buck posts NOT FINAL
-  4 x M3 x 16 mm bolt + nut for the 4010 fan (40 x 40 x 10 mm, 12 V) on the left end wall
-  Double-sided foam tape for the pH, turbidity, relay and DS18B20 boards (front wall)
-  6 x 16 mm rubber grommet (optional) for the floor holes: pH, turbidity, temperature, pump, servo, USB / power
+  12 x M3 x 10 mm self-tapping screw to join the panels
+  4 x M3 x 8 mm self-tapping screw: top into the side panels (shorter blocks)
+  The door, its hinges (left side, seen from the front) and its lock (right side) are in a separate design
+  Optional: rubber grommets for the wire holes in the top (11 mm, 11 mm, 16 mm, 11 mm, 11 mm)
+  4 x M3 x 12 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)
+  1 x 40 mm DC fan (4010, 40 x 40 x 10 mm) in the fan holder outside the left side panel, + 4 x M3 x 16 mm self-tapping screw (through the fan and the holder into the panel)
+  4 x M3 x 12 mm self-tapping screw for the PCB 3x4 in (back panel, 10 mm standoffs)
+  4 x M3 x 8 mm self-tapping screw for the Relay module (floor, 6 mm standoffs)
+  4 x M3 x 8 mm self-tapping screw for the Buck converter (floor, 6 mm standoffs)
 
-Inside: 175.2 x 65.2 x 117.6 mm. Glass gap 6.4 mm (fits glass up to 6 mm; foam tape if thinner).
+LAYERS, FROM THE GLASS SIDE (Y, mm from the box's back)
+  0-35  PCB layer: back panel, standoffs, PCB, parts on the PCB (wires can also run behind the PCB)
+  35-36  wire space
+  36-62  component layer: Relay module, Buck converter on the floor (wire space above them)
+  62-72  wire space along the open front
+
+TOP
+  Power jack: 11.2 mm hole at x 90, 43 mm from the back
+  Wire holes, 60 mm from the back, left to right seen from the front: Temperature (DS18B20) 11 mm, Turbidity 11 mm, pH (BNC) 16 mm, Pump 11 mm, Servo 11 mm
+
+SIDES
+  Vents: 6 slots 3 x 27 mm on each side panel, 16-54 mm from the back, 58-85 mm up
+  Left side: 40 mm fan under the slots, centred 35 mm from the back and 35 mm up (36 mm opening, screws 32 mm apart), in a holder that sticks out 13 mm; its wire leaves through a notch low in the holder's front wall and goes in through a 5 mm hole just in front of it
+  Both sides: the front 18 mm is left clear (hinges on the left, lock on the right)
+
+BOARDS (seen from the front; x is measured from the box's outside right end)
+  PCB 3x4 in: 101.6 x 76.2 mm on the back panel, x 5.2, 12 mm up, 10 mm off the back
+  Relay module: 50 x 26 mm on the floor, x 6, 36 mm from the back, 6 mm off the floor
+  Buck converter: 43 x 21 mm on the floor, x 64, 36 mm from the back, 6 mm off the floor
+
+Outside: 112 x 75 x 98 mm without the door. Inside: 106 x 72 x 92 mm.
+Glass gap 6.4 mm (fits glass up to 6 mm; foam tape if thinner). The clips' tops are 10 mm under the box's top; the box's top is 14.5 mm above the glass and its bottom 83.5 mm below the top of the glass; the clips reach 50 mm down the box's back and 50 mm down inside the tank.
