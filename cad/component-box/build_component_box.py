@@ -7,7 +7,7 @@ front is open: the door is designed in its own Fusion file. It hangs on bought h
 leaves; the lock goes on the right side. Every panel prints flat without supports.
 
 Inside it works in layers, from the glass side forward:
-  1. PCB layer: the 3 x 4 inch PCB on standoffs on the back panel, 4 in side along the glass, facing
+  1. PCB layer: the 3.5 x 4 inch PCB on standoffs on the back panel, 4 in side along the glass, facing
      the front. Its screws are reached through the open front.
   2. component layer: the relay module and the DC-DC buck converter on standoffs on the floor.
   3. wire space: behind the PCB, above the relay and buck converter, and a strip along the front.
@@ -36,9 +36,11 @@ OUT = os.path.join(HERE, "print")
 
 PARAMS = {
     # Box body (the front is open; the door is a separate design)
-    "box_w": 112.0,        # outside width along the glass (the tank is 101.6 mm; the clips sit on the glass)
-    "box_d": 75.0,         # outside depth from the back to the open front
-    "box_h": 98.0,         # outside height
+    "box_w": 124.0,        # outside width along the glass (the tank is 101.6 mm; the clips sit on the glass). 124: the
+                           # buck converter and the 2-channel relay side by side on the floor
+    "box_d": 90.0,         # outside depth from the back to the open front. 90: the relay (41 mm, screw terminals facing
+                           # the front) in front of the PCB layer, plus the wire strip
+    "box_h": 112.0,        # outside height. 112: the 88.9 mm tall PCB slides in between the side panels' joint blocks
     "t": 3.0,              # panel thickness
     # Panel joints: blocks ("cleats") inside the walls; an M3 screw goes through one panel into the block
     "cleat_in": 6.0,       # how far a block sticks out of its wall
@@ -50,12 +52,13 @@ PARAMS = {
     "hinge_space": 18.0,   # clear strip along the front of the left side panel for the hinge leaves
     # Standoffs
     "post_d": 6.0,
-    "board_gap": 8.0,      # minimum space between two boards
+    "drill_post_d": 8.0,   # solid posts of "drill yourself" boards: wider, so a hole a little off still lands in it
+    "board_gap": 4.0,      # minimum space between two boards
     "pcb_parts_h": 20.0,   # room for the parts on the PCB (ESP32 on headers etc.)
     "front_wire_gap": 12.0,  # free strip between the floor boards and the open front
     # Vents: one block of vertical slots, centred on each side panel
     "vent_n": 6, "vent_w": 3.0, "vent_h": 27.0, "vent_pitch": 7.0,
-    "vent_top": 85.0,      # the slots run from vent_top - vent_h up to here (2 mm under the top joint blocks)
+    "vent_top": 102.0,     # the slots run from vent_top - vent_h up to here (2 mm under the top joint blocks)
     # 40 mm DC fan (4010: 40 x 40 x 10 mm) OUTSIDE a side panel, under the slots, in a fan holder
     "fan_on_left": True,   # True: on the left side panel (seen from the front); False: on the right side
     "fan_size": 40.0, "fan_t": 10.0,
@@ -64,8 +67,8 @@ PARAMS = {
     "holder_wall": 2.0,    # fan holder: walls around the fan
     "holder_pad": 3.0,     # fan holder: plate between the fan and the panel
     "fan_wire_d": 5.0,     # hole in the side panel for the fan's wire, just in front of the holder, low down
-    # Glass clips (same idea as the Feeder's hook; Feeder uses glass_gap 6.4 too)
-    "glass_gap": 6.4,      # MEASURE: glass thickness + 0.4
+    # Glass clips (same idea as the Feeder's hook)
+    "glass_gap": 4.6,      # same gap as the Feeder's printed main body (Main_Body-FINAL), tested on the tank's glass
     "clip_t": 4.5,         # clip plate thickness (Feeder: 4.5)
     "clip_w": 24.0,        # clip width along the glass
     "clip_plate_h": 50.0,  # plate bolted to the box's back, measured down from the top of the glass
@@ -74,29 +77,29 @@ PARAMS = {
                            # partly on the box's top
     "hook_len": 50.0,      # inner plate inside the tank
     "lead_in": 1.5,        # chamfer on the plates' bottom inner edges so the clip slides onto the glass
-    "clip_inset": 28.0,    # clip centre from each end of the box (keeps both clips on the 4 in glass)
+    "clip_inset": 34.0,    # clip centre from each end of the box: clips 56 mm apart, both on the 4 in glass
     "tank_w": 101.6,       # width of the tank's glass wall the box hangs on
     "bolt_d": 3.4,         # M3 clearance
     "bolt_pitch": 22.0,    # two bolts per clip, one above the other
     "nut_af": 5.8,         # M3 nut across flats + clearance (pocket on the clip's glass side)
     "nut_depth": 2.6,
-    # DC power jack in the top: a female 5.5 x 2.1 mm barrel jack with a screw terminal block (the common
-    # "DC female adapter"). It goes in from inside, round nose up through the hole; its ribbed body sits in a
-    # short sleeve under the top. MEASURE yours: these are typical sizes.
-    "jack_at": (90.0, 43.0),   # hole centre (x, y): back-left part of the top seen from the front, in front of
-                               # the PCB layer
+    # DC power jack in the RIGHT side panel (seen from the front), just under that panel's vent slots: a female
+    # 5.5 x 2.1 mm barrel jack with a screw terminal block (the common "DC female adapter"). It goes in from inside,
+    # round nose out through the hole; its ribbed body sits in a short sleeve on the panel's inside face. MEASURE
+    # yours: these are typical sizes.
+    "jack_below_vents": 13.0,  # plastic between the vent slots and the sleeve's top
     "jack_nose_d": 11.2,       # round nose (where the plug goes in) + clearance
-    "jack_body": (15.6, 11.6), # ribbed body, across x and y + clearance
-    "jack_sleeve_h": 8.0,      # how far the sleeve reaches down under the top
+    "jack_body": (15.6, 11.6), # ribbed body, across y (front-back) and z (up-down) + clearance
+    "jack_sleeve_h": 7.0,      # how far the sleeve reaches into the box (stays clear of the PCB sliding in)
     "jack_sleeve_wall": 2.0,
 }
 globals().update(PARAMS)
 W, D, H = box_w, box_d, box_h
 
 # Where the panel joints are (each is one M3 screw into a block).
-SIDE_FLOOR_Y = (20.0, 69.0)    # side panels to the floor and to the top
-SIDE_BACK_Z = (30.0, 65.0)     # side panels to the back panel
-BACK_FLOOR_X = (40.0, 72.0)    # back panel to the floor and to the top
+SIDE_FLOOR_Y = (20.0, 84.0)    # side panels to the floor and to the top
+SIDE_BACK_Z = (35.0, 80.0)     # side panels to the back panel
+BACK_FLOOR_X = (44.0, 80.0)    # back panel to the floor and to the top
 
 
 def corners(w, h, inset):
@@ -104,21 +107,32 @@ def corners(w, h, inset):
 
 
 # PCB layer, on the back panel. "at" is the board's corner nearest x=0, z=0, "size" is (along X, along Z).
+# drill=True: the board's outline is engraved on the panel and its posts are printed SOLID (drill_post_d wide, no
+# hole): the team sets the board on its outline, marks where its holes land and drills the posts (2.5 mm, M3
+# self-tapping screws). The posts are at the expected hole positions. "h" is how tall the board's parts are.
 BACK_BOARDS = {
-    "PCB 3x4 in": dict(size=(101.6, 76.2), at=(5.2, 12.0), standoff=10.0, holes=corners(101.6, 76.2, 3.5)),
+    # 3.5 x 4 in, 4 in side along the glass. Holes: drilled to match the board.
+    # corner_l=(arm length, arm width): instead of round posts, an L-shaped support in each corner, its arms running
+    # along the board's two edges, so a corner hole anywhere up to 9 mm in and 16 mm along still lands on plastic.
+    "PCB 3.5x4 in": dict(size=(101.6, 88.9), at=(11.2, 12.5), standoff=10.0, h=20.0, drill=True,
+                         corner_l=(16.0, 9.0), holes=corners(101.6, 88.9, 3.5)),
 }
 # Component layer, on the floor. "at" is the corner nearest x=0, y=0, "size" is (along X, along Y).
-# MEASURE the real modules before printing: these are the common sizes and hole positions.
+# final=False: NOT FINAL, the size is not measured yet.
 FLOOR_BOARDS = {
-    "Relay module": dict(size=(50.0, 26.0), at=(6.0, 36.0), standoff=6.0,     # 1-channel, 50 x 26 mm
-                         holes=corners(50.0, 26.0, 2.5)),
-    "Buck converter": dict(size=(43.0, 21.0), at=(64.0, 36.0), standoff=6.0,  # LM2596 size, 43 x 21 mm
-                           holes=corners(43.0, 21.0, 3.0)),
+    # HL-52 V1.0 2-channel relay module (JQC3F-03VDC-C relays). MEASURED 2026-12-01: 1.6 x 1.6 in (40.6 mm);
+    # sellers list this compact version as 41 x 41 mm. Screw terminals face the front, pin header faces the PCB.
+    "Relay module": dict(size=(40.6, 40.6), at=(78.4, 36.0), standoff=6.0, h=17.0, drill=True,
+                         holes=corners(40.6, 40.6, 2.75)),
+    # LM2596 buck converter with the 3-digit voltmeter display: 66 x 36 x 13 mm in sellers' listings (holes 61 x 31 mm
+    # apart). Its IN and OUT screw terminals are at the two short ends, so keep room there for the wires.
+    "Buck converter": dict(size=(66.0, 36.0), at=(8.0, 36.0), standoff=6.0, h=15.0, drill=True, final=False,
+                           todo="size from sellers' listings (66 x 36 mm); measure yours",
+                           holes=corners(66.0, 36.0, 2.5)),
 }
 # Wire holes in the top, in a row near the front, listed left to right seen from the front: (name, diameter).
 # The pH probe's BNC plug needs 16 mm; the others pass a small 2-4 pin plug. Rubber grommets are optional.
-WIRE_HOLES = [("Temperature (DS18B20)", 11.0), ("Turbidity", 11.0), ("pH (BNC)", 16.0), ("Pump", 11.0),
-              ("Servo", 11.0)]
+WIRE_HOLES = []   # removed 2026-12-01: the sensor wires don't leave through the top
 WIRE_HOLE_Y = 60.0      # distance of the row from the box's back
 WIRE_HOLE_GAP = 7.0     # plastic left between two holes
 
@@ -192,6 +206,30 @@ def rects_gap(a, b):
     return max(b[0] - a[2], a[0] - b[2], b[1] - a[3], a[1] - b[3])
 
 
+OUTLINE_W, OUTLINE_DEPTH = 1.0, 0.6   # engraved outline of a "drill yourself" board on the panel's inside face
+
+
+def corner_l_rects(b, edge=0.5):
+    """The two arms of each corner support of a board with corner_l, as (u0, v0, u1, v1) in the panel's plane."""
+    (bw, bh), (bx, bv) = b["size"], b["at"]
+    arm, wid = b["corner_l"]
+    out = []
+    for cu, su in ((bx + edge, 1), (bx + bw - edge, -1)):
+        for cv, sv in ((bv + edge, 1), (bv + bh - edge, -1)):
+            for du, dv in ((arm, wid), (wid, arm)):
+                u0, u1 = sorted((cu, cu + su * du))
+                v0, v1 = sorted((cv, cv + sv * dv))
+                out.append((u0, v0, u1, v1))
+    return out
+
+
+def outline_cutters(u0, v0, u1, v1, make):
+    """Four thin bars along a board's edges; make(u0, v0, u1, v1) turns a rectangle into a cutter."""
+    w = OUTLINE_W / 2
+    return [make(u0 - w, v0 - w, u1 + w, v0 + w), make(u0 - w, v1 - w, u1 + w, v1 + w),
+            make(u0 - w, v0 - w, u0 + w, v1 + w), make(u1 - w, v0 - w, u1 + w, v1 + w)]
+
+
 # --- Layout and checks --------------------------------------------------------------------------
 clip_xs = (clip_inset, W - clip_inset)
 glass_top = H + box_drop                                   # the top of the glass, in the box's frame
@@ -211,8 +249,9 @@ for name, b in BACK_BOARDS.items():
     (bw, bh), (bx, bz) = b["size"], b["at"]
     assert bx >= t + 1 and bx + bw <= W - t - 1, f"{name} is too wide for the box"
     assert bz >= t + 8 and bz + bh <= H - t - 2, f"{name} doesn't fit between the floor and the top"
-    for hx, hz in b["holes"]:
-        post = (bx + hx - post_d / 2, bz + hz - post_d / 2, bx + hx + post_d / 2, bz + hz + post_d / 2)
+    _d = drill_post_d if b.get("drill") else post_d
+    supports = corner_l_rects(b) if b.get("corner_l") else         [(bx + hx - _d / 2, bz + hz - _d / 2, bx + hx + _d / 2, bz + hz + _d / 2) for hx, hz in b["holes"]]
+    for post in supports:
         for blk in back_blocks_xz:
             assert rects_gap(post, blk) >= 1, f"{name}: a standoff hits a joint block on the back"
     assert b["standoff"] > cleat_in + 1, f"{name}: standoff too short to clear the joint blocks behind the PCB"
@@ -234,6 +273,8 @@ for name, b in FLOOR_BOARDS.items():
     for other, o in rects.items():
         assert rects_gap(r, o) >= board_gap, f"{name} and {other} are closer than {board_gap} mm"
     rects[name] = r
+    top_of_parts = t + b["standoff"] + 1.6 + b["h"]
+    assert top_of_parts + 5 <= H - t, f"{name} is too tall for the box"
 
 # Vents: the same block of slots on both side panels, in the upper half, between the side-to-back blocks
 # and the front strip (hinges on the left, lock on the right). The fan sits under one side's slots.
@@ -253,6 +294,19 @@ vent_rect = (vent_y0, vent_z0, vent_y0 + vent_span, vent_top)
 assert side_y0 <= vent_rect[0] and vent_rect[2] <= side_y1, "the vents don't fit; use fewer slots"
 for blk in side_blocks_yz:
     assert rects_gap(vent_rect, blk) >= 2, "the vents hit a joint block inside the side panel"
+
+# Power jack on the right side panel: centred under the slots (moved forward if needed so its sleeve stays in front
+# of the PCB layer), its sleeve's top jack_below_vents under the slots.
+_jbw, _jbh = jack_body
+_jw = jack_sleeve_wall
+jack_y = max((vent_rect[0] + vent_rect[2]) / 2, pcb_layer_y + _jbw / 2 + _jw + 1)
+jack_z = vent_z0 - jack_below_vents - _jbh / 2 - _jw
+jack_sleeve = (jack_y - _jbw / 2 - _jw, jack_z - _jbh / 2 - _jw, jack_y + _jbw / 2 + _jw, jack_z + _jbh / 2 + _jw)  # y/z
+assert jack_sleeve[2] <= side_y1, "the power jack reaches into the lock strip at the front"
+for blk in side_blocks_yz:
+    assert rects_gap(jack_sleeve, blk) >= 1, "the power jack hits a joint block inside the right side panel"
+for name, b in BACK_BOARDS.items():
+    assert t + jack_sleeve_h + 1 <= b["at"][0], f"the power jack's sleeve is in the way when the {name} slides in"
 
 holder_size = fan_size + 2 * holder_wall
 fan_z = vent_z0 - 1 - holder_size / 2                      # holder top 1 mm under the slots
@@ -283,31 +337,26 @@ def cleat_with_pilot(x0, y0, z0, x1, y1, z1, pilot_from, pilot_axis, depth=None)
 floor_p = box(0, 0, 0, W, D, t)
 for name, b in FLOOR_BOARDS.items():
     bx, by = b["at"]
+    if b.get("drill"):  # no posts: its outline is engraved, the team drills the holes and uses bought spacers
+        (bw, bd) = b["size"]
+        cut(floor_p, *outline_cutters(bx, by, bx + bw, by + bd,
+                                      lambda a, c, e, f: box(a, c, t - OUTLINE_DEPTH, e, f, t + 1)))
     for hx, hy in b["holes"]:
-        union(floor_p, cyl((bx + hx, by + hy, t - 0.2), (bx + hx, by + hy, t + b["standoff"]), post_d))
+        union(floor_p, cyl((bx + hx, by + hy, t - 0.2), (bx + hx, by + hy, t + b["standoff"]),
+                           drill_post_d if b.get("drill") else post_d))
 for ax, ay in ANCHORS:  # zip-tie anchor: a small block with a tunnel along X under the wire bundle
     union(floor_p, box(ax - 4, ay - 3, t - 0.2, ax + 4, ay + 3, t + 6))
 for ax, ay in ANCHORS:
     cut(floor_p, box(ax - 5, ay - 2.25, t + 1.5, ax + 5, ay + 2.25, t + 3.7))
 for name, b in FLOOR_BOARDS.items():
     bx, by = b["at"]
-    for hx, hy in b["holes"]:
+    for hx, hy in ([] if b.get("drill") else b["holes"]):
         cut(floor_p, cyl((bx + hx, by + hy, 1.0), (bx + hx, by + hy, t + b["standoff"] + 1), pilot_d))
 for x, y in floor_screws:
     cut(floor_p, cyl((x, y, -1), (x, y, t + 1), screw_clear))
 
 # --- Top -----------------------------------------------------------------------------------------
 top_p = box(0, 0, H - t, W, D, H)
-_jx, _jy = jack_at
-_bw, _bd = jack_body
-_sw = jack_sleeve_wall
-jack_rect = (_jx - _bw / 2 - _sw, _jy - _bd / 2 - _sw, _jx + _bw / 2 + _sw, _jy + _bd / 2 + _sw)  # sleeve, x/y
-assert jack_rect[1] >= pcb_layer_y, "the power jack's sleeve hangs into the PCB layer; move jack_at forward"
-assert t + cleat_in + 1 <= jack_rect[0] and jack_rect[2] <= W - t - cleat_in - 1, "the power jack hits a side block"
-assert jack_rect[3] <= D - 2, "the power jack is too close to the front"
-union(top_p, box(jack_rect[0], jack_rect[1], H - t - jack_sleeve_h, jack_rect[2], jack_rect[3], H - t + 0.2))
-cut(top_p, box(_jx - _bw / 2, _jy - _bd / 2, H - t - jack_sleeve_h - 1, _jx + _bw / 2, _jy + _bd / 2, H - t))
-cut(top_p, cyl((_jx, _jy, H - t - 1), (_jx, _jy, H + 1), jack_nose_d))
 # Wire holes: a row centred across the top, listed from the left (high x) to the right (low x).
 _span = sum(d for _, d in WIRE_HOLES) + WIRE_HOLE_GAP * (len(WIRE_HOLES) - 1)
 wire_holes, _x = [], W / 2 + _span / 2
@@ -315,12 +364,12 @@ for name, d in WIRE_HOLES:
     wire_holes.append((name, _x - d / 2, WIRE_HOLE_Y, d))
     _x -= d + WIRE_HOLE_GAP
 _keep_out = [(t - 1, y - cleat_l / 2 - 1, t + cleat_in + 1, y + cleat_l / 2 + 1)
-             for y in SIDE_FLOOR_Y] +             [(W - t - cleat_in - 1, y - cleat_l / 2 - 1, W - t + 1, y + cleat_l / 2 + 1) for y in SIDE_FLOOR_Y] +             [(x - cleat_l / 2 - 1, 0, x + cleat_l / 2 + 1, t + cleat_in + 1) for x in BACK_FLOOR_X] +             [(jack_rect[0] - 1, jack_rect[1] - 1, jack_rect[2] + 1, jack_rect[3] + 1)]
+             for y in SIDE_FLOOR_Y] +             [(W - t - cleat_in - 1, y - cleat_l / 2 - 1, W - t + 1, y + cleat_l / 2 + 1) for y in SIDE_FLOOR_Y] +             [(x - cleat_l / 2 - 1, 0, x + cleat_l / 2 + 1, t + cleat_in + 1) for x in BACK_FLOOR_X] 
 for name, x, y, d in wire_holes:
     r = (x - d / 2, y - d / 2, x + d / 2, y + d / 2)
     assert r[0] >= t + 1 and r[2] <= W - t - 1 and r[1] >= t + 1 and r[3] <= D - 2, f"wire hole {name} is off the top"
     for k in _keep_out:
-        assert rects_gap(r, k) >= 0.5, f"wire hole {name} hits a joint block or the power jack"
+        assert rects_gap(r, k) >= 0.5, f"wire hole {name} hits a joint block"
     cut(top_p, cyl((x, y, H - t - 1), (x, y, H + 1), d))
 for x, y in floor_screws:
     cut(top_p, cyl((x, y, H - t - 1), (x, y, H + 1), screw_clear))
@@ -335,11 +384,20 @@ for x in BACK_FLOOR_X:
         cut(back_p, pil)
 for name, b in BACK_BOARDS.items():
     bx, bz = b["at"]
+    if b.get("drill"):
+        (bw, bh) = b["size"]
+        cut(back_p, *outline_cutters(bx, bz, bx + bw, bz + bh,
+                                     lambda a, c, e, f: box(a, t - OUTLINE_DEPTH, c, e, t + 1, f)))
+    if b.get("corner_l"):
+        for u0, v0, u1, v1 in corner_l_rects(b):
+            union(back_p, box(u0, t - 0.2, v0, u1, t + b["standoff"], v1))
+        continue
     for hx, hz in b["holes"]:
-        union(back_p, cyl((bx + hx, t - 0.2, bz + hz), (bx + hx, t + b["standoff"], bz + hz), post_d))
+        union(back_p, cyl((bx + hx, t - 0.2, bz + hz), (bx + hx, t + b["standoff"], bz + hz),
+                          drill_post_d if b.get("drill") else post_d))
 for name, b in BACK_BOARDS.items():
     bx, bz = b["at"]
-    for hx, hz in b["holes"]:
+    for hx, hz in ([] if b.get("drill") else b["holes"]):
         cut(back_p, cyl((bx + hx, 1.0, bz + hz), (bx + hx, t + b["standoff"] + 1, bz + hz), pilot_d))
 for x in (t + cleat_in / 2, W - t - cleat_in / 2):  # screws into the side panels' blocks
     for z in SIDE_BACK_Z:
@@ -371,6 +429,11 @@ def side_panel(hinge):
     for i in range(vent_n):
         y = vent_y0 + i * vent_pitch
         cut(p, box(x0 - 1, y, vent_z0, x1 + 1, y + vent_w, vent_top))
+    if not hinge:  # the power jack, under the slots: sleeve on the inside face, nose hole through the panel
+        (y0_, z0_, y1_, z1_) = jack_sleeve
+        union(p, box(t - 0.2, y0_, z0_, t + jack_sleeve_h, y1_, z1_))
+        cut(p, box(t, jack_y - _jbw / 2, jack_z - _jbh / 2, t + jack_sleeve_h + 1, jack_y + _jbw / 2, jack_z + _jbh / 2))
+        cut(p, cyl((-1, jack_y, jack_z), (t + 1, jack_y, jack_z), jack_nose_d))
     if hinge == fan_on_left:  # the fan: round opening, 4 pilot holes for its screws, and the hole for its wire
         cut(p, cyl((x0 - 1, fan_y, fan_z), (x1 + 1, fan_y, fan_z), fan_hole))
         for by, bz in fan_bolts:
@@ -566,11 +629,11 @@ def _publish(app, design, existing):
             os.remove(os.path.join(OUT, f))
     em = design.exportManager
     prints = [
-        ("floor", to_bed(floor_p), 1, "as it sits in the box, standoffs up"),
+        ("floor", to_bed(floor_p), 1, "as it sits in the box, posts up"),
         ("back", to_bed(back_p, (1, 0, 0), 90), 1, "outside face down"),
         ("side_left", to_bed(side_left, (0, 1, 0), 90), 1, "outside face down"),
         ("side_right", to_bed(side_right, (0, 1, 0), -90), 1, "outside face down"),
-        ("top", to_bed(top_p, (1, 0, 0), 180), 1, "outside face down, jack sleeve up"),
+        ("top", to_bed(top_p, (1, 0, 0), 180), 1, "outside face down"),
         ("fan_holder", to_bed(holder, (0, 1, 0), -90 * fan_out), 1, "plate down, open side up"),
         ("glass_clip", to_bed(clips[0], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
     ]
@@ -589,17 +652,23 @@ def _publish(app, design, existing):
                      f"{sh.volume:.1f} cm3, {how}")
 
     n_joint = len(floor_screws) * 2 + len(SIDE_BACK_Z) * 2
-    screws = [f"  {len(b['holes'])} x M3 x {screw_len(b, t)} mm self-tapping screw for the {name} "
+    def drill_line(name, b, where):
+        return (f"  {len(b['holes'])} x M3 x {screw_len(b, 1.4 if where == 'floor' else t)} mm self-tapping screw for "
+                f"the {name} ({where}, {b['standoff']:g} mm solid " + ("L-shaped corner supports" if b.get("corner_l") else "posts")
+                + "): DRILL YOURSELF. Set the board on its engraved outline, mark where its holes land, drill 2.5 mm")
+    screws = [drill_line(name, b, "back panel") if b.get("drill") else
+              f"  {len(b['holes'])} x M3 x {screw_len(b, t)} mm self-tapping screw for the {name} "
               f"(back panel, {b['standoff']:g} mm standoffs)" for name, b in BACK_BOARDS.items()]
-    screws += [f"  {len(b['holes'])} x M3 x {screw_len(b, 1.4)} mm self-tapping screw for the {name} "
+    screws += [drill_line(name, b, "floor") if b.get("drill") else
+               f"  {len(b['holes'])} x M3 x {screw_len(b, 1.4)} mm self-tapping screw for the {name} "
                f"(floor, {b['standoff']:g} mm standoffs)" for name, b in FLOOR_BOARDS.items()]
     lines += ["", "HARDWARE",
               f"  {n_joint - 2 * len(SIDE_FLOOR_Y)} x M3 x 10 mm self-tapping screw to join the panels",
               f"  {2 * len(SIDE_FLOOR_Y)} x M3 x 8 mm self-tapping screw: top into the side panels (shorter blocks)",
               "  The door, its hinges (left side, seen from the front) and its lock (right side) are in a "
               "separate design",
-              "  Optional: rubber grommets for the wire holes in the top ("
-              + ", ".join(f"{d:g} mm" for _, d in WIRE_HOLES) + ")",
+              *(["  Optional: rubber grommets for the wire holes in the top ("
+                 + ", ".join(f"{d:g} mm" for _, d in WIRE_HOLES) + ")"] if WIRE_HOLES else []),
               "  4 x M3 x 12 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)",
               f"  1 x {fan_size:g} mm DC fan (4010, {fan_size:g} x {fan_size:g} x {fan_t:g} mm) in the fan holder "
               f"outside the {fan_side} side panel, + 4 x M3 x 16 mm self-tapping screw (through the fan and the holder "
@@ -614,11 +683,11 @@ def _publish(app, design, existing):
               + ", ".join(FLOOR_BOARDS) + " on the floor (wire space above them)",
               f"  {max(r[3] for r in rects.values()):g}-{D - t:g}  wire space along the open front"
               + (", with zip-tie anchors" if ANCHORS else ""),
-              "", "TOP",
-              f"  Power jack: {jack_nose_d:g} mm hole at x {jack_at[0]:g}, {jack_at[1]:g} mm from the back",
-              f"  Wire holes, {WIRE_HOLE_Y:g} mm from the back, left to right seen from the front: "
-              + ", ".join(f"{n} {d:g} mm" for n, _, _, d in wire_holes),
+              *(["", "TOP", f"  Wire holes, {WIRE_HOLE_Y:g} mm from the back, left to right seen from the front: "
+                 + ", ".join(f"{n} {d:g} mm" for n, _, _, d in wire_holes)] if wire_holes else []),
               "", "SIDES",
+              f"  Right side: power jack, {jack_nose_d:g} mm hole centred {jack_y:g} mm from the back and {jack_z:g} mm up, "
+              f"just under the slots; the jack goes in from inside, its body in a {jack_sleeve_h:g} mm sleeve",
               f"  Vents: {vent_n} slots {vent_w:g} x {vent_h:g} mm on each side panel, {vent_rect[0]:g}-"
               f"{vent_rect[2]:g} mm from the back, {vent_z0:g}-{vent_top:g} mm up",
               f"  {fan_side.capitalize()} side: {fan_size:g} mm fan under the slots, centred {fan_y:g} mm from the back and {fan_z:g} mm "
@@ -630,11 +699,13 @@ def _publish(app, design, existing):
     for name, b in BACK_BOARDS.items():
         (bw, bh), (bx, bz) = b["size"], b["at"]
         lines.append(f"  {name}: {bw:g} x {bh:g} mm on the back panel, x {bx:g}, {bz:g} mm up, "
-                     f"{b['standoff']:g} mm off the back")
+                     f"{b['standoff']:g} mm off the back"
+                     + ("" if b.get("final", True) else "  << NOT FINAL: mounting holes assumed, measure them"))
     for name, b in FLOOR_BOARDS.items():
         (bw, bd), (bx, by) = b["size"], b["at"]
         lines.append(f"  {name}: {bw:g} x {bd:g} mm on the floor, x {bx:g}, {by:g} mm from the back, "
-                     f"{b['standoff']:g} mm off the floor")
+                     f"{b['standoff']:g} mm off the floor, parts {b['h']:g} mm tall"
+                     + ("" if b.get("final", True) else "  << NOT FINAL: " + b.get("todo", "size and holes estimated, measure them")))
     lines += ["", f"Outside: {W:g} x {D:g} x {H:g} mm without the door. "
               f"Inside: {W - 2 * t:g} x {D - t:g} x {H - 2 * t:g} mm.",
               f"Glass gap {glass_gap:g} mm (fits glass up to {glass_gap - 0.4:g} mm; foam tape if thinner). "
@@ -655,11 +726,13 @@ def _publish(app, design, existing):
         y0 = t + b["standoff"]
         stand_ins.append(add_part(f"tmp_{name}", box(bx, y0, bz, bx + bw, y0 + 1.6, bz + bh),
                                   "Paint - Enamel Glossy (Green)"))
+        stand_ins.append(add_part(f"tmp_{name}_parts", box(bx + 8, y0 + 1.6, bz + 8, bx + bw - 8, y0 + 1.6 + b["h"],
+                                                           bz + bh - 8), "Paint - Enamel Glossy (Yellow)"))
     for name, b in FLOOR_BOARDS.items():
         (bw, bd), (bx, by) = b["size"], b["at"]
         z0 = t + b["standoff"]
-        stand_ins.append(add_part(f"tmp_{name}", box(bx, by, z0, bx + bw, by + bd, z0 + 1.6),
-                                  "Paint - Enamel Glossy (Blue)"))
+        stand_ins.append(add_part(f"tmp_{name}", box(bx, by, z0, bx + bw, by + bd, z0 + 1.6 + b["h"]),
+                                  "Paint - Enamel Glossy (Blue)" if b.get("final", True) else "Paint - Enamel Glossy (Red)"))
     stand_ins.append(add_part("tmp_fan", box_out(holder_pad, fan_y - fan_size / 2, fan_z - fan_size / 2,
                                                  holder_pad + fan_t, fan_y + fan_size / 2, fan_z + fan_size / 2),
                               "Paint - Enamel Glossy (Black)"))
