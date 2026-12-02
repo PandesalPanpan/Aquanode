@@ -1,0 +1,15 @@
+FROM node:24-bookworm-slim
+
+ENV NODE_ENV=production
+WORKDIR /app
+
+COPY tools/package.json tools/package-lock.json ./tools/
+RUN npm --prefix tools ci --omit=dev --omit=optional --no-audit --no-fund \
+    && npm cache clean --force
+
+COPY tools/firebase-client.mjs tools/mqtt-bridge.mjs tools/mqtt-device.mjs ./tools/
+COPY web/package.json web/firebase-config.json ./web/
+COPY web/src/data/defaults.js web/src/data/calibration.js ./web/src/data/
+
+USER node
+CMD ["node", "tools/mqtt-bridge.mjs"]

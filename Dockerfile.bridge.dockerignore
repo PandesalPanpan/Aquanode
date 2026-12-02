@@ -1,0 +1,10 @@
+**
+!tools/package.json
+!tools/package-lock.json
+!tools/firebase-client.mjs
+!tools/mqtt-bridge.mjs
+!tools/mqtt-device.mjs
+!web/package.json
+!web/firebase-config.json
+!web/src/data/defaults.js
+!web/src/data/calibration.js

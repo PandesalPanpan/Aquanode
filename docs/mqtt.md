@@ -16,6 +16,14 @@ The Dashboard keeps Firebase Auth, Hosting, and Realtime Database. The ESP32 and
 4. Fill in the Wi-Fi and MQTT definitions in `firmware/include/secrets.h` using `secrets.example.h` as the template. Use the broker's root CA for `AQUANODE_MQTT_CA`. From `firmware`, run `pio run -e esp32dev-mqtt-bench -t upload` for a board-only test with fixed readings and actuators disabled. Open `pio device monitor` and look for `[mqtt] connected`. From a phone on mobile data, open the hosted Dashboard and verify a Reading and a Command acknowledgment. Use `pio run -e esp32dev -t upload` after verifying the real parts and wiring.
 5. To run the API checks against a live Firebase project, set `AQUANODE_TEAM_EMAIL` and `AQUANODE_TEAM_PASSWORD`, then run `npm --prefix tools run smoke` while the simulator is connected. This sends a Feed Now command and toggles the pump, so use the simulator or the board-only build for this check.
 
+### Run the bridge on Dokploy
+
+Create a separate Dokploy Application named `aquanode-bridge` from this repository. Use Dockerfile build type, `Dockerfile.bridge` as the Dockerfile path, and `.` as the Docker context. Use one replica and leave domains and published ports empty. Dokploy can build the image from Git. For a local build, run `docker build -f Dockerfile.bridge -t aquanode-bridge .` from the repo root.
+
+Set `AQUANODE_MQTT_URL`, `AQUANODE_MQTT_USERNAME`, `AQUANODE_MQTT_PASSWORD`, `AQUANODE_EMAIL`, and `AQUANODE_PASSWORD` in the application's runtime environment. Use bridge-specific MQTT credentials with the access in the table below. For a broker using a private CA, mount its certificate in the container and set `AQUANODE_MQTT_CA_FILE` to that path.
+
+Stop any laptop bridge for `bench-01` before deploying. Check the application logs for `[bridge] connected for aquanode/bench-01/`, then verify a fresh reading and a command acknowledgment with the simulator or sensor-free bench build. Keep the simulator and real device from connecting as `bench-01` at the same time.
+
 ## Topics and access
 
 All topics start with `aquanode/bench-01/`. Limit broker credentials to that prefix and these directions.
