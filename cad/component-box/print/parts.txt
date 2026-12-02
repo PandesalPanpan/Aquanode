@@ -5,15 +5,17 @@ PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
   1 x side_right.stl  106 x 87 x 10 mm, 28.6 cm3, outside face down
   1 x top.stl  124 x 90 x 3 mm, 33.0 cm3, outside face down
   1 x fan_holder.stl  44 x 44 x 13 mm, 5.9 cm3, plate down, open side up
-  2 x glass_clip.stl  54 x 15 x 24 mm, 13.3 cm3, on its side, U shape flat on the bed
+  2 x glass_clip.stl  54 x 15 x 24 mm, 13.5 cm3, on its side, U shape flat on the bed
   1 x door.stl  124 x 112 x 3 mm, 41.7 cm3, flat
+  4 x clip_screw.stl  6 x 6 x 10 mm, 0.099 cm3, head down (or buy metal M3 x 8 mm self-tapping screws)
+  4 x clip_washer.stl  7 x 7 x 0.5 mm, 0.015 cm3, flat (or buy metal M3 washers)
 
 HARDWARE
   12 x M3 x 10 mm self-tapping screw to join the panels
   4 x M3 x 8 mm self-tapping screw: top into the side panels (shorter blocks)
   2 x small butt hinge for the door (about 25 mm long, 14 mm leaves), on the left side (seen from the front): one leaf on the side panel's front strip, one on the door. The panels are 3 mm thick: use short screws or M2 bolts with nuts. (Yellow placeholders in the model.)
   1 x small magnetic cabinet catch (about 12 x 13 x 30 mm) with its strike plate, on the right side: catch inside on the side panel's front strip, strike plate on the door's inside face; glue or screw them. A hook and eye fits the same spot. (Yellow placeholders in the model.)
-  4 x M3 x 8 mm socket head bolt + 4 x M3 washer + 4 x M3 nut (clips: bolt head on its washer inside the box, nut in the clip's hex pocket). Not longer: the tip ends 1 mm short of the clip's glass face, so nothing pokes into the glass gap. (A sample bolt and washer stand beside the box in the model, labelled "FOR THE CLIPS".)
+  4 x M3 x 8 mm pan head self-tapping screw + 4 x M3 washer (clips: from inside the box through the back panel into a 2.5 mm pilot hole in the clip; no nut). Not longer: the tip ends 1 mm short of the clip's glass face, so nothing pokes into the glass gap. (Modeled with M3 threads beside the box: Clip Screw 1-4 and Clip Washer 1-4; also print/clip_screw and clip_washer. Metal screws are much stronger than printed ones.)
   1 x 40 mm DC fan (4010, 40 x 40 x 10 mm) in the fan holder outside the left side panel, + 4 x M3 x 16 mm self-tapping screw (through the fan and the holder into the panel)
   4 x M3 x 12 mm self-tapping screw for the PCB 3.5x4 in (back panel, 10 mm solid L-shaped corner supports): DRILL YOURSELF. Set the board on its engraved outline, mark where its holes land, drill 2.5 mm
   4 x M3 x 8 mm self-tapping screw for the Relay module (floor, 6 mm solid posts): DRILL YOURSELF. Set the board on its engraved outline, mark where its holes land, drill 2.5 mm
