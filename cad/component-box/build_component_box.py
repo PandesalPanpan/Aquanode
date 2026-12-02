@@ -113,10 +113,10 @@ def corners(w, h, inset):
 BACK_BOARDS = {
     # 3.5 x 4 in, 4 in side along the glass. Holes: drilled to match the board.
     # corner_l=(arm length, arm width): instead of round posts, an L-shaped support in each corner, its arms running
-    # along the board's two edges, so a corner hole up to about 4 mm in and 14 mm along still lands on plastic
+    # along the board's two edges, so a corner hole up to about 5 mm in and 10 mm along still lands on plastic
     # (the PCB's holes are expected 3.5 mm in).
     "PCB 3.5x4 in": dict(size=(101.6, 88.9), at=(11.2, 12.5), standoff=10.0, h=20.0, drill=True,
-                         corner_l=(18.0, 6.0), holes=corners(101.6, 88.9, 3.5)),
+                         corner_l=(14.0, 7.0), holes=corners(101.6, 88.9, 3.5)),
 }
 # Component layer, on the floor. "at" is the corner nearest x=0, y=0, "size" is (along X, along Y).
 # final=False: NOT FINAL, the size is not measured yet.
