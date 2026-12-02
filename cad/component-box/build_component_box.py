@@ -48,7 +48,8 @@ PARAMS = {
     "cleat_l": 8.0,        # block length along the joint
     "cleat_h": 8.0,        # block size along the screw
     "top_cleat_h": 5.0,    # side panels' blocks under the top: shorter, so they stay above the PCB
-    "screw_clear": 3.4,    # M3 clearance hole in the panel the screw passes through
+    "screw_clear": 3.5,    # M3 clearance hole in the panel the screw passes through (a little loose: printed
+                           # holes come out a bit small)
     "pilot_d": 2.5,        # pilot hole for M3 self-tapping screws
     "hinge_space": 18.0,   # clear strip along the front of the left side panel for the hinge leaves
     # Front door: a plain plate over the whole front. Bought hinges on the left, a bought magnetic catch on the
@@ -92,7 +93,7 @@ PARAMS = {
     "lead_in": 1.5,        # chamfer on the plates' bottom inner edges so the clip slides onto the glass
     "clip_inset": 34.0,    # clip centre from each end of the box: clips 56 mm apart, both on the 4 in glass
     "tank_w": 101.6,       # width of the tank's glass wall the box hangs on
-    "bolt_d": 3.4,         # M3 clearance
+    "bolt_d": 3.5,         # M3 clearance for the clip screws in the back panel
     "bolt_pitch": 22.0,    # two bolts per clip, one above the other
     # Clip screws: M3 x 8 mm pan head self-tapping screw on a washer, from inside the box, through the back panel
     # into a pilot hole in the clip's plate (no nut, nothing in the glass gap). Its tip stays 1 mm short of the gap.
@@ -687,12 +688,16 @@ def threaded_screw(L):
     return union(*parts, screw_head(L))
 
 
-# The 16 screws that join the panels (pan head self-tapping, from outside through a 3.4 mm hole in one panel
+# The 16 screws that join the panels (pan head self-tapping, from outside through a 3.5 mm hole in one panel
 # into a 2.5 mm pilot hole in a block on the other): floor 6 and top 6 (into the side and back panels' blocks),
-# back 4 (into the side panels' blocks). The top's 4 screws into the side panels' shorter blocks are 8 mm, the rest
-# 10 mm. Modeled beside the box, behind the clip screws, two rows of 8, each its own component.
-JOINT_SCREWS = ([(f"Joint Screw {i + 1:02d} (M3x10)", 10.0) for i in range(12)]
-                + [(f"Joint Screw {i + 13:02d} (M3x8)", 8.0) for i in range(4)])
+# back 4 (into the side panels' blocks). Each screw ends at least 1 mm short of the bottom of its pilot hole, so it
+# never bottoms out or pokes through its block: 8 mm screws into the 8 mm blocks (pilot 7 mm deep), 6 mm screws for
+# the top into the side panels' 5 mm blocks (pilot 4 mm deep). Modeled beside the box, each its own component.
+JOINT_LEN, TOP_SIDE_LEN = 8.0, 6.0
+assert JOINT_LEN - t <= (cleat_h - 1) - 1 and JOINT_LEN - t >= 4, "joint screw length doesn't suit the blocks"
+assert TOP_SIDE_LEN - t <= (top_cleat_h - 1) - 1 and TOP_SIDE_LEN - t >= 2.5, "top screw length doesn't suit the blocks"
+JOINT_SCREWS = ([(f"Joint Screw {i + 1:02d} (M3x{JOINT_LEN:g})", JOINT_LEN) for i in range(12)]
+                + [(f"Joint Screw {i + 13:02d} (M3x{TOP_SIDE_LEN:g})", TOP_SIDE_LEN) for i in range(4)])
 assert len(JOINT_SCREWS) == len(floor_screws) * 2 + len(SIDE_BACK_Z) * 2
 clip_screw_shape = threaded_screw(clip_bolt_len)
 joint_screw_shapes = {L: threaded_screw(L) for L in {L for _, L in JOINT_SCREWS}}
@@ -700,6 +705,47 @@ joint_screw_shapes = {L: threaded_screw(L) for L in {L for _, L in JOINT_SCREWS}
 
 def joint_screw_at(i, L):
     return moved(joint_screw_shapes[L], shift=(SAMPLE_XS[0] - 10 * (i % 8), SAMPLE_Y + 30 + 14 * (i // 8), 0))
+
+
+def sample_key(name):  # "Joint Screw 03 (M3x8)" -> "Joint Screw 03": the size can change, the place stays
+    return name.split(" (")[0]
+
+
+def sample_local(name):
+    """A loose screw or washer at the origin, axis +Z, and the point on its axis that marks where it is: the
+    screw's tip (so a shorter screw still stands where the old one stood), or the washer's centre."""
+    for n, L in JOINT_SCREWS + [(c, clip_bolt_len) for c in CLIP_SCREWS]:
+        if n == name:
+            return threaded_screw(L) if n in dict(JOINT_SCREWS) else tbm.copy(clip_screw_shape), (0, 0, 0)
+    return washer_at(0, 0), (0, 0, washer_t / 2)
+
+
+def read_placement(body, is_screw):
+    """Where the user put a loose screw or washer in Fusion: (marker point, axis), in cm. A screw is found by its
+    head top (its biggest flat face), and its marker is its tip; a washer's marker is its centre."""
+    flat = max((f for f in body.faces if f.geometry.surfaceType == adsk.core.SurfaceTypes.PlaneSurfaceType),
+               key=lambda f: f.area)
+    ok, normal = flat.evaluator.getNormalAtPoint(flat.pointOnFace)
+    if is_screw:
+        bb = body.boundingBox
+        c, top = flat.centroid, max(abs((getattr(bb.maxPoint, a) - getattr(bb.minPoint, a))) for a in "xyz")
+        return P(*[(getattr(c, a) - getattr(normal, a) * top) / CM for a in "xyz"]), normal
+    bb = body.boundingBox
+    return P(*[(getattr(bb.minPoint, a) + getattr(bb.maxPoint, a)) / 2 / CM for a in "xyz"]), normal
+
+
+def placed(name, placement):
+    sh, mark = sample_local(name)
+    point, axis = placement
+    axis.normalize()
+    ref = Vec(1, 0, 0) if abs(axis.x) < 0.9 else Vec(0, 1, 0)
+    xa = ref.crossProduct(axis); xa.normalize()
+    ya = axis.crossProduct(xa)
+    origin = P(point.x / CM - axis.x * mark[2], point.y / CM - axis.y * mark[2], point.z / CM - axis.z * mark[2])
+    m = adsk.core.Matrix3D.create()
+    m.setToAlignCoordinateSystems(P(0, 0, 0), Vec(1, 0, 0), Vec(0, 1, 0), Vec(0, 0, 1), origin, xa, ya, axis)
+    tbm.transform(sh, m)
+    return sh
 
 
 PARTS = [("Floor", floor_p), ("Back", back_p), ("Side Left (hinge)", side_left), ("Side Right", side_right),
@@ -728,11 +774,23 @@ def update_open_document(_context: str = ""):
     """Rebuilds the box INSIDE the open Fusion document (e.g. "COMPONENT BOX EDITED"): each part's
     body is replaced in the component with the same name, components for parts that no longer exist
     are deleted, and missing ones are added. Doesn't save the document."""
+    global PARTS
     app = adsk.core.Application.get()
     design = adsk.fusion.Design.cast(app.activeProduct)
     assert design.designType == adsk.fusion.DesignTypes.DirectDesignType, "expected a direct-modeling design"
     root = design.rootComponent
     names = {n for n, _ in PARTS}
+    # Loose screws and washers stay where the user put them (matched by "Joint Screw 03" etc., even if the size changed)
+    sample_names = {sample_key(n): n for n in SAMPLES}
+    placements = {}
+    for occ in root.occurrences:
+        key = sample_key(occ.component.name)
+        if key in sample_names and occ.component.bRepBodies.count:
+            body = occ.component.bRepBodies.item(0)
+            if occ.transform2.translation.length > 1e-9:
+                body = body.createForAssemblyContext(occ)
+            placements[sample_names[key]] = read_placement(body, "Washer" not in key)
+    PARTS = [(n, placed(n, placements[n]) if n in placements else sh) for n, sh in PARTS]
     existing = {}
     for occ in list(root.occurrences):
         if occ.component.name in names:
@@ -821,10 +879,11 @@ def _publish(app, design, existing):
                f"  {len(b['holes'])} x M3 x {screw_len(b, 1.4)} mm self-tapping screw for the {name} "
                f"(floor, {b['standoff']:g} mm standoffs)" for name, b in FLOOR_BOARDS.items()]
     lines += ["", "HARDWARE",
-              f"  {n_joint - 2 * len(SIDE_FLOOR_Y)} x M3 x 10 mm pan head self-tapping screw to join the panels",
-              f"  {2 * len(SIDE_FLOOR_Y)} x M3 x 8 mm pan head self-tapping screw: top into the side panels (shorter blocks)",
-              "  (All 16 are modeled beside the box as Joint Screw 01-16; also print/joint_screw_m3x10 and m3x8.) Every "
-              "joint screw goes in from OUTSIDE: through a 3.4 mm hole in one panel into a 2.5 mm pilot hole in a block "
+              f"  {n_joint - 2 * len(SIDE_FLOOR_Y)} x M3 x {JOINT_LEN:g} mm pan head self-tapping screw to join the panels",
+              f"  {2 * len(SIDE_FLOOR_Y)} x M3 x {TOP_SIDE_LEN:g} mm pan head self-tapping screw: top into the side panels (shorter blocks)",
+              f"  (All 16 are modeled beside the box as Joint Screw 01-16; also print/joint_screw_m3x{JOINT_LEN:g} and "
+              f"m3x{TOP_SIDE_LEN:g}.) Every joint screw goes in from OUTSIDE: through a {screw_clear:g} mm hole in one "
+              f"panel into a {pilot_d:g} mm pilot hole in a block "
               "on the next panel, so the box can be closed last. Order: floor (from below), back (from behind), top "
               "(from above) last.",
               f"  2 x small butt hinge for the door (about {hinge_len:g} mm long, {hinge_leaf:g} mm leaves), on the left "
