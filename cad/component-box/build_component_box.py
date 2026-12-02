@@ -112,13 +112,15 @@ PARAMS = {
     "bolt_head_d": 5.6, "bolt_head_h": 2.4,  # pan head
     # DC power jack in the RIGHT side panel (seen from the front), just under that panel's vent slots: a female
     # 5.5 x 2.1 mm barrel jack with a screw terminal block (the common "DC female adapter"). It goes in from inside,
-    # round nose out through the hole; its ribbed body sits in a short sleeve on the panel's inside face. MEASURE
-    # yours: these are typical sizes.
+    # round nose out through the hole; its square body sits TIGHTLY in a short sleeve on the panel's inside face, and
+    # the round hole is too small for the square body, so the jack can't be pushed out. MEASURE yours: the square
+    # body is 13 x 11 mm on sellers' listings.
     "jack_below_vents": 13.0,  # plastic between the vent slots and the sleeve's top
     "jack_nose_d": 11.2,       # round nose (where the plug goes in) + clearance
-    "jack_body": (15.6, 11.6), # ribbed body, across y (front-back) and z (up-down) + clearance
+    "jack_body": (13.2, 11.2), # square body, across y (front-back) and z (up-down): 13 x 11 mm + 0.2 (tight fit)
+    "jack_sleeve_out": (19.6, 15.6),  # the sleeve's outside, front-back and up-down (unchanged when the opening
+                                      # was made tighter)
     "jack_sleeve_h": 7.0,      # how far the sleeve reaches into the box (stays clear of the PCB sliding in)
-    "jack_sleeve_wall": 2.0,
 }
 globals().update(PARAMS)
 W, D, H = box_w, box_d, box_h
@@ -373,10 +375,12 @@ for blk in side_blocks_yz:
 # Power jack on the right side panel: centred under the slots (moved forward if needed so its sleeve stays in front
 # of the PCB layer), its sleeve's top jack_below_vents under the slots.
 _jbw, _jbh = jack_body
-_jw = jack_sleeve_wall
-jack_y = max((vent_rect[0] + vent_rect[2]) / 2, pcb_layer_y + _jbw / 2 + _jw + 1)
-jack_z = vent_z0 - jack_below_vents - _jbh / 2 - _jw
-jack_sleeve = (jack_y - _jbw / 2 - _jw, jack_z - _jbh / 2 - _jw, jack_y + _jbw / 2 + _jw, jack_z + _jbh / 2 + _jw)  # y/z
+_jow, _joh = jack_sleeve_out
+assert _jow - _jbw >= 4 and _joh - _jbh >= 4, "the power jack's sleeve walls are too thin"
+assert max(_jbw, _jbh) >= jack_nose_d + 1.5, "the power jack's body would slip through its round hole"
+jack_y = max((vent_rect[0] + vent_rect[2]) / 2, pcb_layer_y + _jow / 2 + 1)
+jack_z = vent_z0 - jack_below_vents - _joh / 2
+jack_sleeve = (jack_y - _jow / 2, jack_z - _joh / 2, jack_y + _jow / 2, jack_z + _joh / 2)  # y/z
 assert jack_sleeve[2] <= side_y1, "the power jack reaches into the lock strip at the front"
 for blk in side_blocks_yz:
     assert rects_gap(jack_sleeve, blk) >= 1, "the power jack hits a joint block inside the right side panel"
