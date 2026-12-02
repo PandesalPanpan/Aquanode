@@ -112,11 +112,10 @@ PARAMS = {
     "bolt_head_d": 5.6, "bolt_head_h": 2.4,  # pan head
     # DC power jack in the RIGHT side panel (seen from the front), just under that panel's vent slots: a female
     # 5.5 x 2.1 mm barrel jack with a screw terminal block (the common "DC female adapter"). It goes in from inside,
-    # round nose out through the hole; its square body sits TIGHTLY in a short sleeve on the panel's inside face, and
-    # the round hole is too small for the square body, so the jack can't be pushed out. MEASURE yours: the square
-    # body is 13 x 11 mm on sellers' listings.
+    # its square body goes TIGHTLY through a square hole in the panel and the short sleeve (support) on the panel's
+    # inside face, round nose out. MEASURE yours: the square body is 13 x 11 mm on sellers' listings.
     "jack_below_vents": 13.0,  # plastic between the vent slots and the sleeve's top
-    "jack_nose_d": 11.2,       # round nose (where the plug goes in) + clearance
+    "jack_nose_d": 11.2,       # round nose + clearance (the sensor wire hole in the top is this size)
     "jack_body": (13.2, 11.2), # square body, across y (front-back) and z (up-down): 13 x 11 mm + 0.2 (tight fit)
     "jack_sleeve_out": (19.6, 15.6),  # the sleeve's outside, front-back and up-down (unchanged when the opening
                                       # was made tighter)
@@ -377,7 +376,6 @@ for blk in side_blocks_yz:
 _jbw, _jbh = jack_body
 _jow, _joh = jack_sleeve_out
 assert _jow - _jbw >= 4 and _joh - _jbh >= 4, "the power jack's sleeve walls are too thin"
-assert max(_jbw, _jbh) >= jack_nose_d + 1.5, "the power jack's body would slip through its round hole"
 jack_y = max((vent_rect[0] + vent_rect[2]) / 2, pcb_layer_y + _jow / 2 + 1)
 jack_z = vent_z0 - jack_below_vents - _joh / 2
 jack_sleeve = (jack_y - _jow / 2, jack_z - _joh / 2, jack_y + _jow / 2, jack_z + _joh / 2)  # y/z
@@ -510,8 +508,7 @@ def side_panel(hinge):
     if not hinge:  # the power jack, under the slots: sleeve on the inside face, nose hole through the panel
         (y0_, z0_, y1_, z1_) = jack_sleeve
         union(p, box(t - 0.2, y0_, z0_, t + jack_sleeve_h, y1_, z1_))
-        cut(p, box(t, jack_y - _jbw / 2, jack_z - _jbh / 2, t + jack_sleeve_h + 1, jack_y + _jbw / 2, jack_z + _jbh / 2))
-        cut(p, cyl((-1, jack_y, jack_z), (t + 1, jack_y, jack_z), jack_nose_d))
+        cut(p, box(-1, jack_y - _jbw / 2, jack_z - _jbh / 2, t + jack_sleeve_h + 1, jack_y + _jbw / 2, jack_z + _jbh / 2))
     if hinge == fan_on_left:  # the fan: round opening, 4 pilot holes for its screws, and the hole for its wire
         cut(p, cyl((x0 - 1, fan_y, fan_z), (x1 + 1, fan_y, fan_z), fan_hole))
         for by, bz in fan_bolts:
@@ -973,8 +970,8 @@ def _publish(app, design, existing):
                 + [f"  {n}: {d:g} mm hole, {x:g} mm from the box's right end, {y:g} mm from the back"
                    for n, x, y, d in TOP_HOLES]),
               "", "SIDES",
-              f"  Right side: power jack, {jack_nose_d:g} mm hole centred {jack_y:g} mm from the back and {jack_z:g} mm up, "
-              f"just under the slots; the jack goes in from inside, its body in a {jack_sleeve_h:g} mm sleeve",
+              f"  Right side: power jack, {_jbw:g} x {_jbh:g} mm square hole centred {jack_y:g} mm from the back and {jack_z:g} mm up, "
+              f"just under the slots; the jack's square body fits tightly through it and the {jack_sleeve_h:g} mm sleeve behind it",
               f"  Vents: {vent_n} slots {vent_w:g} x {vent_h:g} mm on each side panel, {vent_rect[0]:g}-"
               f"{vent_rect[2]:g} mm from the back, {vent_z0:g}-{vent_top:g} mm up",
               f"  {fan_side.capitalize()} side: {fan_size:g} mm fan under the slots, centred {fan_y:g} mm from the back and {fan_z:g} mm "
