@@ -57,8 +57,9 @@ PARAMS = {
     "top_pilot": 4.0,      # pilot depth in the side panels' blocks under the top (unchanged when the blocks grew)
     # Screw holes are printed UNDERSIZE on purpose: the screws aren't bought yet, so every hole is drilled out to
     # suit them. M3 self-tapping: drill the through holes 3.2-3.5 mm and the pilot holes 2.5 mm.
-    "screw_clear": 2.5,    # through hole in the panel the screw passes through (drill out to the screw's size)
-    "pilot_d": 2.0,        # pilot hole the screw bites into (drill out to about the screw's core)
+    "screw_clear": 2.0,    # through hole in the panel the screw passes through (drill out to the screw's size)
+    "pilot_d": 1.5,        # pilot hole the screw bites into (drill out to about the screw's core)
+    "fan_pilot_d": 2.0,    # the fan's 4 screw holes (side panel and fan holder): not made smaller
     "hinge_space": 18.0,   # clear strip along the front of the left side panel for the hinge leaves
     # Front door: a plain plate over the whole front. Bought hinges on the left, a bought magnetic catch on the
     # right. The hinges and the catch are PLACEHOLDERS only (not printed): typical sizes, check the real parts.
@@ -102,7 +103,7 @@ PARAMS = {
     "lead_in": 1.5,        # chamfer on the plates' bottom inner edges so the clip slides onto the glass
     "clip_inset": 34.0,    # clip centre from each end of the box: clips 56 mm apart, both on the 4 in glass
     "tank_w": 101.6,       # width of the tank's glass wall the box hangs on
-    "bolt_d": 2.5,         # through hole for the clip screws in the back panel (drill out, like screw_clear)
+    "bolt_d": 2.0,         # through hole for the clip screws in the back panel (drill out, like screw_clear)
     "bolt_pitch": 22.0,    # two bolts per clip, one above the other
     # Clip screws: M3 x 8 mm pan head self-tapping screw on a washer, from inside the box, through the back panel
     # into a pilot hole in the clip's plate (no nut, nothing in the glass gap). Its tip stays 1 mm short of the gap.
@@ -510,7 +511,7 @@ def side_panel(hinge):
     if hinge == fan_on_left:  # the fan: round opening, 4 pilot holes for its screws, and the hole for its wire
         cut(p, cyl((x0 - 1, fan_y, fan_z), (x1 + 1, fan_y, fan_z), fan_hole))
         for by, bz in fan_bolts:
-            cut(p, cyl((x0 - 1, by, bz), (x1 + 1, by, bz), pilot_d))
+            cut(p, cyl((x0 - 1, by, bz), (x1 + 1, by, bz), fan_pilot_d))
         cut(p, cyl((x0 - 1, *fan_wire), (x1 + 1, *fan_wire), fan_wire_d))
     return p
 
@@ -540,7 +541,7 @@ def fan_holder():
     xa, xb = out_x(-1, holder_pad + 1)
     cut(h, cyl((xa, fan_y, fan_z), (xb, fan_y, fan_z), fan_hole))
     for by, bz in fan_bolts:
-        cut(h, cyl((xa, by, bz), (xb, by, bz), pilot_d))
+        cut(h, cyl((xa, by, bz), (xb, by, bz), fan_pilot_d))
     # notch in the front wall, level with the wire hole, for the fan's wire
     cut(h, box_out(holder_pad, holder_rect[2] - holder_wall - 1, fan_wire[1] - 3, holder_pad + fan_t + 1,
                    holder_rect[2] + 1, fan_wire[1] + 3))

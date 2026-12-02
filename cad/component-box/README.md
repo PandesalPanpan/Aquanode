@@ -72,13 +72,13 @@ The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes a
 
 All the screws are **M3 pan head self-tapping screws** (5.6 mm head, 2.4 mm tall), and none of them needs a nut. Each one ends at least 1 mm short of the bottom of its pilot hole, so it never bottoms out or pokes through. **Don't use longer screws.**
 
-**Every screw hole is printed undersize, so you drill it out to suit the screws you buy.** That covers the panel joints, the clips and the fan. The holes a screw passes through are printed 2.5 mm, and the pilot holes it bites into are printed 2 mm. For M3 self-tapping screws, drill the through holes 3.2–3.5 mm and the pilot holes 2.5 mm. Don't drill a pilot hole deeper than it already is, especially in the clips, whose pilot holes stop short of the glass side.
+**Every screw hole is printed undersize, so you drill it out to suit the screws you buy.** The panel joints and the clips are printed tight: the holes a screw passes through are 2 mm, and the pilot holes it bites into are 1.5 mm. The fan's screw holes are 2 mm. For M3 self-tapping screws, drill the through holes 3.2–3.5 mm and the pilot holes 2.5 mm. Don't drill a pilot hole deeper than it already is, especially in the clips, whose pilot holes stop short of the glass side.
 
 | What | Qty | Where it goes |
 |---|---|---|
 | M3 × 8 mm screw | 12 | Joins the panels: floor, back, and the top into the back panel |
 | M3 × 6 mm screw | 4 | Joins the top to the side panels, whose blocks are shorter so they stay above the PCB |
-| M3 × 8 mm screw + M3 washer | 4 + 4 | Clips. Each goes from inside the box, through its washer and the back panel, into a blind pilot hole in the clip (printed 2 mm, drilled to 2.5 mm for M3). It goes 4.5 mm into the clip and stops 1 mm short of the bottom of its pilot hole, with another 1 mm of solid plastic before the clip's glass side. Nothing reaches into the glass gap, and nothing has to fit inside it. That's why the clip's plate against the box is 6.5 mm thick; the rest of the clip is 4.5 mm. |
+| M3 × 8 mm screw + M3 washer | 4 + 4 | Clips. Each goes from inside the box, through its washer and the back panel, into a blind pilot hole in the clip (printed 1.5 mm, drilled to 2.5 mm for M3). It goes 4.5 mm into the clip and stops 1 mm short of the bottom of its pilot hole, with another 1 mm of solid plastic before the clip's glass side. Nothing reaches into the glass gap, and nothing has to fit inside it. That's why the clip's plate against the box is 6.5 mm thick; the rest of the clip is 4.5 mm. |
 | M3 × 12 mm screw | 4 | The PCB, into its corner supports (drill yourself) |
 | M3 × 8 mm screw | 8 | The relay module and the buck converter, into their posts (drill yourself) |
 | M3 × 16 mm screw | 4 | Through the fan and the fan holder into the left side panel |
