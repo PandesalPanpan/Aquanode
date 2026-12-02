@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'joint_screw_m3x8.step',
-/* time_stamp */ '2026-12-02T17:34:40+08:00',
+/* time_stamp */ '2026-12-02T18:00:26+08:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -1374,7 +1374,7 @@ SOLID_ANGLE_UNIT()
 #1318=PRODUCT_DEFINITION_SHAPE('',$,#1321);
 #1319=SHAPE_REPRESENTATION('',(#772),#1311);
 #1320=PRODUCT_DEFINITION_CONTEXT('part definition',#1325,'design');
-#1321=PRODUCT_DEFINITION('2026-12-02-17-34-40-441',
+#1321=PRODUCT_DEFINITION('2026-12-02-18-00-26-817',
 'print_joint_screw_m3x8',#1322,#1320);
 #1322=PRODUCT_DEFINITION_FORMATION('',$,#1327);
 #1323=PRODUCT_RELATED_PRODUCT_CATEGORY('print_joint_screw_m3x8',
@@ -1384,7 +1384,7 @@ SOLID_ANGLE_UNIT()
 #1325=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #1326=PRODUCT_CONTEXT('part definition',#1325,'mechanical');
-#1327=PRODUCT('2026-12-02-17-34-40-441','print_joint_screw_m3x8',$,(#1326));
+#1327=PRODUCT('2026-12-02-18-00-26-817','print_joint_screw_m3x8',$,(#1326));
 #1328=PRESENTATION_STYLE_ASSIGNMENT((#1329));
 #1329=SURFACE_STYLE_USAGE(.BOTH.,#1330);
 #1330=SURFACE_SIDE_STYLE('',(#1331));

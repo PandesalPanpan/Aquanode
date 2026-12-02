@@ -82,8 +82,9 @@ PARAMS = {
     # Glass clips (same idea as the Feeder's hook)
     "glass_gap": 4.6,      # same gap as the Feeder's printed main body (Main_Body-FINAL), tested on the tank's glass
     "clip_t": 4.5,         # clip plate thickness (Feeder: 4.5): the bridge and the plate inside the tank
-    "clip_back_t": 5.5,    # the plate bolted to the box: 1 mm thicker, so the bolt's tip stays 1 mm short of its
-                           # glass face and nothing pokes into the gap where the glass goes
+    "clip_back_t": 6.5,    # the plate screwed to the box: 2 mm thicker than the rest of the clip, so the screw's tip
+                           # stops 1 mm short of the bottom of its pilot hole, and 1 mm of solid plastic stays between
+                           # the pilot hole and the glass side
     "clip_w": 24.0,        # clip width along the glass
     "clip_plate_h": 50.0,  # plate bolted to the box's back, measured down from the top of the glass
     "box_drop": -14.5,     # how far the box's top is BELOW the top of the glass (negative: above it). -14.5:
@@ -578,6 +579,11 @@ def hex_prism(xc, zc, y0, y1, af):
     return h
 
 
+# The clip screw (M3 x 8 on a washer, from inside the box) and its blind pilot hole in the clip's plate.
+bolt_tip_y = t + washer_t - clip_bolt_len            # the screw's tip (the clip's glass face is at -clip_back_t)
+clip_pilot_end = bolt_tip_y - 1.0                    # the pilot hole goes 1 mm past the tip, so the screw never bottoms out
+
+
 def make_clip(xc):
     """Inverted-U hook: plate on the box's back (clip_back_t thick), bridge over the glass, inner plate down into
     the tank. The bridge sits on the glass; its top is box_drop + clip_t above the box's top edge."""
@@ -594,16 +600,14 @@ def make_clip(xc):
                        (x0, -(tb + g), zb2 + lead_in), (0, -1, 1))
     cut(clip, c1, c2)
     for z in bolt_zs:
-        cut(clip, cyl((xc, -tb + 0.5, z), (xc, 1, z), pilot_d))  # blind pilot hole: the glass side stays solid
+        cut(clip, cyl((xc, clip_pilot_end, z), (xc, 1, z), pilot_d))  # blind pilot hole: the glass side stays solid
     return clip
 
 
 clips = [make_clip(x) for x in clip_xs]
 
 # The clip screws must not reach the gap where the glass goes, but must bite well into the clip's plate.
-bolt_tip_y = t + washer_t - clip_bolt_len            # the screw's tip (the clip's glass face is at -clip_back_t)
-assert bolt_tip_y >= -clip_back_t + 0.8, "the clip screw pokes into the glass gap: use a shorter screw"
-assert bolt_tip_y >= -clip_back_t + 0.5 + 0.3, "the clip screw is longer than the pilot hole"
+assert clip_pilot_end >= -clip_back_t + 1.0, "less than 1 mm of plastic between the clip's pilot hole and the glass side"
 assert -bolt_tip_y >= 3.5, "the clip screw barely bites into the clip: use a longer screw"
 
 
