@@ -2,8 +2,8 @@
 
 This is the box for the electronics. It **hangs on the glass of the 4 × 4 inch tank** using two glass clips, which work like the hook on the Feeder's main body. It is about **124 × 90 × 112 mm** (wide × deep × tall): the size that fits the 3.5 × 4 inch PCB, the 2-channel relay module and the LM2596 buck converter with its display. It is wider than the tank's 101.6 mm glass (11 mm past each side), but both clips sit on the glass.
 
-- **Open front.** The door is designed in its own Fusion file. It hangs on hinges on the left side (seen from the front), and the lock goes on the right side. Both side panels keep their front 18 mm clear, for the hinge leaves on the left and the lock on the right.
-- **Separate panels.** Every side is its own flat part: floor, back, left side, right side and top, plus a small fan holder. They screw together, and each one prints flat without supports.
+- **Front door.** A flat 124 × 112 × 3 mm door covers the whole front. It hangs on two bought butt hinges on the left side (seen from the front), 20 mm and 92 mm up, and a bought magnetic cabinet catch holds it shut on the right side (a hook and eye fits the same spot). Both side panels keep their front 18 mm clear for them. The hinges, the catch and its strike plate are **yellow placeholders** named `PLACEHOLDER …` in Fusion: they only show where the real parts go and are not printed. Hide the door and the placeholders when you only want the box (for example before exporting to Creality).
+- **Separate panels.** Every side is its own flat part: floor, back, left side, right side, top and door, plus a small fan holder. They screw together, and each one prints flat without supports.
 - **Layers inside.** There's a layer for the **3.5 × 4 inch PCB**, a layer for the **relay module and DC-DC buck converter**, and space for wires around them.
 - **Vents.** Each side panel has 6 slots, 27 mm long, high on the panel (75–102 mm up).
 - **Sensor wire hole.** The top has one plain 11.2 mm hole near its back-left corner (seen from the front), the same size as the power jack's hole, for all the sensor wires to leave the box. Change `TOP_HOLES` in the script to move it or add more.
@@ -20,7 +20,7 @@ The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes a
 
 ![Back, showing the clips](preview_back_clips.png)
 
-Green is the PCB, blue is the relay and buck converter, and black is the fan. These boards appear only in the pictures; they are not printed.
+Green is the PCB, blue is the relay and buck converter, black is the fan, and yellow are the door's hinges and catch. These boards appear only in the pictures; they are not printed.
 
 > ⚠️ **NOT FINAL: the buck converter's size** (66 × 36 mm, from sellers' listings). It is **red** in the pictures; measure it before printing. The relay module is measured (1.6 × 1.6 in, 40.6 mm), the PCB is 3.5 × 4 in, and the clips' 4.6 mm glass gap is the Feeder's, which fits the tank.
 >
@@ -39,10 +39,11 @@ Green is the PCB, blue is the relay and buck converter, and black is the fan. Th
 | `print/top.stl` | 1 | 124 × 90 × 3 mm | Outside face down |
 | `print/fan_holder.stl` | 1 | 44 × 44 × 13 mm | Plate down, open side up |
 | `print/glass_clip.stl` | 2 | 54 × 14 × 24 mm | On its side, with the U shape flat |
+| `print/door.stl` | 1 | 124 × 112 × 3 mm | Flat |
 
 Hardware:
 - 12 × M3 × 10 mm self-tapping screws to join the panels, plus 4 × M3 × 8 mm for the top into the side panels (those blocks are shorter so they stay above the PCB).
-- The door, its hinges and its lock are in a separate design. The panels are 3 mm thick, so use short screws or small bolts with nuts for the hinges and the lock.
+- Door: 2 small butt hinges (about 25 mm long, 14 mm leaves) and 1 small magnetic cabinet catch (about 12 × 13 × 30 mm) with its strike plate. Check the real parts against the yellow placeholders. The panels are 3 mm thick, so use short screws or M2 bolts with nuts for the hinges, and glue or screw the catch.
 - Fan: one 40 mm DC fan (4010) and 4 × M3 × 16 mm self-tapping screws. They go through the fan and the holder into the side panel.
 - Clips: 4 × M3 × 12 mm bolts and 4 × M3 nuts. The bolt head goes inside the box, and the nut drops into a hex pocket on the clip so nothing scratches the glass.
 - 4 × M3 × 12 mm self-tapping screws for the PCB.
@@ -67,7 +68,7 @@ From the glass side forward (distance from the box's back):
    - back to both sides, screws from behind
    - top to the back and both sides, screws from above
 4. Put the fan in the fan holder and screw both to the outside of the left side panel, with the fan's wire through the notch in the holder's front wall and the hole next to it. Keep the hinge leaf clear of that hole. Turn the fan so it blows air out of the box; cool air then comes in through the vents.
-5. Fit the door (separate design) with its hinges on the left side panel and its lock on the right side.
+5. Fit the door: the hinges on the left side panel's front strip and the door's front, the magnetic catch inside on the right side panel's front strip, and its strike plate on the door's inside face.
 
 ## How it works
 

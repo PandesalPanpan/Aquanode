@@ -6,11 +6,13 @@ PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
   1 x top.stl  124 x 90 x 3 mm, 33.0 cm3, outside face down
   1 x fan_holder.stl  44 x 44 x 13 mm, 5.9 cm3, plate down, open side up
   2 x glass_clip.stl  54 x 14 x 24 mm, 12.0 cm3, on its side, U shape flat on the bed
+  1 x door.stl  124 x 112 x 3 mm, 41.7 cm3, flat
 
 HARDWARE
   12 x M3 x 10 mm self-tapping screw to join the panels
   4 x M3 x 8 mm self-tapping screw: top into the side panels (shorter blocks)
-  The door, its hinges (left side, seen from the front) and its lock (right side) are in a separate design
+  2 x small butt hinge for the door (about 25 mm long, 14 mm leaves), on the left side (seen from the front): one leaf on the side panel's front strip, one on the door. The panels are 3 mm thick: use short screws or M2 bolts with nuts. (Yellow placeholders in the model.)
+  1 x small magnetic cabinet catch (about 12 x 13 x 30 mm) with its strike plate, on the right side: catch inside on the side panel's front strip, strike plate on the door's inside face; glue or screw them. A hook and eye fits the same spot. (Yellow placeholders in the model.)
   4 x M3 x 12 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)
   1 x 40 mm DC fan (4010, 40 x 40 x 10 mm) in the fan holder outside the left side panel, + 4 x M3 x 16 mm self-tapping screw (through the fan and the holder into the panel)
   4 x M3 x 12 mm self-tapping screw for the PCB 3.5x4 in (back panel, 10 mm solid L-shaped corner supports): DRILL YOURSELF. Set the board on its engraved outline, mark where its holes land, drill 2.5 mm
@@ -30,12 +32,15 @@ SIDES
   Right side: power jack, 11.2 mm hole centred 45.4 mm from the back and 54.2 mm up, just under the slots; the jack goes in from inside, its body in a 7 mm sleeve
   Vents: 6 slots 3 x 27 mm on each side panel, 23.5-61.5 mm from the back, 75-102 mm up
   Left side: 40 mm fan under the slots, centred 42.5 mm from the back and 52 mm up (36 mm opening, screws 32 mm apart), in a holder that sticks out 13 mm; its wire leaves through a notch low in the holder's front wall and goes in through a 5 mm hole just in front of it
-  Both sides: the front 18 mm is left clear (hinges on the left, lock on the right)
+  Both sides: the front 18 mm is left clear (hinges on the left, magnetic catch on the right)
+
+DOOR
+  A flat 124 x 112 x 3 mm plate over the whole front. Hinges 20 and 92 mm up on the left; magnetic catch centred 56 mm up on the right. Hide the door and the PLACEHOLDER parts before exporting the panels for printing.
 
 BOARDS (seen from the front; x is measured from the box's outside right end)
   PCB 3.5x4 in: 101.6 x 88.9 mm on the back panel, x 11.2, 12.5 mm up, 10 mm off the back
   Relay module: 40.6 x 40.6 mm on the floor, x 78.4, 36 mm from the back, 6 mm off the floor, parts 17 mm tall
   Buck converter: 66 x 36 mm on the floor, x 8, 36 mm from the back, 6 mm off the floor, parts 15 mm tall  << NOT FINAL: size from sellers' listings (66 x 36 mm); measure yours
 
-Outside: 124 x 90 x 112 mm without the door. Inside: 118 x 87 x 106 mm.
+Outside: 124 x 90 x 112 mm without the door, 124 x 93 x 112 mm with it. Inside: 118 x 87 x 106 mm.
 Glass gap 4.6 mm (fits glass up to 4.2 mm; foam tape if thinner). The clips' tops are 10 mm under the box's top; the box's top is 14.5 mm above the glass and its bottom 97.5 mm below the top of the glass; the clips reach 50 mm down the box's back and 50 mm down inside the tank.

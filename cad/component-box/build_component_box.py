@@ -2,9 +2,10 @@
 on the glass of the 4 x 4 in tank with two glass clips (the same hook idea as the Feeder's main body).
 
 The box is a kit of flat panels that screw together: floor, back, left side, right side and top. The
-front is open: the door is designed in its own Fusion file. It hangs on bought hinges on the left side
-(seen from the front), so the left side panel keeps a clear strip along its front edge for the hinge
-leaves; the lock goes on the right side. Every panel prints flat without supports.
+front has a flat door. It hangs on bought hinges on the left side (seen from the front), so the left
+side panel keeps a clear strip along its front edge for the hinge leaves; a bought magnetic catch holds
+it shut on the right side. The hinges and the catch are only PLACEHOLDERS (simple blocks showing where
+the real parts go); they are not printed. Every panel prints flat without supports.
 
 Inside it works in layers, from the glass side forward:
   1. PCB layer: the 3.5 x 4 inch PCB on standoffs on the back panel, 4 in side along the glass, facing
@@ -35,7 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "print")
 
 PARAMS = {
-    # Box body (the front is open; the door is a separate design)
+    # Box body (the door is a plain plate in front of it)
     "box_w": 124.0,        # outside width along the glass (the tank is 101.6 mm; the clips sit on the glass). 124: the
                            # buck converter and the 2-channel relay side by side on the floor
     "box_d": 90.0,         # outside depth from the back to the open front. 90: the relay (41 mm, screw terminals facing
@@ -50,6 +51,16 @@ PARAMS = {
     "screw_clear": 3.4,    # M3 clearance hole in the panel the screw passes through
     "pilot_d": 2.5,        # pilot hole for M3 self-tapping screws
     "hinge_space": 18.0,   # clear strip along the front of the left side panel for the hinge leaves
+    # Front door: a plain plate over the whole front. Bought hinges on the left, a bought magnetic catch on the
+    # right. The hinges and the catch are PLACEHOLDERS only (not printed): typical sizes, check the real parts.
+    "door_t": 3.0,
+    "hinge_len": 25.0,     # small butt hinge: length along the hinge pin
+    "hinge_leaf": 14.0,    # width of each leaf
+    "hinge_leaf_t": 1.0,
+    "hinge_pin_d": 4.0,    # the knuckle (pin) at the box's front left corner
+    "hinge_inset": 20.0,   # hinge centre from the box's bottom and from its top
+    "catch_size": (12.0, 13.0, 30.0),  # magnetic catch body: into the box (x), front-back (y), tall (z)
+    "strike_size": (12.0, 1.0, 20.0),  # its metal strike plate on the door's inside face
     # Standoffs
     "post_d": 6.0,
     "drill_post_d": 8.0,   # solid posts of "drill yourself" boards: wider, so a hole a little off still lands in it
@@ -522,6 +533,32 @@ side_right = side_panel(hinge=False)
 holder = fan_holder()
 
 
+# --- Door and its placeholders ------------------------------------------------------------------
+door = box(0, D, 0, W, D + door_t, H)
+hinge_zs = (hinge_inset, H - hinge_inset)
+for hz in hinge_zs:  # the hinge leaf on the left side panel must stay clear of the fan's wire hole
+    assert (abs(hz - fan_wire[1]) >= hinge_len / 2 + fan_wire_d / 2 + 1
+            or D - hinge_leaf >= fan_wire[0] + fan_wire_d / 2 + 1), "a door hinge covers the fan's wire hole"
+
+
+def hinge_placeholder(zc):
+    """Butt hinge, open 90 degrees: one leaf flat on the left side panel's outside, one on the door's front,
+    the knuckle at the corner between them."""
+    z0, z1, lt, r = zc - hinge_len / 2, zc + hinge_len / 2, hinge_leaf_t, hinge_pin_d / 2
+    kx, ky = W + r - 0.5, D + door_t + r - 0.5
+    return union(box(W, D + door_t - hinge_leaf + 2, z0, W + lt, ky, z1),          # leaf on the side panel
+                 box(W - hinge_leaf + 2, D + door_t, z0, kx, D + door_t + lt, z1),  # leaf on the door
+                 cyl((kx, ky, z0), (kx, ky, z1), hinge_pin_d))
+
+
+hinges = [hinge_placeholder(z) for z in hinge_zs]
+# Magnetic catch: body on the right side panel's inside face, its magnet facing the door; strike plate on the door.
+_cx, _cy, _cz = catch_size
+catch_p = box(t, D - strike_size[1] - _cy, H / 2 - _cz / 2, t + _cx, D - strike_size[1], H / 2 + _cz / 2)
+strike_p = box(t, D - strike_size[1], H / 2 - strike_size[2] / 2, t + strike_size[0], D, H / 2 + strike_size[2] / 2)
+assert D - strike_size[1] - _cy >= side_y1 - 1, "the magnetic catch reaches past the lock strip at the front"
+
+
 
 # --- Clips ---------------------------------------------------------------------------------------
 def hex_prism(xc, zc, y0, y1, af):
@@ -602,7 +639,11 @@ def screw_len(b, below):  # longest standard M3 screw that doesn't poke out of w
 
 
 PARTS = [("Floor", floor_p), ("Back", back_p), ("Side Left (hinge)", side_left), ("Side Right", side_right),
-         ("Top", top_p), ("Fan Holder", holder), ("Clip Left", clips[0]), ("Clip Right", clips[1])]
+         ("Top", top_p), ("Fan Holder", holder), ("Clip Left", clips[0]), ("Clip Right", clips[1]),
+         ("Door", door), ("PLACEHOLDER Hinge Bottom", hinges[0]), ("PLACEHOLDER Hinge Top", hinges[1]),
+         ("PLACEHOLDER Magnetic Catch", catch_p), ("PLACEHOLDER Catch Strike Plate", strike_p)]
+PLACEHOLDERS = [n for n, _ in PARTS if n.startswith("PLACEHOLDER")]   # bought parts: shown, never printed
+COLORS = {n: "Paint - Enamel Glossy (Yellow)" for n in PLACEHOLDERS}
 
 
 def run(_context: str):
@@ -652,7 +693,7 @@ def _publish(app, design, existing):
     for name, sh in PARTS:
         occ = existing.get(name)
         if occ is None:
-            occs[name] = add_part(name, sh)
+            occs[name] = add_part(name, sh, COLORS.get(name))
             continue
         comp = occ.component
         old = [comp.bRepBodies.item(i) for i in range(comp.bRepBodies.count)]
@@ -679,6 +720,7 @@ def _publish(app, design, existing):
         ("top", to_bed(top_p, (1, 0, 0), 180), 1, "outside face down"),
         ("fan_holder", to_bed(holder, (0, 1, 0), -90 * fan_out), 1, "plate down, open side up"),
         ("glass_clip", to_bed(clips[0], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
+        ("door", to_bed(door, (1, 0, 0), -90), 1, "flat"),
     ]
     lines = ["PRINT (PLA or PETG, 3 walls, 20% infill, no supports)"]
     for stem, sh, qty, how in prints:
@@ -708,8 +750,12 @@ def _publish(app, design, existing):
     lines += ["", "HARDWARE",
               f"  {n_joint - 2 * len(SIDE_FLOOR_Y)} x M3 x 10 mm self-tapping screw to join the panels",
               f"  {2 * len(SIDE_FLOOR_Y)} x M3 x 8 mm self-tapping screw: top into the side panels (shorter blocks)",
-              "  The door, its hinges (left side, seen from the front) and its lock (right side) are in a "
-              "separate design",
+              f"  2 x small butt hinge for the door (about {hinge_len:g} mm long, {hinge_leaf:g} mm leaves), on the left "
+              "side (seen from the front): one leaf on the side panel's front strip, one on the door. The panels are "
+              f"{t:g} mm thick: use short screws or M2 bolts with nuts. (Yellow placeholders in the model.)",
+              f"  1 x small magnetic cabinet catch (about {_cx:g} x {_cy:g} x {_cz:g} mm) with its strike plate, on "
+              "the right side: catch inside on the side panel's front strip, strike plate on the door's inside face; "
+              "glue or screw them. A hook and eye fits the same spot. (Yellow placeholders in the model.)",
               *(["  Optional: rubber grommets for the wire holes in the top ("
                  + ", ".join(f"{d:g} mm" for _, d in WIRE_HOLES) + ")"] if WIRE_HOLES else []),
               "  4 x M3 x 12 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)",
@@ -740,7 +786,11 @@ def _publish(app, design, existing):
               f"up ({fan_hole:g} mm opening, screws {fan_hole_pitch:g} mm apart), in a holder that sticks out "
               f"{holder_pad + fan_t:g} mm; its wire leaves through a notch low in the holder's front wall and goes in through a "
               f"{fan_wire_d:g} mm hole just in front of it",
-              f"  Both sides: the front {D - side_y1:.0f} mm is left clear (hinges on the left, lock on the right)",
+              f"  Both sides: the front {D - side_y1:.0f} mm is left clear (hinges on the left, magnetic catch on the right)",
+              "", "DOOR",
+              f"  A flat {W:g} x {H:g} x {door_t:g} mm plate over the whole front. Hinges {hinge_zs[0]:g} and "
+              f"{hinge_zs[1]:g} mm up on the left; magnetic catch centred {H / 2:g} mm up on the right. Hide the "
+              "door and the PLACEHOLDER parts before exporting the panels for printing.",
               "", "BOARDS (seen from the front; x is measured from the box's outside right end)"]
     for name, b in BACK_BOARDS.items():
         (bw, bh), (bx, bz) = b["size"], b["at"]
@@ -752,7 +802,7 @@ def _publish(app, design, existing):
         lines.append(f"  {name}: {bw:g} x {bd:g} mm on the floor, x {bx:g}, {by:g} mm from the back, "
                      f"{b['standoff']:g} mm off the floor, parts {b['h']:g} mm tall"
                      + ("" if b.get("final", True) else "  << NOT FINAL: " + b.get("todo", "size and holes estimated, measure them")))
-    lines += ["", f"Outside: {W:g} x {D:g} x {H:g} mm without the door. "
+    lines += ["", f"Outside: {W:g} x {D:g} x {H:g} mm without the door, {W:g} x {D + door_t:g} x {H:g} mm with it. "
               f"Inside: {W - 2 * t:g} x {D - t:g} x {H - 2 * t:g} mm.",
               f"Glass gap {glass_gap:g} mm (fits glass up to {glass_gap - 0.4:g} mm; foam tape if thinner). "
               f"The clips' tops are {-box_drop - clip_t:g} mm under the box's top; the box's top is {-box_drop:g} mm above "
@@ -792,13 +842,13 @@ def _publish(app, design, existing):
     everything = [n for n, _ in PARTS]
     show(everything)
     set_view(vp, centre, (0.7, -1, 0.5), os.path.join(HERE, "preview_back_clips.png"))
-    # Inside, from above, without the top.
-    show([n for n in everything if n != "Top"])
+    # Inside, from above, without the top and the door.
+    show([n for n in everything if n not in ("Top", "Door", "PLACEHOLDER Catch Strike Plate")])
     set_view(vp, centre, (-0.3, 0.45, 1.4), os.path.join(HERE, "preview_inside.png"))
     # Layers: cut through the box, seen from the side.
     show(["Clip Left", "Clip Right"])
     cuts = [add_part(f"tmp_cut_{n}", cut_halfspace(tbm.copy(sh), (W * 0.75, 0, 0), (-1, 0, 0)))
-            for n, sh in PARTS if n not in ("Clip Left", "Clip Right")]
+            for n, sh in PARTS if n not in ("Clip Left", "Clip Right", *PLACEHOLDERS)]
     set_view(vp, centre, (-1, 0, 0), os.path.join(HERE, "preview_layers.png"), ortho=True)
     for o in cuts + stand_ins:
         o.deleteMe()
@@ -807,8 +857,9 @@ def _publish(app, design, existing):
     gap = 30.0
     shifts = {"Floor": (0, 0, -gap), "Top": (0, 0, gap), "Back": (0, -gap, 0),
               "Side Left (hinge)": (gap, 0, 0), "Side Right": (-gap, 0, 0),
-              "Fan Holder": (2 * gap * fan_out, 0, 0), "Clip Left": (0, -2 * gap, 0), "Clip Right": (0, -2 * gap, 0)}
-    exploded = [add_part(f"tmp_x_{n}", moved(sh, shift=shifts[n])) for n, sh in PARTS]
+              "Fan Holder": (2 * gap * fan_out, 0, 0), "Clip Left": (0, -2 * gap, 0), "Clip Right": (0, -2 * gap, 0),
+              "Door": (0, gap, 0)}
+    exploded = [add_part(f"tmp_x_{n}", moved(sh, shift=shifts[n])) for n, sh in PARTS if n in shifts]
     set_view(vp, centre, (-0.8, 1, 0.7), os.path.join(HERE, "preview_panels.png"))
     for o in exploded:
         o.deleteMe()
