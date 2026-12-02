@@ -45,7 +45,7 @@ Hardware:
 - 12 × M3 × 10 mm self-tapping screws to join the panels, plus 4 × M3 × 8 mm for the top into the side panels (those blocks are shorter so they stay above the PCB).
 - Door: 2 small butt hinges (about 25 mm long, 14 mm leaves) and 1 small magnetic cabinet catch (about 12 × 13 × 30 mm) with its strike plate. Check the real parts against the yellow placeholders. The panels are 3 mm thick, so use short screws or M2 bolts with nuts for the hinges, and glue or screw the catch.
 - Fan: one 40 mm DC fan (4010) and 4 × M3 × 16 mm self-tapping screws. They go through the fan and the holder into the side panel.
-- Clips: 4 × M3 × 12 mm bolts and 4 × M3 nuts. The bolt head goes inside the box, and the nut drops into a hex pocket on the clip so nothing scratches the glass.
+- Clips: 4 × M3 × 8 mm socket head bolts, 4 × M3 washers and 4 × M3 nuts. The bolt head sits on its washer inside the box, and the nut drops into a hex pocket on the clip. **Don't use longer bolts**: an 8 mm bolt ends 1 mm short of the clip's glass face, so nothing pokes into the gap where the glass goes. That's why the clip's plate against the box is 5.5 mm thick (the rest of the clip is 4.5 mm). The bolts, washers and nuts are yellow placeholders in the model.
 - 4 × M3 × 12 mm self-tapping screws for the PCB.
 - 8 × M3 × 8 mm self-tapping screws for the relay module and the buck converter.
 
