@@ -136,6 +136,9 @@ FLOOR_BOARDS = {
 WIRE_HOLES = []   # removed 2026-12-01: the sensor wires don't leave through the top
 WIRE_HOLE_Y = 60.0      # distance of the row from the box's back
 WIRE_HOLE_GAP = 7.0     # plastic left between two holes
+# Single plain holes in the top: (name, x, y from the box's back, diameter). x is from the box's right end
+# (seen from the front), so a big x is on the left.
+TOP_HOLES = [("Sensor wires", 92.0, 31.0, jack_nose_d)]   # top left, same size as the power jack's hole
 
 # Zip-tie anchors on the floor near the front: (x, y). The tie goes through the tunnel under the bundle.
 # None: the team adds its own wire holders after printing.
@@ -406,7 +409,7 @@ for name, d in WIRE_HOLES:
     _x -= d + WIRE_HOLE_GAP
 _keep_out = [(t - 1, y - cleat_l / 2 - 1, t + cleat_in + 1, y + cleat_l / 2 + 1)
              for y in SIDE_FLOOR_Y] +             [(W - t - cleat_in - 1, y - cleat_l / 2 - 1, W - t + 1, y + cleat_l / 2 + 1) for y in SIDE_FLOOR_Y] +             [(x - cleat_l / 2 - 1, 0, x + cleat_l / 2 + 1, t + cleat_in + 1) for x in BACK_FLOOR_X] 
-for name, x, y, d in wire_holes:
+for name, x, y, d in wire_holes + TOP_HOLES:
     r = (x - d / 2, y - d / 2, x + d / 2, y + d / 2)
     assert r[0] >= t + 1 and r[2] <= W - t - 1 and r[1] >= t + 1 and r[3] <= D - 2, f"wire hole {name} is off the top"
     for k in _keep_out:
@@ -725,6 +728,9 @@ def _publish(app, design, existing):
               + (", with zip-tie anchors" if ANCHORS else ""),
               *(["", "TOP", f"  Wire holes, {WIRE_HOLE_Y:g} mm from the back, left to right seen from the front: "
                  + ", ".join(f"{n} {d:g} mm" for n, _, _, d in wire_holes)] if wire_holes else []),
+              *(([] if wire_holes else ["", "TOP"])
+                + [f"  {n}: {d:g} mm hole, {x:g} mm from the box's right end, {y:g} mm from the back"
+                   for n, x, y, d in TOP_HOLES]),
               "", "SIDES",
               f"  Right side: power jack, {jack_nose_d:g} mm hole centred {jack_y:g} mm from the back and {jack_z:g} mm up, "
               f"just under the slots; the jack goes in from inside, its body in a {jack_sleeve_h:g} mm sleeve",
