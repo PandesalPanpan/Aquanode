@@ -40,12 +40,14 @@ Green is the PCB, blue is the relay and buck converter, black is the fan, and ye
 | `print/fan_holder.stl` | 1 | 44 × 44 × 13 mm | Plate down, open side up |
 | `print/glass_clip.stl` | 2 | 54 × 14 × 24 mm | On its side, with the U shape flat |
 | `print/door.stl` | 1 | 124 × 112 × 3 mm | Flat |
+| `print/clip_screw.stl` | 4 | 6 × 6 × 10 mm | Head down (or buy metal ones) |
+| `print/clip_washer.stl` | 4 | 7 × 7 × 0.5 mm | Flat (or buy metal ones) |
 
 Hardware:
 - 12 × M3 × 10 mm self-tapping screws to join the panels, plus 4 × M3 × 8 mm for the top into the side panels (those blocks are shorter so they stay above the PCB).
 - Door: 2 small butt hinges (about 25 mm long, 14 mm leaves) and 1 small magnetic cabinet catch (about 12 × 13 × 30 mm) with its strike plate. Check the real parts against the yellow placeholders. The panels are 3 mm thick, so use short screws or M2 bolts with nuts for the hinges, and glue or screw the catch.
 - Fan: one 40 mm DC fan (4010) and 4 × M3 × 16 mm self-tapping screws. They go through the fan and the holder into the side panel.
-- Clips: 4 × M3 × 8 mm socket head bolts, 4 × M3 washers and 4 × M3 nuts. The bolt head sits on its washer inside the box, and the nut drops into a hex pocket on the clip. **Don't use longer bolts**: an 8 mm bolt ends 1 mm short of the clip's glass face, so nothing pokes into the gap where the glass goes. That's why the clip's plate against the box is 5.5 mm thick (the rest of the clip is 4.5 mm). A sample M3 × 8 mm bolt (5.5 mm head, 3 mm tall, 2.5 mm hex key) and M3 washer (7 mm across, 0.5 mm thick) stand beside the box's right side in the model, with a "FOR THE CLIPS" label; they're not printed.
+- Clips: 4 × M3 × 8 mm pan head self-tapping screws and 4 × M3 washers, **no nut**. Each screw goes in from inside the box, through its washer and the back panel, into a blind 2.5 mm pilot hole in the clip, so there's nothing to fit in the glass gap and the clip's glass side stays solid. **Don't use longer screws**: an 8 mm screw ends 1 mm short of the clip's glass face. That's why the clip's plate against the box is 5.5 mm thick (the rest of the clip is 4.5 mm). The screws (with M3 threads) and washers are modeled beside the box as `Clip Screw 1–4` and `Clip Washer 1–4`, one component each, and exported as `print/clip_screw` and `print/clip_washer`. Metal screws are much stronger than printed ones.
 - 4 × M3 × 12 mm self-tapping screws for the PCB.
 - 8 × M3 × 8 mm self-tapping screws for the relay module and the buck converter.
 
@@ -61,7 +63,7 @@ From the glass side forward (distance from the box's back):
 
 ## Putting it together
 
-1. Bolt the two glass clips to the back panel first, because the bolt heads end up behind the PCB.
+1. Screw the two glass clips to the back panel first (from inside the box, washer under each screw head), because the screw heads end up behind the PCB.
 2. Drill the board holes (see "Drill-yourself mounting" above), then screw the PCB to the back panel, and the relay module and the buck converter to the floor. Connect the buck converter's wires first.
 3. Join the panels. Each joint is an M3 self-tapping screw through one panel into a small block on the other:
    - floor to the back and both sides, screws from below
@@ -72,7 +74,7 @@ From the glass side forward (distance from the box's back):
 
 ## How it works
 
-- **Clips.** Each clip is an upside-down U that sits over the top edge of the glass. One plate is bolted to the box's back, reaching 50 mm down from the top of the glass, and the other reaches 50 mm down inside the tank. The clips sit 10 mm below the top of the box, so the box's top stands 14.5 mm above the glass and the plant container can rest partly on it. The two clips are 56 mm apart, so both are on the tank's 4-inch glass. They are separate parts, so if the glass is thicker or thinner than expected you only reprint the clips.
+- **Clips.** Each clip is an upside-down U that sits over the top edge of the glass. One plate is screwed to the box's back, reaching 50 mm down from the top of the glass, and the other reaches 50 mm down inside the tank. The clips sit 10 mm below the top of the box, so the box's top stands 14.5 mm above the glass and the plant container can rest partly on it. The two clips are 56 mm apart, so both are on the tank's 4-inch glass. They are separate parts, so if the glass is thicker or thinner than expected you only reprint the clips.
 - **Space inside.** 106 × 72 × 92 mm.
 
 ## Before printing

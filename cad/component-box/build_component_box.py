@@ -94,13 +94,11 @@ PARAMS = {
     "tank_w": 101.6,       # width of the tank's glass wall the box hangs on
     "bolt_d": 3.4,         # M3 clearance
     "bolt_pitch": 22.0,    # two bolts per clip, one above the other
-    "nut_af": 5.8,         # M3 nut across flats + clearance (pocket on the clip's glass side)
-    "nut_depth": 3.0,      # pocket depth: the nut (2.4 mm) sits at its bottom, 0.6 mm under the glass face
-    # Clip bolts (bought): M3 x 8 mm socket head bolt, head inside the box on a washer; M3 nut in the clip's pocket.
+    # Clip screws: M3 x 8 mm pan head self-tapping screw on a washer, from inside the box, through the back panel
+    # into a pilot hole in the clip's plate (no nut, nothing in the glass gap). Its tip stays 1 mm short of the gap.
     "clip_bolt_len": 8.0,  # under the head
-    "washer_d": 7.0, "washer_t": 0.5,
-    "bolt_head_d": 5.5, "bolt_head_h": 3.0,
-    "nut_t": 2.4, "nut_size": 5.5,  # real nut: thickness and across flats
+    "washer_d": 7.0, "washer_t": 0.5, "washer_hole": 3.2,
+    "bolt_head_d": 5.6, "bolt_head_h": 2.4,  # pan head
     # DC power jack in the RIGHT side panel (seen from the front), just under that panel's vent slots: a female
     # 5.5 x 2.1 mm barrel jack with a screw terminal block (the common "DC female adapter"). It goes in from inside,
     # round nose out through the hole; its ribbed body sits in a short sleeve on the panel's inside face. MEASURE
@@ -298,7 +296,7 @@ glass_top = H + box_drop                                   # the top of the glas
 # Bolts in the middle of where the clip's plate overlaps the back panel (which runs from t to H - t).
 _lap = (max(glass_top - clip_plate_h, t), H - t)
 bolt_zs = ((_lap[0] + _lap[1]) / 2 + bolt_pitch / 2, (_lap[0] + _lap[1]) / 2 - bolt_pitch / 2)
-assert bolt_zs[0] + nut_af / 2 + 1 <= _lap[1] and bolt_zs[1] - nut_af / 2 - 1 >= _lap[0],     "the clip bolts don't fit on the back panel; make clip_plate_h longer"
+assert bolt_zs[0] + washer_d / 2 + 1 <= _lap[1] and bolt_zs[1] - washer_d / 2 - 1 >= _lap[0],     "the clip bolts don't fit on the back panel; make clip_plate_h longer"
 assert clip_xs[1] - clip_xs[0] + clip_w <= tank_w - 4, "the clips don't both fit on the tank's glass"
 
 side_back_cleats = [(t, t + cleat_in, z - cleat_l / 2, z + cleat_l / 2) for z in SIDE_BACK_Z] + \
@@ -595,47 +593,39 @@ def make_clip(xc):
                        (x0, -(tb + g), zb2 + lead_in), (0, -1, 1))
     cut(clip, c1, c2)
     for z in bolt_zs:
-        cut(clip, cyl((xc, -tb - 1, z), (xc, 1, z), bolt_d))
-        cut(clip, hex_prism(xc, z, -tb - 0.01, -tb + nut_depth, nut_af))
+        cut(clip, cyl((xc, -tb + 0.5, z), (xc, 1, z), pilot_d))  # blind pilot hole: the glass side stays solid
     return clip
 
 
 clips = [make_clip(x) for x in clip_xs]
 
-# The clip bolts must not reach the gap where the glass goes, but must still reach well into the nut.
-bolt_tip_y = t + washer_t - clip_bolt_len            # the bolt's tip (the clip's glass face is at -clip_back_t)
-nut_y0, nut_y1 = -clip_back_t + nut_depth - nut_t, -clip_back_t + nut_depth  # nut at the bottom of its pocket
-assert bolt_tip_y >= -clip_back_t + 0.8, "the clip bolt pokes into the glass gap: use a shorter bolt"
-assert nut_y1 - bolt_tip_y >= 1.5, "the clip bolt barely reaches into the nut: use a longer bolt"
+# The clip screws must not reach the gap where the glass goes, but must bite well into the clip's plate.
+bolt_tip_y = t + washer_t - clip_bolt_len            # the screw's tip (the clip's glass face is at -clip_back_t)
+assert bolt_tip_y >= -clip_back_t + 0.8, "the clip screw pokes into the glass gap: use a shorter screw"
+assert bolt_tip_y >= -clip_back_t + 0.5 + 0.3, "the clip screw is longer than the pilot hole"
+assert -bolt_tip_y >= 3.5, "the clip screw barely bites into the clip: use a longer screw"
 
 
-# Sample clip bolt and washer, standing beside the box (to the right, seen from the front) with a label, so the
-# team sees exactly what to buy for the clips. Bought parts: not printed.
-SAMPLE_X, SAMPLE_Y = -20.0, D / 2        # the bolt's axis; the washer lies 14 mm further right
-socket_af, socket_depth = 2.5, 1.5       # hex socket in the bolt's head (2.5 mm key for M3)
+# Four clip screws and four washers, beside the box (to the right, seen from the front), each its own component so
+# they can be hidden or exported one by one (see threaded_screw).
+CLIP_SCREWS = [f"Clip Screw {i + 1} (M3x8)" for i in range(4)]
+CLIP_WASHERS = [f"Clip Washer {i + 1} (M3)" for i in range(4)]
+SAMPLE_XS = [-15.0 - 12 * i for i in range(4)]
+SAMPLE_Y = D / 2
 
 
-def hex_z(xc, yc, z0, z1, af):
-    h = None
-    for ang in (0, 60, 120):
-        d = (math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0)
-        obb = adsk.core.OrientedBoundingBox3D.create(P(xc, yc, (z0 + z1) / 2), Vec(0, 0, 1), Vec(*d),
-                                                     (z1 - z0) * CM, af * CM, 20 * CM)
-        slab = tbm.createBox(obb)
-        h = slab if h is None else common(h, slab)
-    return h
+def washer_at(x, y):
+    w = cyl((x, y, 0), (x, y, washer_t), washer_d)
+    cut(w, cyl((x, y, -1), (x, y, washer_t + 1), washer_hole))
+    return w
 
 
-sample_bolt = union(cyl((SAMPLE_X, SAMPLE_Y, 0), (SAMPLE_X, SAMPLE_Y, clip_bolt_len + 0.1), 3.0),
-                    cyl((SAMPLE_X, SAMPLE_Y, clip_bolt_len), (SAMPLE_X, SAMPLE_Y, clip_bolt_len + bolt_head_h),
-                        bolt_head_d))
-cut(sample_bolt, hex_z(SAMPLE_X, SAMPLE_Y, clip_bolt_len + bolt_head_h - socket_depth,
-                       clip_bolt_len + bolt_head_h + 1, socket_af))
-_wx = SAMPLE_X - 14
-sample_washer = cyl((_wx, SAMPLE_Y, 0), (_wx, SAMPLE_Y, washer_t), washer_d)
-cut(sample_washer, cyl((_wx, SAMPLE_Y, -1), (_wx, SAMPLE_Y, washer_t + 1), 3.2))
-LABEL_NAME = "Label - for the clips"
-LABEL_LINES = ["FOR THE CLIPS", f"M3 x {clip_bolt_len:g} bolt + washer (x4)"]
+def screw_head():
+    """M3 pan head with a cross recess, on top of the shank (z clip_bolt_len up)."""
+    L, h = clip_bolt_len, bolt_head_h
+    hd = cyl((0, 0, L), (0, 0, L + h), bolt_head_d)
+    cut(hd, box(-1.6, -0.4, L + h - 1.3, 1.6, 0.4, L + h + 1), box(-0.4, -1.6, L + h - 1.3, 0.4, 1.6, L + h + 1))
+    return hd
 
 
 # --- Fusion document, exports, previews ---------------------------------------------------------
@@ -684,8 +674,9 @@ PARTS = [("Floor", floor_p), ("Back", back_p), ("Side Left (hinge)", side_left),
          ("Top", top_p), ("Fan Holder", holder), ("Clip Left", clips[0]), ("Clip Right", clips[1]),
          ("Door", door), ("PLACEHOLDER Hinge Bottom", hinges[0]), ("PLACEHOLDER Hinge Top", hinges[1]),
          ("PLACEHOLDER Magnetic Catch", catch_p), ("PLACEHOLDER Catch Strike Plate", strike_p),
-         ("Clip Bolt M3x8 (for the clips)", sample_bolt), ("Clip Washer M3 (for the clips)", sample_washer)]
-SAMPLES = ["Clip Bolt M3x8 (for the clips)", "Clip Washer M3 (for the clips)"]  # beside the box, not printed
+         *[(n, None) for n in CLIP_SCREWS],   # filled in by _publish
+         *[(n, washer_at(x, SAMPLE_Y + 12)) for n, x in zip(CLIP_WASHERS, SAMPLE_XS)]]
+SAMPLES = CLIP_SCREWS + CLIP_WASHERS  # beside the box
 PLACEHOLDERS = [n for n, _ in PARTS if n.startswith("PLACEHOLDER")]   # bought parts: shown, never printed
 COLORS = {n: "Paint - Enamel Glossy (Yellow)" for n in PLACEHOLDERS + SAMPLES}
 
@@ -708,7 +699,7 @@ def update_open_document(_context: str = ""):
     design = adsk.fusion.Design.cast(app.activeProduct)
     assert design.designType == adsk.fusion.DesignTypes.DirectDesignType, "expected a direct-modeling design"
     root = design.rootComponent
-    names = {n for n, _ in PARTS}  # (the label is rebuilt every time, so its old copy is removed here)
+    names = {n for n, _ in PARTS}
     existing = {}
     for occ in list(root.occurrences):
         if occ.component.name in names:
@@ -719,8 +710,29 @@ def update_open_document(_context: str = ""):
     _publish(app, design, existing)
 
 
+def threaded_screw():
+    """M3 x 8 pan head screw, standing on its tip at the origin. The thread is built from plain solids (Fusion's
+    thread feature crashed Fusion here): a 2.4 mm core with a V-shaped ridge every 0.5 mm (the M3 pitch) out to
+    3 mm. The ridges are rings, not one spiral, but the shape and size match a real M3 screw."""
+    pitch, r_min, r_maj, L = 0.5, 1.2, 1.5, clip_bolt_len
+    P0 = adsk.core.Point3D.create
+    parts = [cyl((0, 0, 0), (0, 0, L + 0.1), 2 * r_min)]
+    z = 0.0
+    while z + pitch <= L + 1e-6:
+        r0 = r_min + 0.15 if z == 0 else r_min  # the first ridge is smaller: a lead-in at the tip
+        parts += [tbm.createCylinderOrCone(P0(0, 0, z * CM), r0 * CM, P0(0, 0, (z + pitch / 2) * CM), r_maj * CM),
+                  tbm.createCylinderOrCone(P0(0, 0, (z + pitch / 2) * CM), r_maj * CM, P0(0, 0, (z + pitch) * CM),
+                                           r_min * CM)]
+        z += pitch
+    return union(*parts, screw_head())
+
+
 def _publish(app, design, existing):
+    global PARTS
     root = design.rootComponent
+    screw = threaded_screw()
+    PARTS = [(n, moved(screw, shift=(SAMPLE_XS[CLIP_SCREWS.index(n)], SAMPLE_Y, 0)) if sh is None else sh)
+             for n, sh in PARTS]
 
     def add_part(name, sh, color=None):
         occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
@@ -765,6 +777,8 @@ def _publish(app, design, existing):
         ("fan_holder", to_bed(holder, (0, 1, 0), -90 * fan_out), 1, "plate down, open side up"),
         ("glass_clip", to_bed(clips[0], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
         ("door", to_bed(door, (1, 0, 0), -90), 1, "flat"),
+        ("clip_screw", to_bed(screw, (1, 0, 0), 180), 4, "head down (or buy metal M3 x 8 mm self-tapping screws)"),
+        ("clip_washer", to_bed(washer_at(0, 0)), 4, "flat (or buy metal M3 washers)"),
     ]
     lines = ["PRINT (PLA or PETG, 3 walls, 20% infill, no supports)"]
     for stem, sh, qty, how in prints:
@@ -777,8 +791,9 @@ def _publish(app, design, existing):
         occ.deleteMe()
         bb = sh.boundingBox
         size = [(getattr(bb.maxPoint, a) - getattr(bb.minPoint, a)) / CM for a in "xyz"]
-        lines.append(f"  {qty} x {stem}.stl  {size[0]:.0f} x {size[1]:.0f} x {size[2]:.0f} mm, "
-                     f"{sh.volume:.1f} cm3, {how}")
+        mm = [f"{v:.0f}" if v >= 1 else f"{v:.1f}" for v in size]
+        vol = f"{sh.volume:.1f}" if sh.volume >= 1 else f"{sh.volume:.2g}"
+        lines.append(f"  {qty} x {stem}.stl  {mm[0]} x {mm[1]} x {mm[2]} mm, {vol} cm3, {how}")
 
     n_joint = len(floor_screws) * 2 + len(SIDE_BACK_Z) * 2
     def drill_line(name, b, where):
@@ -802,10 +817,11 @@ def _publish(app, design, existing):
               "glue or screw them. A hook and eye fits the same spot. (Yellow placeholders in the model.)",
               *(["  Optional: rubber grommets for the wire holes in the top ("
                  + ", ".join(f"{d:g} mm" for _, d in WIRE_HOLES) + ")"] if WIRE_HOLES else []),
-              f"  4 x M3 x {clip_bolt_len:g} mm socket head bolt + 4 x M3 washer + 4 x M3 nut (clips: bolt head on its "
-              "washer inside the box, nut in the clip's hex pocket). Not longer: the tip ends "
+              f"  4 x M3 x {clip_bolt_len:g} mm pan head self-tapping screw + 4 x M3 washer (clips: from inside the box "
+              f"through the back panel into a {pilot_d:g} mm pilot hole in the clip; no nut). Not longer: the tip ends "
               f"{bolt_tip_y + clip_back_t:g} mm short of the clip's glass face, so nothing pokes into the glass gap. "
-              "(A sample bolt and washer stand beside the box in the model, labelled \"FOR THE CLIPS\".)",
+              "(Modeled with M3 threads beside the box: Clip Screw 1-4 and Clip Washer 1-4; also print/clip_screw "
+              "and clip_washer. Metal screws are much stronger than printed ones.)",
               f"  1 x {fan_size:g} mm DC fan (4010, {fan_size:g} x {fan_size:g} x {fan_t:g} mm) in the fan holder "
               f"outside the {fan_side} side panel, + 4 x M3 x 16 mm self-tapping screw (through the fan and the holder "
               "into the panel)",
@@ -860,9 +876,7 @@ def _publish(app, design, existing):
     with open(os.path.join(OUT, "parts.txt"), "w", encoding="utf-8") as f:
         f.write(text + "\n")
 
-    label = add_label(app, design)
     em.execute(em.createFusionArchiveExportOptions(os.path.join(HERE, "component_box.f3d"), root))
-    label.isLightBulbOn = False  # back on after the previews
 
     # Previews. Stand-in boards (green PCB, blue modules) show where everything goes.
     stand_ins = []
@@ -916,41 +930,5 @@ def _publish(app, design, existing):
     set_view(vp, centre, (1, 0.9, 0.5), os.path.join(HERE, "preview_left_side.png"))
     set_view(vp, centre, (-0.6, 1, 0.5), os.path.join(HERE, "preview_front.png"))
     show([n for n, _ in PARTS])
-    label.isLightBulbOn = True
     print(text)
 
-
-def add_label(app, design):
-    """Raised text standing behind the sample bolt and washer, facing the front: "FOR THE CLIPS"."""
-    root = design.rootComponent
-    tmp = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
-    sk = tmp.component.sketches.add(tmp.component.xYConstructionPlane)
-    bodies = []
-    for i, line in enumerate(LABEL_LINES):
-        size = 6.0 if i == 0 else 3.5
-        y0 = -i * 9.0
-        ti = sk.sketchTexts.createInput2(line, size * CM)
-        ti.setAsMultiLine(P(0, y0, 0), P(120, y0 + size * 1.6, 0),
-                          adsk.core.HorizontalAlignments.LeftHorizontalAlignment,
-                          adsk.core.VerticalAlignments.BottomVerticalAlignment, 0)
-        txt = sk.sketchTexts.add(ti)
-        ext = tmp.component.features.extrudeFeatures.addSimple(
-            txt, adsk.core.ValueInput.createByReal(1.0 * CM), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
-        bodies += [tbm.copy(ext.bodies.item(k)) for k in range(ext.bodies.count)]
-    tmp.deleteMe()
-    # Sketch x (reading direction) -> the viewer's right seen from the front (-X), sketch y -> up (+Z),
-    # its thickness -> towards the back (-Y): it stands on the ground just right of the sample bolt and washer.
-    m = adsk.core.Matrix3D.create()
-    m.setToAlignCoordinateSystems(P(0, 0, 0), Vec(1, 0, 0), Vec(0, 1, 0), Vec(0, 0, 1),
-                                  P(SAMPLE_X - 24, SAMPLE_Y, 9 + 1), Vec(-1, 0, 0), Vec(0, 0, 1),
-                                  Vec(0, -1, 0))
-    occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
-    occ.component.name = LABEL_NAME
-    lib = app.materialLibraries.itemByName("Fusion Appearance Library")
-    src = lib.appearances.itemByName("Paint - Enamel Glossy (Yellow)") if lib else None
-    for b in bodies:
-        tbm.transform(b, m)
-        nb = occ.component.bRepBodies.add(b)
-        if src:
-            nb.appearance = design.appearances.itemByName(src.name) or design.appearances.addByCopy(src, src.name)
-    return occ
