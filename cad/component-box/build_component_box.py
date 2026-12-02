@@ -223,6 +223,43 @@ def corner_l_rects(b, edge=0.5):
     return out
 
 
+CORNER_R_OUT = 3.0   # rounding of a corner support's outer corner (under the board's corner)
+CORNER_R_IN = 4.0    # fillet in the inside corner where the two arms meet
+
+
+def rounded_corner_l(b, y0, y1, edge=0.5):
+    """The corner supports of a board with corner_l as smooth solids standing on the back panel (Y from y0
+    to y1): each is an L with round arm ends, a rounded outer corner and a filleted inside corner."""
+    (bw, bh), (bx, bv) = b["size"], b["at"]
+    arm, wid = b["corner_l"]
+    r_end = wid / 2
+
+    def prism(cu, su, cv, sv, a0, b0, a1, b1):  # a/b: local distances along the two arms
+        u0, u1 = sorted((cu + su * a0, cu + su * a1))
+        v0, v1 = sorted((cv + sv * b0, cv + sv * b1))
+        return box(u0, y0, v0, u1, y1, v1)
+
+    def disc(cu, su, cv, sv, a, b_, r, grow=0.0):
+        u, v = cu + su * a, cv + sv * b_
+        return cyl((u, y0 - grow, v), (u, y1 + grow, v), 2 * r)
+
+    out = []
+    for cu, su in ((bx + edge, 1), (bx + bw - edge, -1)):
+        for cv, sv in ((bv + edge, 1), (bv + bh - edge, -1)):
+            sh = prism(cu, su, cv, sv, 0, 0, arm - r_end, wid)
+            union(sh, prism(cu, su, cv, sv, 0, 0, wid, arm - r_end),
+                  disc(cu, su, cv, sv, arm - r_end, r_end, r_end),
+                  disc(cu, su, cv, sv, r_end, arm - r_end, r_end))
+            fillet = prism(cu, su, cv, sv, wid - 0.01, wid - 0.01, wid + CORNER_R_IN, wid + CORNER_R_IN)
+            cut(fillet, disc(cu, su, cv, sv, wid + CORNER_R_IN, wid + CORNER_R_IN, CORNER_R_IN, 1))
+            union(sh, fillet)
+            corner = prism(cu, su, cv, sv, -1, -1, CORNER_R_OUT, CORNER_R_OUT)
+            cut(corner, disc(cu, su, cv, sv, CORNER_R_OUT, CORNER_R_OUT, CORNER_R_OUT, 1))
+            cut(sh, corner)
+            out.append(sh)
+    return out
+
+
 def outline_cutters(u0, v0, u1, v1, make):
     """Four thin bars along a board's edges; make(u0, v0, u1, v1) turns a rectangle into a cutter."""
     w = OUTLINE_W / 2
@@ -389,8 +426,7 @@ for name, b in BACK_BOARDS.items():
         cut(back_p, *outline_cutters(bx, bz, bx + bw, bz + bh,
                                      lambda a, c, e, f: box(a, t - OUTLINE_DEPTH, c, e, t + 1, f)))
     if b.get("corner_l"):
-        for u0, v0, u1, v1 in corner_l_rects(b):
-            union(back_p, box(u0, t - 0.2, v0, u1, t + b["standoff"], v1))
+        union(back_p, *rounded_corner_l(b, t - 0.2, t + b["standoff"]))
         continue
     for hx, hz in b["holes"]:
         union(back_p, cyl((bx + hx, t - 0.2, bz + hz), (bx + hx, t + b["standoff"], bz + hz),
