@@ -1,6 +1,6 @@
 PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
   1 x floor.stl  124 x 90 x 9 mm, 35.5 cm3, as it sits in the box, posts up
-  1 x back.stl  124 x 106 x 13 mm, 48.1 cm3, outside face down
+  1 x back.stl  124 x 106 x 13 mm, 48.0 cm3, outside face down
   1 x side_left.stl  106 x 87 x 9 mm, 24.9 cm3, outside face down
   1 x side_right.stl  106 x 87 x 10 mm, 28.6 cm3, outside face down
   1 x top.stl  124 x 90 x 3 mm, 33.3 cm3, outside face down
