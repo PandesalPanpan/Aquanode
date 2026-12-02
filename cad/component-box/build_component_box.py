@@ -609,20 +609,33 @@ assert bolt_tip_y >= -clip_back_t + 0.8, "the clip bolt pokes into the glass gap
 assert nut_y1 - bolt_tip_y >= 1.5, "the clip bolt barely reaches into the nut: use a longer bolt"
 
 
-def clip_bolts_placeholder(xc):
-    """Bought parts, not printed: per bolt a washer and a socket head inside the box, the shank through the back
-    panel and the clip, and the nut in the clip's pocket."""
-    parts = []
-    for z in bolt_zs:
-        nut = hex_prism(xc, z, nut_y0, nut_y1, nut_size)
-        cut(nut, cyl((xc, nut_y0 - 1, z), (xc, nut_y1 + 1, z), 3.0))
-        parts += [cyl((xc, t, z), (xc, t + washer_t, z), washer_d),
-                  cyl((xc, t + washer_t, z), (xc, t + washer_t + bolt_head_h, z), bolt_head_d),
-                  cyl((xc, bolt_tip_y, z), (xc, t + washer_t + 0.1, z), 3.0), nut]
-    return union(*parts)
+# Sample clip bolt and washer, standing beside the box (to the right, seen from the front) with a label, so the
+# team sees exactly what to buy for the clips. Bought parts: not printed.
+SAMPLE_X, SAMPLE_Y = -20.0, D / 2        # the bolt's axis; the washer lies 14 mm further right
+socket_af, socket_depth = 2.5, 1.5       # hex socket in the bolt's head (2.5 mm key for M3)
 
 
-clip_bolts = [clip_bolts_placeholder(x) for x in clip_xs]
+def hex_z(xc, yc, z0, z1, af):
+    h = None
+    for ang in (0, 60, 120):
+        d = (math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0)
+        obb = adsk.core.OrientedBoundingBox3D.create(P(xc, yc, (z0 + z1) / 2), Vec(0, 0, 1), Vec(*d),
+                                                     (z1 - z0) * CM, af * CM, 20 * CM)
+        slab = tbm.createBox(obb)
+        h = slab if h is None else common(h, slab)
+    return h
+
+
+sample_bolt = union(cyl((SAMPLE_X, SAMPLE_Y, 0), (SAMPLE_X, SAMPLE_Y, clip_bolt_len + 0.1), 3.0),
+                    cyl((SAMPLE_X, SAMPLE_Y, clip_bolt_len), (SAMPLE_X, SAMPLE_Y, clip_bolt_len + bolt_head_h),
+                        bolt_head_d))
+cut(sample_bolt, hex_z(SAMPLE_X, SAMPLE_Y, clip_bolt_len + bolt_head_h - socket_depth,
+                       clip_bolt_len + bolt_head_h + 1, socket_af))
+_wx = SAMPLE_X - 14
+sample_washer = cyl((_wx, SAMPLE_Y, 0), (_wx, SAMPLE_Y, washer_t), washer_d)
+cut(sample_washer, cyl((_wx, SAMPLE_Y, -1), (_wx, SAMPLE_Y, washer_t + 1), 3.2))
+LABEL_NAME = "Label - for the clips"
+LABEL_LINES = ["FOR THE CLIPS", f"M3 x {clip_bolt_len:g} bolt + washer (x4)"]
 
 
 # --- Fusion document, exports, previews ---------------------------------------------------------
@@ -671,9 +684,10 @@ PARTS = [("Floor", floor_p), ("Back", back_p), ("Side Left (hinge)", side_left),
          ("Top", top_p), ("Fan Holder", holder), ("Clip Left", clips[0]), ("Clip Right", clips[1]),
          ("Door", door), ("PLACEHOLDER Hinge Bottom", hinges[0]), ("PLACEHOLDER Hinge Top", hinges[1]),
          ("PLACEHOLDER Magnetic Catch", catch_p), ("PLACEHOLDER Catch Strike Plate", strike_p),
-         ("PLACEHOLDER Clip Bolts Left", clip_bolts[0]), ("PLACEHOLDER Clip Bolts Right", clip_bolts[1])]
+         ("Clip Bolt M3x8 (for the clips)", sample_bolt), ("Clip Washer M3 (for the clips)", sample_washer)]
+SAMPLES = ["Clip Bolt M3x8 (for the clips)", "Clip Washer M3 (for the clips)"]  # beside the box, not printed
 PLACEHOLDERS = [n for n, _ in PARTS if n.startswith("PLACEHOLDER")]   # bought parts: shown, never printed
-COLORS = {n: "Paint - Enamel Glossy (Yellow)" for n in PLACEHOLDERS}
+COLORS = {n: "Paint - Enamel Glossy (Yellow)" for n in PLACEHOLDERS + SAMPLES}
 
 
 def run(_context: str):
@@ -694,7 +708,7 @@ def update_open_document(_context: str = ""):
     design = adsk.fusion.Design.cast(app.activeProduct)
     assert design.designType == adsk.fusion.DesignTypes.DirectDesignType, "expected a direct-modeling design"
     root = design.rootComponent
-    names = {n for n, _ in PARTS}
+    names = {n for n, _ in PARTS}  # (the label is rebuilt every time, so its old copy is removed here)
     existing = {}
     for occ in list(root.occurrences):
         if occ.component.name in names:
@@ -791,7 +805,7 @@ def _publish(app, design, existing):
               f"  4 x M3 x {clip_bolt_len:g} mm socket head bolt + 4 x M3 washer + 4 x M3 nut (clips: bolt head on its "
               "washer inside the box, nut in the clip's hex pocket). Not longer: the tip ends "
               f"{bolt_tip_y + clip_back_t:g} mm short of the clip's glass face, so nothing pokes into the glass gap. "
-              "(Yellow placeholders in the model.)",
+              "(A sample bolt and washer stand beside the box in the model, labelled \"FOR THE CLIPS\".)",
               f"  1 x {fan_size:g} mm DC fan (4010, {fan_size:g} x {fan_size:g} x {fan_t:g} mm) in the fan holder "
               f"outside the {fan_side} side panel, + 4 x M3 x 16 mm self-tapping screw (through the fan and the holder "
               "into the panel)",
@@ -846,7 +860,9 @@ def _publish(app, design, existing):
     with open(os.path.join(OUT, "parts.txt"), "w", encoding="utf-8") as f:
         f.write(text + "\n")
 
+    label = add_label(app, design)
     em.execute(em.createFusionArchiveExportOptions(os.path.join(HERE, "component_box.f3d"), root))
+    label.isLightBulbOn = False  # back on after the previews
 
     # Previews. Stand-in boards (green PCB, blue modules) show where everything goes.
     stand_ins = []
@@ -872,7 +888,7 @@ def _publish(app, design, existing):
         for n, o in occs.items():
             o.isLightBulbOn = n in names
 
-    everything = [n for n, _ in PARTS]
+    everything = [n for n, _ in PARTS if n not in SAMPLES]
     show(everything)
     set_view(vp, centre, (0.7, -1, 0.5), os.path.join(HERE, "preview_back_clips.png"))
     # Inside, from above, without the top and the door.
@@ -881,7 +897,7 @@ def _publish(app, design, existing):
     # Layers: cut through the box, seen from the side.
     show(["Clip Left", "Clip Right"])
     cuts = [add_part(f"tmp_cut_{n}", cut_halfspace(tbm.copy(sh), (W * 0.75, 0, 0), (-1, 0, 0)))
-            for n, sh in PARTS if n not in ("Clip Left", "Clip Right", *PLACEHOLDERS)]
+            for n, sh in PARTS if n not in ("Clip Left", "Clip Right", *PLACEHOLDERS, *SAMPLES)]
     set_view(vp, centre, (-1, 0, 0), os.path.join(HERE, "preview_layers.png"), ortho=True)
     for o in cuts + stand_ins:
         o.deleteMe()
@@ -899,4 +915,42 @@ def _publish(app, design, existing):
     show(everything)
     set_view(vp, centre, (1, 0.9, 0.5), os.path.join(HERE, "preview_left_side.png"))
     set_view(vp, centre, (-0.6, 1, 0.5), os.path.join(HERE, "preview_front.png"))
+    show([n for n, _ in PARTS])
+    label.isLightBulbOn = True
     print(text)
+
+
+def add_label(app, design):
+    """Raised text standing behind the sample bolt and washer, facing the front: "FOR THE CLIPS"."""
+    root = design.rootComponent
+    tmp = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+    sk = tmp.component.sketches.add(tmp.component.xYConstructionPlane)
+    bodies = []
+    for i, line in enumerate(LABEL_LINES):
+        size = 6.0 if i == 0 else 3.5
+        y0 = -i * 9.0
+        ti = sk.sketchTexts.createInput2(line, size * CM)
+        ti.setAsMultiLine(P(0, y0, 0), P(120, y0 + size * 1.6, 0),
+                          adsk.core.HorizontalAlignments.LeftHorizontalAlignment,
+                          adsk.core.VerticalAlignments.BottomVerticalAlignment, 0)
+        txt = sk.sketchTexts.add(ti)
+        ext = tmp.component.features.extrudeFeatures.addSimple(
+            txt, adsk.core.ValueInput.createByReal(1.0 * CM), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+        bodies += [tbm.copy(ext.bodies.item(k)) for k in range(ext.bodies.count)]
+    tmp.deleteMe()
+    # Sketch x (reading direction) -> the viewer's right seen from the front (-X), sketch y -> up (+Z),
+    # its thickness -> towards the back (-Y): it stands on the ground just right of the sample bolt and washer.
+    m = adsk.core.Matrix3D.create()
+    m.setToAlignCoordinateSystems(P(0, 0, 0), Vec(1, 0, 0), Vec(0, 1, 0), Vec(0, 0, 1),
+                                  P(SAMPLE_X - 24, SAMPLE_Y, 9 + 1), Vec(-1, 0, 0), Vec(0, 0, 1),
+                                  Vec(0, -1, 0))
+    occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+    occ.component.name = LABEL_NAME
+    lib = app.materialLibraries.itemByName("Fusion Appearance Library")
+    src = lib.appearances.itemByName("Paint - Enamel Glossy (Yellow)") if lib else None
+    for b in bodies:
+        tbm.transform(b, m)
+        nb = occ.component.bRepBodies.add(b)
+        if src:
+            nb.appearance = design.appearances.itemByName(src.name) or design.appearances.addByCopy(src, src.name)
+    return occ
