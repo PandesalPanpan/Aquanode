@@ -978,6 +978,10 @@ def _publish(app, design, existing):
                               "Paint - Enamel Glossy (Black)"))
     vp = app.activeViewport
     centre = (W / 2, D / 2, H / 2)
+    # Anything else in the design (not a part of this script, not a preview stand-in) stays hidden in the pictures.
+    foreign = [o for o in root.occurrences if o.isLightBulbOn and not any(o == x for x in list(occs.values()) + stand_ins)]
+    for o in foreign:
+        o.isLightBulbOn = False
 
     def show(names):
         for n, o in occs.items():
@@ -986,6 +990,15 @@ def _publish(app, design, existing):
     everything = [n for n, _ in PARTS if n not in SAMPLES]
     show(everything)
     set_view(vp, centre, (0.7, -1, 0.5), os.path.join(HERE, "preview_back_clips.png"))
+    # Door open (swung out on its hinges' pin), boards inside. The hinges are left out of this one.
+    show([n for n in everything if n not in ("Door", "PLACEHOLDER Catch Strike Plate", *PLACEHOLDERS)]
+         + ["PLACEHOLDER Magnetic Catch"])
+    pivot = (W + hinge_pin_d / 2 - 0.5, D + door_t + hinge_pin_d / 2 - 0.5, 0)
+    swung = [add_part(f"tmp_open_{n}", moved(sh, (0, 0, 1), -100, pivot), COLORS.get(n))
+             for n, sh in PARTS if n in ("Door", "PLACEHOLDER Catch Strike Plate")]
+    set_view(vp, centre, (-0.5, 1, 0.45), os.path.join(HERE, "preview_door_open.png"))
+    for o in swung:
+        o.deleteMe()
     # Inside, from above, without the top and the door.
     show([n for n in everything if n not in ("Top", "Door", "PLACEHOLDER Catch Strike Plate")])
     set_view(vp, centre, (-0.3, 0.45, 1.4), os.path.join(HERE, "preview_inside.png"))
@@ -1010,6 +1023,14 @@ def _publish(app, design, existing):
     show(everything)
     set_view(vp, centre, (1, 0.9, 0.5), os.path.join(HERE, "preview_left_side.png"))
     set_view(vp, centre, (-0.6, 1, 0.5), os.path.join(HERE, "preview_front.png"))
+    # The loose screws and washers, close up (wherever they were put in Fusion).
+    show(SAMPLES)
+    bbs = [sh.boundingBox for n, sh in PARTS if n in SAMPLES]
+    hw_centre = tuple((min(getattr(b.minPoint, a) for b in bbs) + max(getattr(b.maxPoint, a) for b in bbs)) / 2 / CM
+                      for a in "xyz")
+    set_view(vp, hw_centre, (-0.35, 1, 0.9), os.path.join(HERE, "preview_hardware.png"))
     show([n for n, _ in PARTS])
+    for o in foreign:
+        o.isLightBulbOn = True
     print(text)
 
