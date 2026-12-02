@@ -116,7 +116,9 @@ globals().update(PARAMS)
 W, D, H = box_w, box_d, box_h
 
 # Where the panel joints are (each is one M3 screw into a block).
-SIDE_FLOOR_Y = (20.0, 84.0)    # side panels to the floor and to the top
+SIDE_FLOOR_Y = (20.0, 84.0)    # side panels to the floor
+SIDE_TOP_Y = (13.0, 84.0)      # side panels to the top. The back pair sits 7 mm further back than the floor's, so
+                               # its blocks under the top stay well clear of the vent slots
 SIDE_BACK_Z = (35.0, 80.0)     # side panels to the back panel
 BACK_FLOOR_X = (44.0, 80.0)    # back panel to the floor and to the top
 
@@ -320,6 +322,8 @@ for name, b in BACK_BOARDS.items():
     assert b["standoff"] > cleat_in + 1, f"{name}: standoff too short to clear the joint blocks behind the PCB"
 pcb_layer_y = t + max(b["standoff"] for b in BACK_BOARDS.values()) + 1.6 + pcb_parts_h
 
+top_screws = [(t + cleat_in / 2, y) for y in SIDE_TOP_Y] + [(W - t - cleat_in / 2, y) for y in SIDE_TOP_Y] + \
+             [(x, t + cleat_in / 2) for x in BACK_FLOOR_X]
 floor_screws = [(t + cleat_in / 2, y) for y in SIDE_FLOOR_Y] + [(W - t - cleat_in / 2, y) for y in SIDE_FLOOR_Y] + \
                [(x, t + cleat_in / 2) for x in BACK_FLOOR_X]
 side_floor_blocks = [(t, y - cleat_l / 2, t + cleat_in, y + cleat_l / 2) for y in SIDE_FLOOR_Y] + \
@@ -345,7 +349,7 @@ vent_span = vent_pitch * (vent_n - 1) + vent_w
 side_y0, side_y1 = t + cleat_h + 2, D - hinge_space        # usable part of a side panel, front to back
 fan_y = (side_y0 + side_y1) / 2                             # slots and fan share this centre line
 vent_y0, vent_z0 = fan_y - vent_span / 2, vent_top - vent_h
-side_blocks_yz = [(y - cleat_l / 2, t, y + cleat_l / 2, t + cleat_h) for y in SIDE_FLOOR_Y] +                  [(y - cleat_l / 2, H - t - top_cleat_h, y + cleat_l / 2, H - t) for y in SIDE_FLOOR_Y] +                  [(t, z - cleat_l / 2, t + cleat_h, z + cleat_l / 2) for z in SIDE_BACK_Z]
+side_blocks_yz = [(y - cleat_l / 2, t, y + cleat_l / 2, t + cleat_h) for y in SIDE_FLOOR_Y] +                  [(y - cleat_l / 2, H - t - top_cleat_h, y + cleat_l / 2, H - t) for y in SIDE_TOP_Y] +                  [(t, z - cleat_l / 2, t + cleat_h, z + cleat_l / 2) for z in SIDE_BACK_Z]
 # The PCB goes in through the open front: the side panels' blocks in front of it must be above or below it.
 for name, b in BACK_BOARDS.items():
     (bw, bh), (bx, bz) = b["size"], b["at"]
@@ -427,14 +431,14 @@ for name, d in WIRE_HOLES:
     wire_holes.append((name, _x - d / 2, WIRE_HOLE_Y, d))
     _x -= d + WIRE_HOLE_GAP
 _keep_out = [(t - 1, y - cleat_l / 2 - 1, t + cleat_in + 1, y + cleat_l / 2 + 1)
-             for y in SIDE_FLOOR_Y] +             [(W - t - cleat_in - 1, y - cleat_l / 2 - 1, W - t + 1, y + cleat_l / 2 + 1) for y in SIDE_FLOOR_Y] +             [(x - cleat_l / 2 - 1, 0, x + cleat_l / 2 + 1, t + cleat_in + 1) for x in BACK_FLOOR_X] 
+             for y in SIDE_TOP_Y] +             [(W - t - cleat_in - 1, y - cleat_l / 2 - 1, W - t + 1, y + cleat_l / 2 + 1) for y in SIDE_TOP_Y] +             [(x - cleat_l / 2 - 1, 0, x + cleat_l / 2 + 1, t + cleat_in + 1) for x in BACK_FLOOR_X] 
 for name, x, y, d in wire_holes + TOP_HOLES:
     r = (x - d / 2, y - d / 2, x + d / 2, y + d / 2)
     assert r[0] >= t + 1 and r[2] <= W - t - 1 and r[1] >= t + 1 and r[3] <= D - 2, f"wire hole {name} is off the top"
     for k in _keep_out:
         assert rects_gap(r, k) >= 0.5, f"wire hole {name} hits a joint block"
     cut(top_p, cyl((x, y, H - t - 1), (x, y, H + 1), d))
-for x, y in floor_screws:
+for x, y in top_screws:
     cut(top_p, cyl((x, y, H - t - 1), (x, y, H + 1), screw_clear))
 
 # --- Back panel ----------------------------------------------------------------------------------
@@ -477,12 +481,12 @@ def side_panel(hinge):
     p = box(x0, t, t, x1, D, H - t)
     bx0, bx1 = (xi - cleat_in, xi + 0.2) if hinge else (xi - 0.2, xi + cleat_in)
     xc = xi + s * cleat_in / 2
-    for y in SIDE_FLOOR_Y:
-        for z0, z1, pz, sgn in ((t, t + cleat_h, t, 1), (H - t - top_cleat_h, H - t, H - t, -1)):
-            blk, pil = cleat_with_pilot(bx0, y - cleat_l / 2, z0, bx1, y + cleat_l / 2, z1,
-                                        (xc, y, pz - sgn * 0.01), (0, 0, sgn), z1 - z0)
-            union(p, blk)
-            cut(p, pil)
+    for y, z0, z1, pz, sgn in ([(y, t, t + cleat_h, t, 1) for y in SIDE_FLOOR_Y]
+                               + [(y, H - t - top_cleat_h, H - t, H - t, -1) for y in SIDE_TOP_Y]):
+        blk, pil = cleat_with_pilot(bx0, y - cleat_l / 2, z0, bx1, y + cleat_l / 2, z1,
+                                    (xc, y, pz - sgn * 0.01), (0, 0, sgn), z1 - z0)
+        union(p, blk)
+        cut(p, pil)
     for z in SIDE_BACK_Z:
         blk, pil = cleat_with_pilot(bx0, t, z - cleat_l / 2, bx1, t + cleat_h, z + cleat_l / 2,
                                     (xc, t - 0.01, z), (0, 1, 0))
