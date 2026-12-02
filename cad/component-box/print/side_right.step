@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'side_right.step',
-/* time_stamp */ '2026-12-01T18:09:41+08:00',
+/* time_stamp */ '2026-12-02T18:03:52+08:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -2452,7 +2452,7 @@ SOLID_ANGLE_UNIT()
 #2390=PRODUCT_DEFINITION_SHAPE('',$,#2393);
 #2391=SHAPE_REPRESENTATION('',(#1505),#2383);
 #2392=PRODUCT_DEFINITION_CONTEXT('part definition',#2397,'design');
-#2393=PRODUCT_DEFINITION('2026-12-01-18-09-41-548','print_side_right',#2394,
+#2393=PRODUCT_DEFINITION('2026-12-02-18-03-52-232','print_side_right',#2394,
 #2392);
 #2394=PRODUCT_DEFINITION_FORMATION('',$,#2399);
 #2395=PRODUCT_RELATED_PRODUCT_CATEGORY('print_side_right',
@@ -2462,7 +2462,7 @@ SOLID_ANGLE_UNIT()
 #2397=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #2398=PRODUCT_CONTEXT('part definition',#2397,'mechanical');
-#2399=PRODUCT('2026-12-01-18-09-41-548','print_side_right',$,(#2398));
+#2399=PRODUCT('2026-12-02-18-03-52-232','print_side_right',$,(#2398));
 #2400=PRESENTATION_STYLE_ASSIGNMENT((#2401));
 #2401=SURFACE_STYLE_USAGE(.BOTH.,#2402);
 #2402=SURFACE_SIDE_STYLE('',(#2403));
