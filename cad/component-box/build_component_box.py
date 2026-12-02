@@ -853,10 +853,7 @@ def _publish(app, design, existing):
         ("fan_holder", to_bed(holder, (0, 1, 0), -90 * fan_out), 1, "plate down, open side up"),
         ("glass_clip", to_bed(clips[0], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
         ("door", to_bed(door, (1, 0, 0), -90), 1, "flat"),
-        ("clip_screw", to_bed(clip_screw_shape, (1, 0, 0), 180), 4, "head down (or buy metal M3 x 8 mm self-tapping screws)"),
-        ("clip_washer", to_bed(washer_at(0, 0)), 4, "flat (or buy metal M3 washers)"),
-        *[(f"joint_screw_m3x{L:g}", to_bed(sh, (1, 0, 0), 180), sum(1 for _, l in JOINT_SCREWS if l == L),
-           f"head down (or buy metal M3 x {L:g} mm self-tapping screws)") for L, sh in sorted(joint_screw_shapes.items(), reverse=True)],
+        # No screws or washers: the team uses real metal ones. The modeled ones beside the box only show their size.
     ]
     lines = ["PRINT (PLA or PETG, 3 walls, 20% infill, no supports)"]
     for stem, sh, qty, how in prints:
@@ -890,8 +887,8 @@ def _publish(app, design, existing):
               "pilot holes 2.5 mm (not deeper than they are).",
               f"  {n_joint - 2 * len(SIDE_FLOOR_Y)} x M3 x {JOINT_LEN:g} mm pan head self-tapping screw to join the panels",
               f"  {2 * len(SIDE_FLOOR_Y)} x M3 x {TOP_SIDE_LEN:g} mm pan head self-tapping screw: top into the side panels (shorter blocks)",
-              f"  (All 16 are modeled beside the box as Joint Screw 01-16; also print/joint_screw_m3x{JOINT_LEN:g} and "
-              f"m3x{TOP_SIDE_LEN:g}.) Every joint screw goes in from OUTSIDE: through a {screw_clear:g} mm hole in one "
+              "  (All 16 are modeled beside the box as Joint Screw 01-16, for reference only: real metal screws are "
+              f"used, not printed ones.) Every joint screw goes in from OUTSIDE: through a {screw_clear:g} mm hole in one "
               f"panel into a {pilot_d:g} mm pilot hole in a block "
               "on the next panel, so the box can be closed last. Order: floor (from below), back (from behind), top "
               "(from above) last.",
@@ -906,8 +903,8 @@ def _publish(app, design, existing):
               f"  4 x M3 x {clip_bolt_len:g} mm pan head self-tapping screw + 4 x M3 washer (clips: from inside the box "
               f"through the back panel into a {pilot_d:g} mm pilot hole in the clip; no nut). Not longer: the tip ends "
               f"{bolt_tip_y + clip_back_t:g} mm short of the clip's glass face, so nothing pokes into the glass gap. "
-              "(Modeled with M3 threads beside the box: Clip Screw 1-4 and Clip Washer 1-4; also print/clip_screw "
-              "and clip_washer. Metal screws are much stronger than printed ones.)",
+              "(Modeled beside the box as Clip Screw 1-4 and Clip Washer 1-4, for reference only: real metal screws "
+              "and washers are used, not printed ones.)",
               f"  1 x {fan_size:g} mm DC fan (4010, {fan_size:g} x {fan_size:g} x {fan_t:g} mm) in the fan holder "
               f"outside the {fan_side} side panel, + 4 x M3 x 16 mm self-tapping screw (through the fan and the holder "
               "into the panel)",

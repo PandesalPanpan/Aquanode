@@ -66,12 +66,7 @@ The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes a
 | `print/door.stl` | 1 | 124 × 112 × 3 mm | Flat |
 | `print/fan_holder.stl` | 1 | 44 × 44 × 13 mm | Plate down, open side up |
 | `print/glass_clip.stl` | 2 | 54 × 16 × 24 mm | On its side, with the U shape flat |
-| `print/clip_screw.stl` | 4 | 6 × 6 × 10 mm | Head down (or buy metal ones) |
-| `print/clip_washer.stl` | 4 | 7 × 7 × 0.5 mm | Flat (or buy metal ones) |
-| `print/joint_screw_m3x8.stl` | 12 | 6 × 6 × 10 mm | Head down (or buy metal ones) |
-| `print/joint_screw_m3x6.stl` | 4 | 6 × 6 × 8 mm | Head down (or buy metal ones) |
-
-Metal screws and washers are much stronger than printed ones. The printed screws are for checking the fit.
+**The screws and washers aren't printed.** The team uses real metal screws and washers it already has. The ones modeled beside the box only show their size and where they go.
 
 ### Hardware
 
@@ -91,7 +86,7 @@ All the screws are **M3 pan head self-tapping screws** (5.6 mm head, 2.4 mm tall
 | Small magnetic cabinet catch with its strike plate | 1 | The door, on the right (about 12 × 13 × 30 mm). Glue or screw it. |
 | 40 mm DC fan (4010) | 1 | In the fan holder |
 
-The joint screws, clip screws and washers are modeled **beside the box** in Fusion: `Joint Screw 01–16`, `Clip Screw 1–4` and `Clip Washer 1–4`, one component each. If you move them, the script keeps them where you put them. The hinge and catch sizes are typical; check the real parts against the yellow placeholders.
+The joint screws, clip screws and washers are modeled **beside the box** in Fusion: `Joint Screw 01–16`, `Clip Screw 1–4` and `Clip Washer 1–4`, one component each, for reference only: the real ones are metal. If you move them, the script keeps them where you put them. The hinge and catch sizes are typical; check the real parts against the yellow placeholders.
 
 ## Inside the box
 
