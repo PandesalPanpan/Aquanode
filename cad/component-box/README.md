@@ -32,10 +32,10 @@ The boards and the fan appear only in the pictures; they're not printed.
 - **Layers inside.** There's a layer for the **3.5 × 4 inch PCB** on the back panel and a layer for the **relay module and buck converter** on the floor, with space for wires around them (see "Inside the box").
 - **Vents.** Each side panel has 6 slots, 3 × 27 mm, high on the panel (75–102 mm up).
 - **Fan.** A **40 mm DC fan** (4010: 40 × 40 × 10 mm) sits **outside** the left side panel, under the slots, in a fan holder that sticks out 13 mm. It's outside because there's no room inside next to the PCB. Its wire leaves through a notch low in the holder's front wall and goes into the box through a 5 mm hole just in front of it.
-- **Power jack.** The **right side panel** has an 11.2 mm hole for a DC power jack, 45 mm from the back and 54 mm up, a little below the vents.
+- **Power jack.** The **right side panel** has a square 13.2 × 11.2 mm hole for a DC power jack, 45 mm from the back and 54 mm up, a little below the vents.
   - It's a female 5.5 × 2.1 mm barrel jack with a green screw terminal.
-  - The jack goes in from inside. Its square body (13 × 11 mm on sellers' listings) fits **tightly** in a 13.2 × 11.2 mm sleeve, 7 mm deep, on the inside of the panel. The round hole is too small for the square body, so plugging in can't push the jack out. If it's too tight, file the sleeve; if it's loose, add a drop of hot glue.
-- **Sensor wire hole.** The top has one plain 11.2 mm hole near its back-left corner, the same size as the power jack's hole. All the sensor wires leave the box through it. Change `TOP_HOLES` in the script to move it or add more.
+  - Its square body (13 × 11 mm on sellers' listings) fits **tightly** through the square hole and the 7 mm deep support sleeve behind it on the inside of the panel, 10 mm of grip in all, with the round nose sticking out. If it's too tight, file the hole; if it's loose, add a drop of hot glue.
+- **Sensor wire hole.** The top has one plain 11.2 mm hole near its back-left corner, the size of the power jack's round nose. All the sensor wires leave the box through it. Change `TOP_HOLES` in the script to move it or add more.
 - **Glass clips.** Each clip is an upside-down U over the top edge of the glass.
   - One plate is screwed to the box's back and reaches 50 mm down from the top of the glass. The other plate reaches 50 mm down inside the tank.
   - The glass gap is 4.6 mm, the same as the Feeder's main body.
@@ -117,7 +117,7 @@ Measured from the box's back (the glass side) towards the door. The inside is 11
 
 - **Tank height.** The box's bottom hangs 97.5 mm below the top of the glass. A 4-inch (101.6 mm) tall tank leaves only about 4 mm between the box and the table. If the tank sits on a mat or has a rim at the bottom, raise the box (`box_drop`).
 - **Measure the buck converter.** Its size (66 × 36 mm) comes from sellers' listings; change `FLOOR_BOARDS` in the script if yours differs. The boards' holes are drilled to match the real boards, so no hole positions need measuring.
-- **Measure the power jack.** Measure the round nose's diameter and the square body's width and height. Then change `jack_nose_d` (about 0.5 mm bigger than the nose) and `jack_body` (0.2 mm bigger than the square body, for a tight fit).
+- **Measure the power jack.** Measure the round nose's diameter and the square body's width and height. Then change `jack_body` (0.2 mm bigger than the square body, for a tight fit).
 - **Measure the PCB's mounting holes.** The default is 3.5 mm from each edge (`BACK_BOARDS`). A hole up to about 5 mm in from the edge still lands on a corner support.
 - **Check the hinges and the catch** against the yellow placeholders once you've bought them.
 - **`glass_gap`:** 4.6 mm, the same gap as the Feeder's printed main body (`Main_Body-FINAL`), which was tried on the tank's glass and fits well. Change it only if the box goes on different glass.
