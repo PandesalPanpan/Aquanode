@@ -80,7 +80,9 @@ PARAMS = {
     "fan_wire_d": 5.0,     # hole in the side panel for the fan's wire, just in front of the holder, low down
     # Glass clips (same idea as the Feeder's hook)
     "glass_gap": 4.6,      # same gap as the Feeder's printed main body (Main_Body-FINAL), tested on the tank's glass
-    "clip_t": 4.5,         # clip plate thickness (Feeder: 4.5)
+    "clip_t": 4.5,         # clip plate thickness (Feeder: 4.5): the bridge and the plate inside the tank
+    "clip_back_t": 5.5,    # the plate bolted to the box: 1 mm thicker, so the bolt's tip stays 1 mm short of its
+                           # glass face and nothing pokes into the gap where the glass goes
     "clip_w": 24.0,        # clip width along the glass
     "clip_plate_h": 50.0,  # plate bolted to the box's back, measured down from the top of the glass
     "box_drop": -14.5,     # how far the box's top is BELOW the top of the glass (negative: above it). -14.5:
@@ -93,7 +95,12 @@ PARAMS = {
     "bolt_d": 3.4,         # M3 clearance
     "bolt_pitch": 22.0,    # two bolts per clip, one above the other
     "nut_af": 5.8,         # M3 nut across flats + clearance (pocket on the clip's glass side)
-    "nut_depth": 2.6,
+    "nut_depth": 3.0,      # pocket depth: the nut (2.4 mm) sits at its bottom, 0.6 mm under the glass face
+    # Clip bolts (bought): M3 x 8 mm socket head bolt, head inside the box on a washer; M3 nut in the clip's pocket.
+    "clip_bolt_len": 8.0,  # under the head
+    "washer_d": 7.0, "washer_t": 0.5,
+    "bolt_head_d": 5.5, "bolt_head_h": 3.0,
+    "nut_t": 2.4, "nut_size": 5.5,  # real nut: thickness and across flats
     # DC power jack in the RIGHT side panel (seen from the front), just under that panel's vent slots: a female
     # 5.5 x 2.1 mm barrel jack with a screw terminal block (the common "DC female adapter"). It goes in from inside,
     # round nose out through the hole; its ribbed body sits in a short sleeve on the panel's inside face. MEASURE
@@ -573,27 +580,49 @@ def hex_prism(xc, zc, y0, y1, af):
 
 
 def make_clip(xc):
-    """Inverted-U hook: plate on the box's back, bridge over the glass, inner plate down into the tank.
-    The bridge sits on the glass; its top is box_drop + clip_t above the box's top edge."""
+    """Inverted-U hook: plate on the box's back (clip_back_t thick), bridge over the glass, inner plate down into
+    the tank. The bridge sits on the glass; its top is box_drop + clip_t above the box's top edge."""
     x0, x1, top = xc - clip_w / 2, xc + clip_w / 2, glass_top + clip_t
-    g, tt = glass_gap, clip_t
+    g, tt, tb = glass_gap, clip_t, clip_back_t
     zb = glass_top - clip_plate_h
-    clip = union(box(x0, -tt, zb, x1, 0, top),
-                 box(x0, -(2 * tt + g), top - tt, x1, -tt, top),
-                 box(x0, -(2 * tt + g), top - tt - hook_len, x1, -(tt + g), top))
-    c1 = cut_halfspace(box(x0 - 1, -tt - 1, zb - 1, x1 + 1, -tt + lead_in + 1, zb + lead_in + 1),
-                       (x0, -tt + lead_in, zb), (0, 1, 1))
+    clip = union(box(x0, -tb, zb, x1, 0, top),
+                 box(x0, -(tb + g + tt), top - tt, x1, -tb, top),
+                 box(x0, -(tb + g + tt), top - tt - hook_len, x1, -(tb + g), top))
+    c1 = cut_halfspace(box(x0 - 1, -tb - 1, zb - 1, x1 + 1, -tb + lead_in + 1, zb + lead_in + 1),
+                       (x0, -tb + lead_in, zb), (0, 1, 1))
     zb2 = top - tt - hook_len
-    c2 = cut_halfspace(box(x0 - 1, -(tt + g) - lead_in - 1, zb2 - 1, x1 + 1, -(tt + g) + 1, zb2 + lead_in + 1),
-                       (x0, -(tt + g), zb2 + lead_in), (0, -1, 1))
+    c2 = cut_halfspace(box(x0 - 1, -(tb + g) - lead_in - 1, zb2 - 1, x1 + 1, -(tb + g) + 1, zb2 + lead_in + 1),
+                       (x0, -(tb + g), zb2 + lead_in), (0, -1, 1))
     cut(clip, c1, c2)
     for z in bolt_zs:
-        cut(clip, cyl((xc, -tt - 1, z), (xc, 1, z), bolt_d))
-        cut(clip, hex_prism(xc, z, -tt - 0.01, -tt + nut_depth, nut_af))
+        cut(clip, cyl((xc, -tb - 1, z), (xc, 1, z), bolt_d))
+        cut(clip, hex_prism(xc, z, -tb - 0.01, -tb + nut_depth, nut_af))
     return clip
 
 
 clips = [make_clip(x) for x in clip_xs]
+
+# The clip bolts must not reach the gap where the glass goes, but must still reach well into the nut.
+bolt_tip_y = t + washer_t - clip_bolt_len            # the bolt's tip (the clip's glass face is at -clip_back_t)
+nut_y0, nut_y1 = -clip_back_t + nut_depth - nut_t, -clip_back_t + nut_depth  # nut at the bottom of its pocket
+assert bolt_tip_y >= -clip_back_t + 0.8, "the clip bolt pokes into the glass gap: use a shorter bolt"
+assert nut_y1 - bolt_tip_y >= 1.5, "the clip bolt barely reaches into the nut: use a longer bolt"
+
+
+def clip_bolts_placeholder(xc):
+    """Bought parts, not printed: per bolt a washer and a socket head inside the box, the shank through the back
+    panel and the clip, and the nut in the clip's pocket."""
+    parts = []
+    for z in bolt_zs:
+        nut = hex_prism(xc, z, nut_y0, nut_y1, nut_size)
+        cut(nut, cyl((xc, nut_y0 - 1, z), (xc, nut_y1 + 1, z), 3.0))
+        parts += [cyl((xc, t, z), (xc, t + washer_t, z), washer_d),
+                  cyl((xc, t + washer_t, z), (xc, t + washer_t + bolt_head_h, z), bolt_head_d),
+                  cyl((xc, bolt_tip_y, z), (xc, t + washer_t + 0.1, z), 3.0), nut]
+    return union(*parts)
+
+
+clip_bolts = [clip_bolts_placeholder(x) for x in clip_xs]
 
 
 # --- Fusion document, exports, previews ---------------------------------------------------------
@@ -641,7 +670,8 @@ def screw_len(b, below):  # longest standard M3 screw that doesn't poke out of w
 PARTS = [("Floor", floor_p), ("Back", back_p), ("Side Left (hinge)", side_left), ("Side Right", side_right),
          ("Top", top_p), ("Fan Holder", holder), ("Clip Left", clips[0]), ("Clip Right", clips[1]),
          ("Door", door), ("PLACEHOLDER Hinge Bottom", hinges[0]), ("PLACEHOLDER Hinge Top", hinges[1]),
-         ("PLACEHOLDER Magnetic Catch", catch_p), ("PLACEHOLDER Catch Strike Plate", strike_p)]
+         ("PLACEHOLDER Magnetic Catch", catch_p), ("PLACEHOLDER Catch Strike Plate", strike_p),
+         ("PLACEHOLDER Clip Bolts Left", clip_bolts[0]), ("PLACEHOLDER Clip Bolts Right", clip_bolts[1])]
 PLACEHOLDERS = [n for n, _ in PARTS if n.startswith("PLACEHOLDER")]   # bought parts: shown, never printed
 COLORS = {n: "Paint - Enamel Glossy (Yellow)" for n in PLACEHOLDERS}
 
@@ -758,7 +788,10 @@ def _publish(app, design, existing):
               "glue or screw them. A hook and eye fits the same spot. (Yellow placeholders in the model.)",
               *(["  Optional: rubber grommets for the wire holes in the top ("
                  + ", ".join(f"{d:g} mm" for _, d in WIRE_HOLES) + ")"] if WIRE_HOLES else []),
-              "  4 x M3 x 12 mm bolt + 4 x M3 nut (clips: bolt head inside the box, nut in the clip's hex pocket)",
+              f"  4 x M3 x {clip_bolt_len:g} mm socket head bolt + 4 x M3 washer + 4 x M3 nut (clips: bolt head on its "
+              "washer inside the box, nut in the clip's hex pocket). Not longer: the tip ends "
+              f"{bolt_tip_y + clip_back_t:g} mm short of the clip's glass face, so nothing pokes into the glass gap. "
+              "(Yellow placeholders in the model.)",
               f"  1 x {fan_size:g} mm DC fan (4010, {fan_size:g} x {fan_size:g} x {fan_t:g} mm) in the fan holder "
               f"outside the {fan_side} side panel, + 4 x M3 x 16 mm self-tapping screw (through the fan and the holder "
               "into the panel)",
