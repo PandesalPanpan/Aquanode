@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'door.step',
-/* time_stamp */ '2026-12-02T18:04:00+08:00',
+/* time_stamp */ '2026-12-03T01:29:04+08:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -240,7 +240,7 @@ SOLID_ANGLE_UNIT()
 #189=PRODUCT_DEFINITION_SHAPE('',$,#192);
 #190=SHAPE_REPRESENTATION('',(#120),#182);
 #191=PRODUCT_DEFINITION_CONTEXT('part definition',#196,'design');
-#192=PRODUCT_DEFINITION('2026-12-02-18-04-00-808','print_door',#193,#191);
+#192=PRODUCT_DEFINITION('2026-12-03-01-29-04-695','print_door',#193,#191);
 #193=PRODUCT_DEFINITION_FORMATION('',$,#198);
 #194=PRODUCT_RELATED_PRODUCT_CATEGORY('print_door','print_door',(#198));
 #195=APPLICATION_PROTOCOL_DEFINITION('international standard',
@@ -248,7 +248,7 @@ SOLID_ANGLE_UNIT()
 #196=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #197=PRODUCT_CONTEXT('part definition',#196,'mechanical');
-#198=PRODUCT('2026-12-02-18-04-00-808','print_door',$,(#197));
+#198=PRODUCT('2026-12-03-01-29-04-695','print_door',$,(#197));
 #199=PRESENTATION_STYLE_ASSIGNMENT((#200));
 #200=SURFACE_STYLE_USAGE(.BOTH.,#201);
 #201=SURFACE_SIDE_STYLE('',(#202));

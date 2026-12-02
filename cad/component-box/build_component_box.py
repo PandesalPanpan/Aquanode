@@ -48,9 +48,10 @@ PARAMS = {
     "cleat_l": 8.0,        # block length along the joint
     "cleat_h": 8.0,        # block size along the screw
     "top_cleat_h": 5.0,    # side panels' blocks under the top: shorter, so they stay above the PCB
-    "screw_clear": 3.5,    # M3 clearance hole in the panel the screw passes through (a little loose: printed
-                           # holes come out a bit small)
-    "pilot_d": 2.5,        # pilot hole for M3 self-tapping screws
+    # Screw holes are printed UNDERSIZE on purpose: the screws aren't bought yet, so every hole is drilled out to
+    # suit them. M3 self-tapping: drill the through holes 3.2-3.5 mm and the pilot holes 2.5 mm.
+    "screw_clear": 2.5,    # through hole in the panel the screw passes through (drill out to the screw's size)
+    "pilot_d": 2.0,        # pilot hole the screw bites into (drill out to about the screw's core)
     "hinge_space": 18.0,   # clear strip along the front of the left side panel for the hinge leaves
     # Front door: a plain plate over the whole front. Bought hinges on the left, a bought magnetic catch on the
     # right. The hinges and the catch are PLACEHOLDERS only (not printed): typical sizes, check the real parts.
@@ -94,7 +95,7 @@ PARAMS = {
     "lead_in": 1.5,        # chamfer on the plates' bottom inner edges so the clip slides onto the glass
     "clip_inset": 34.0,    # clip centre from each end of the box: clips 56 mm apart, both on the 4 in glass
     "tank_w": 101.6,       # width of the tank's glass wall the box hangs on
-    "bolt_d": 3.5,         # M3 clearance for the clip screws in the back panel
+    "bolt_d": 2.5,         # through hole for the clip screws in the back panel (drill out, like screw_clear)
     "bolt_pitch": 22.0,    # two bolts per clip, one above the other
     # Clip screws: M3 x 8 mm pan head self-tapping screw on a washer, from inside the box, through the back panel
     # into a pilot hole in the clip's plate (no nut, nothing in the glass gap). Its tip stays 1 mm short of the gap.
@@ -692,8 +693,9 @@ def threaded_screw(L):
     return union(*parts, screw_head(L))
 
 
-# The 16 screws that join the panels (pan head self-tapping, from outside through a 3.5 mm hole in one panel
-# into a 2.5 mm pilot hole in a block on the other): floor 6 and top 6 (into the side and back panels' blocks),
+# The 16 screws that join the panels (pan head self-tapping, from outside through a hole in one panel into a pilot
+# hole in a block on the other; both printed undersize and drilled out): floor 6 and top 6 (into the side and back
+# panels' blocks),
 # back 4 (into the side panels' blocks). Each screw ends at least 1 mm short of the bottom of its pilot hole, so it
 # never bottoms out or pokes through its block: 8 mm screws into the 8 mm blocks (pilot 7 mm deep), 6 mm screws for
 # the top into the side panels' 5 mm blocks (pilot 4 mm deep). Modeled beside the box, each its own component.
@@ -883,6 +885,9 @@ def _publish(app, design, existing):
                f"  {len(b['holes'])} x M3 x {screw_len(b, 1.4)} mm self-tapping screw for the {name} "
                f"(floor, {b['standoff']:g} mm standoffs)" for name, b in FLOOR_BOARDS.items()]
     lines += ["", "HARDWARE",
+              f"  ALL SCREW HOLES ARE PRINTED UNDERSIZE (through holes {screw_clear:g} mm, pilot holes {pilot_d:g} mm): "
+              "drill them out to suit the screws you buy. For M3 self-tapping screws: through holes 3.2-3.5 mm, "
+              "pilot holes 2.5 mm (not deeper than they are).",
               f"  {n_joint - 2 * len(SIDE_FLOOR_Y)} x M3 x {JOINT_LEN:g} mm pan head self-tapping screw to join the panels",
               f"  {2 * len(SIDE_FLOOR_Y)} x M3 x {TOP_SIDE_LEN:g} mm pan head self-tapping screw: top into the side panels (shorter blocks)",
               f"  (All 16 are modeled beside the box as Joint Screw 01-16; also print/joint_screw_m3x{JOINT_LEN:g} and "
