@@ -23,7 +23,7 @@ Green is the PCB, blue is the relay and buck converter, and black is the fan. Th
 
 > ⚠️ **NOT FINAL: the buck converter's size** (66 × 36 mm, from sellers' listings). It is **red** in the pictures; measure it before printing. The relay module is measured (1.6 × 1.6 in, 40.6 mm), the PCB is 3.5 × 4 in, and the clips' 4.6 mm glass gap is the Feeder's, which fits the tank.
 >
-> **Drill-yourself mounting.** The relay module and buck converter sit on printed posts (6 mm tall, 8 mm wide), and the PCB on four **rounded L-shaped corner supports** (10 mm tall, each arm 16 mm long and 9 mm wide along the board's edges, with round arm ends, a rounded outer corner and a smooth inside corner), all **solid: no hole**. They're where the boards' holes are expected, and each board's outline is engraved around them (1 mm wide, 0.6 mm deep). Set the board on its outline, mark where its holes land on the posts, drill 2.5 mm, and use M3 self-tapping screws (12 mm for the PCB, 8 mm for the modules).
+> **Drill-yourself mounting.** The relay module and buck converter sit on printed posts (6 mm tall, 8 mm wide), and the PCB on four **rounded L-shaped corner supports** (10 mm tall, each arm 16 mm long and 9 mm wide along the board's edges, with round arm ends and a smooth inside corner; the outer corner, under the PCB's corner, stays square), all **solid: no hole**. They're where the boards' holes are expected, and each board's outline is engraved around them (1 mm wide, 0.6 mm deep). Set the board on its outline, mark where its holes land on the posts, drill 2.5 mm, and use M3 self-tapping screws (12 mm for the PCB, 8 mm for the modules).
 
 ## Parts
 

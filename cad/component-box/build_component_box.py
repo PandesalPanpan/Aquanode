@@ -223,13 +223,14 @@ def corner_l_rects(b, edge=0.5):
     return out
 
 
-CORNER_R_OUT = 3.0   # rounding of a corner support's outer corner (under the board's corner)
+CORNER_R_OUT = 0.0   # rounding of a corner support's outer corner (under the board's corner); 0 = sharp
 CORNER_R_IN = 4.0    # fillet in the inside corner where the two arms meet
 
 
 def rounded_corner_l(b, y0, y1, edge=0.5):
     """The corner supports of a board with corner_l as smooth solids standing on the back panel (Y from y0
-    to y1): each is an L with round arm ends, a rounded outer corner and a filleted inside corner."""
+    to y1): each is an L with round arm ends, a filleted inside corner, and an outer corner rounded by
+    CORNER_R_OUT (sharp when 0)."""
     (bw, bh), (bx, bv) = b["size"], b["at"]
     arm, wid = b["corner_l"]
     r_end = wid / 2
@@ -253,9 +254,10 @@ def rounded_corner_l(b, y0, y1, edge=0.5):
             fillet = prism(cu, su, cv, sv, wid - 0.01, wid - 0.01, wid + CORNER_R_IN, wid + CORNER_R_IN)
             cut(fillet, disc(cu, su, cv, sv, wid + CORNER_R_IN, wid + CORNER_R_IN, CORNER_R_IN, 1))
             union(sh, fillet)
-            corner = prism(cu, su, cv, sv, -1, -1, CORNER_R_OUT, CORNER_R_OUT)
-            cut(corner, disc(cu, su, cv, sv, CORNER_R_OUT, CORNER_R_OUT, CORNER_R_OUT, 1))
-            cut(sh, corner)
+            if CORNER_R_OUT > 0:
+                corner = prism(cu, su, cv, sv, -1, -1, CORNER_R_OUT, CORNER_R_OUT)
+                cut(corner, disc(cu, su, cv, sv, CORNER_R_OUT, CORNER_R_OUT, CORNER_R_OUT, 1))
+                cut(sh, corner)
             out.append(sh)
     return out
 
