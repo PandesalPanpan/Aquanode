@@ -778,6 +778,7 @@ PARTS = [("Floor", floor_p), ("Back", back_p), ("Side Left (hinge)", side_left),
 SAMPLES = CLIP_SCREWS + CLIP_WASHERS + [n for n, _ in JOINT_SCREWS]  # beside the box
 PLACEHOLDERS = [n for n, _ in PARTS if n.startswith("PLACEHOLDER")]   # bought parts: shown, never printed
 COLORS = {n: "Paint - Enamel Glossy (Yellow)" for n in PLACEHOLDERS + SAMPLES}
+KEEP_ALL = [n for n, _ in PARTS]
 
 
 def run(_context: str):
@@ -799,7 +800,10 @@ def fingerprint(body):
         bb.minPoint.x, bb.minPoint.y, bb.minPoint.z, bb.maxPoint.x, bb.maxPoint.y, bb.maxPoint.z))
 
 
-def update_open_document(_context: str = "", rebuild=()):
+KEPT = set()  # parts left exactly as they are in Fusion during this run
+
+
+def update_open_document(_context: str = "", rebuild=(), keep=()):
     """Rebuilds the box INSIDE the open Fusion document (e.g. "COMPONENT BOX EDITED"): each part's
     body is replaced in the component with the same name, components for parts that no longer exist
     are deleted, and missing ones are added. Doesn't save the document.
@@ -807,7 +811,8 @@ def update_open_document(_context: str = "", rebuild=()):
     Parts changed BY HAND in Fusion are KEPT: a body that no longer matches the fingerprint the script
     stamped on it (or, with no stamp, doesn't match what the script builds now) is left as it is, and
     the print files and pictures use it. Bring the change into the script, then name the part in
-    `rebuild` to replace it anyway."""
+    `rebuild` to replace it anyway. Parts named in `keep` are never replaced (keep=KEEP_ALL: only re-export the
+    print files and pictures from what's in Fusion)."""
     global PARTS
     app = adsk.core.Application.get()
     design = adsk.fusion.Design.cast(app.activeProduct)
@@ -828,6 +833,9 @@ def update_open_document(_context: str = "", rebuild=()):
     kept = set()
     for occ in root.occurrences:
         n = occ.component.name
+        if n in keep and n in names and occ.component.bRepBodies.count == 1:
+            kept.add(n)
+            continue
         if n not in names or n in SAMPLES or n in rebuild or occ.component.bRepBodies.count != 1:
             continue
         body = occ.component.bRepBodies.item(0)
@@ -837,6 +845,8 @@ def update_open_document(_context: str = "", rebuild=()):
             print("KEPT (changed by hand in Fusion):", n)
     PARTS = [(n, tbm.copy(root.occurrences.itemByName(n + ":1").component.bRepBodies.item(0)) if n in kept else sh)
              for n, sh in PARTS]
+    KEPT.clear()
+    KEPT.update(kept)
     existing = {}
     for occ in list(root.occurrences):
         if occ.component.name in names:
@@ -866,6 +876,9 @@ def _publish(app, design, existing):
     occs = {}
     for name, sh in PARTS:
         occ = existing.get(name)
+        if name in KEPT and occ is not None:  # left untouched
+            occs[name] = occ
+            continue
         if occ is None:
             occs[name] = add_part(name, sh, COLORS.get(name))
             b = occs[name].component.bRepBodies.item(0)

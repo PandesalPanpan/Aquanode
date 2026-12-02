@@ -23,7 +23,7 @@ The boards and the fan appear only in the pictures; they're not printed.
 
 ## What it is
 
-- **Separate flat panels.** The floor, back, left side, right side, top and door are separate parts, plus a small fan holder and two glass clips. Each one prints flat without supports. The panels screw together from outside (see "Putting it together").
+- **Separate flat panels.** The floor, back, left side, right side, top and door are separate parts, plus a small fan holder and two glass clips. Each one prints flat without supports. The panels screw together from outside (see "Putting it together"), into small joint blocks on the inside of the next panel. The blocks are 10–11 mm tall (8 mm under the top on the side panels).
 - **Front door.** A flat 124 × 112 × 3 mm door covers the whole front.
   - It hangs on two bought butt hinges on the left side (seen from the front), 20 mm and 92 mm up.
   - A bought magnetic cabinet catch holds it shut on the right side. A hook and eye fits the same spot.
@@ -47,7 +47,7 @@ The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes a
 > ⚠️ **NOT FINAL: the buck converter's size** (66 × 36 mm, from sellers' listings). It is **red** in the pictures; measure it before printing. The relay module is measured (1.6 × 1.6 in, 40.6 mm) and the PCB is 3.5 × 4 in.
 >
 > **Drill-yourself mounting.** None of the board supports has a hole; you drill them to match your boards.
-> - The relay module and the buck converter sit on solid printed posts, 6 mm tall and 8 mm wide.
+> - The relay module and the buck converter sit on solid printed posts, 10 mm tall and 8 mm wide.
 > - The PCB sits on four solid L-shaped corner supports, 10 mm tall. Each arm is 14 mm long and 7 mm wide, runs along the board's edge and has a round end.
 > - The supports are where the boards' holes are expected, and each board's outline is engraved around them (1 mm wide, 0.6 mm deep).
 > - Set each board on its outline, mark where its holes land on the supports, and drill 2.5 mm. Use M3 self-tapping screws: 12 mm for the PCB, 8 mm for the modules.
@@ -58,7 +58,7 @@ The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes a
 
 | Print | Qty | Size | How it sits on the bed |
 |---|---|---|---|
-| `print/floor.stl` | 1 | 124 × 90 × 9 mm | As it sits in the box, posts up |
+| `print/floor.stl` | 1 | 124 × 90 × 13 mm | As it sits in the box, posts up |
 | `print/back.stl` | 1 | 124 × 106 × 13 mm | Outside face down |
 | `print/side_left.stl` | 1 | 106 × 87 × 9 mm | Outside face down |
 | `print/side_right.stl` | 1 | 106 × 87 × 10 mm | Outside face down, jack sleeve up |
@@ -66,6 +66,7 @@ The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes a
 | `print/door.stl` | 1 | 124 × 112 × 3 mm | Flat |
 | `print/fan_holder.stl` | 1 | 44 × 44 × 13 mm | Plate down, open side up |
 | `print/glass_clip.stl` | 2 | 54 × 16 × 24 mm | On its side, with the U shape flat |
+
 **The screws and washers aren't printed.** The team uses real metal screws and washers it already has. The ones modeled beside the box only show their size and where they go.
 
 ### Hardware
@@ -77,7 +78,7 @@ All the screws are **M3 pan head self-tapping screws** (5.6 mm head, 2.4 mm tall
 | What | Qty | Where it goes |
 |---|---|---|
 | M3 × 8 mm screw | 12 | Joins the panels: floor, back, and the top into the back panel |
-| M3 × 6 mm screw | 4 | Joins the top to the side panels, whose blocks are shorter so they stay above the PCB |
+| M3 × 6 mm screw | 4 | Joins the top to the side panels, whose blocks under the top have shallower pilot holes (4 mm) |
 | M3 × 8 mm screw + M3 washer | 4 + 4 | Clips. Each goes from inside the box, through its washer and the back panel, into a blind pilot hole in the clip (printed 1.5 mm, drilled to 2.5 mm for M3). It goes 4.5 mm into the clip and stops 1 mm short of the bottom of its pilot hole, with another 1 mm of solid plastic before the clip's glass side. Nothing reaches into the glass gap, and nothing has to fit inside it. That's why the clip's plate against the box is 6.5 mm thick; the rest of the clip is 4.5 mm. |
 | M3 × 12 mm screw | 4 | The PCB, into its corner supports (drill yourself) |
 | M3 × 8 mm screw | 8 | The relay module and the buck converter, into their posts (drill yourself) |
@@ -96,7 +97,7 @@ Measured from the box's back (the glass side) towards the door. The inside is 11
 |---|---|---|
 | 0–35 | **PCB layer** | The 3.5 × 4 in PCB (101.6 × 88.9 mm) on its 10 mm corner supports on the back panel, with its 4-inch side along the glass and its parts facing the door. There's 20 mm of room for the parts on the PCB. Its screws are reached through the door. Wires can also run in the 10 mm behind the PCB. |
 | 35–36 | Wire space | Between the PCB's parts and the boards on the floor. |
-| 36–77 | **Component layer** | The **2-channel relay module** (40.6 × 40.6 mm, screw terminals facing the door) and the **LM2596 buck converter with display** (66 × 36 mm, NOT FINAL), side by side on 6 mm posts on the floor. The buck's screw terminals at its two ends have about 5 mm of room each, so connect its wires before screwing it down. Above the boards there's about 75 mm of space for wires. |
+| 36–77 | **Component layer** | The **2-channel relay module** (40.6 × 40.6 mm, screw terminals facing the door) and the **LM2596 buck converter with display** (66 × 36 mm, NOT FINAL), side by side on 10 mm posts on the floor. The buck's screw terminals at its two ends have about 5 mm of room each, so connect its wires before screwing it down. Above the boards there's about 75 mm of space for wires. |
 | 77–87 | Wire space | Along the front, behind the door. The team adds its own wire holders after printing. |
 
 ## Putting it together
@@ -159,9 +160,16 @@ def run(_context: str):
 What the script does:
 - It replaces each part's body inside the open file and keeps the components and their colours.
 - It doesn't save the file, so press Ctrl+S afterwards.
-- It also rewrites `component_box.f3d`, the files in `print/`, and the preview pictures.
+- It also rewrites `component_box.f3d`, the files in `print/`, and the preview pictures, from the parts as they are in Fusion.
 - To build the box in a new design instead, use `["run"]("")`.
 
-Changes made by hand in Fusion to the box's parts are lost when the script replaces them, so make those changes in the script or tell whoever runs it. The exception is the loose screws and washers beside the box: they stay wherever they were moved.
+**Changes made by hand in Fusion are kept.** The team resizes parts by hand in Fusion (for example the joint blocks and the board posts), so the script never overwrites them:
+- If a part no longer matches what the script last built, the script leaves it as it is, prints `KEPT (changed by hand in Fusion)`, and exports that version to `print/`.
+- Components the script didn't make are left alone.
+- The loose screws and washers stay wherever they were moved.
+- To only re-export the print files and pictures without touching any part, run `["update_open_document"](keep=g["KEEP_ALL"])`, with `g` the result of `runpy.run_path(...)`.
+- To replace a hand-changed part on purpose, first copy the change into the script, then name the part: `["update_open_document"](rebuild=["Floor"])`.
+
+Small changes, such as the hole sizes or the power jack's hole, can also be made straight in the Fusion parts, then copied into the script so the two stay the same.
 
 Don't add Fusion's thread feature, or create and close documents, from scripts that run on this file. Both crashed Fusion while the screws were being made, which is why the screws' threads are built as plain shapes: rings at the 0.5 mm M3 pitch.

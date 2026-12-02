@@ -1,5 +1,7 @@
 # Fit check: PCB and modules inside the Component Box
 
+> **Older study.** This fit check was made for an earlier version of the box. The current Component Box (door, glass clips, drill-yourself board supports, screw holes printed tight) is described in [`cad/component-box/README.md`](../component-box/README.md).
+
 > [!WARNING]
 > **NOT FINAL sizes in this design:** the buck's size and screw posts (hole positions guessed), and the pH, turbidity, relay and DS18B20 board sizes (typical sizes, not measured). In the pictures they are **yellow/black striped with red labels**. Change them in `cad/component-box/draft_mounts.py` (buck) and `cad/fit-check/build_fit_check.py` (boards).
 
