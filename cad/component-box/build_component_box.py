@@ -47,7 +47,14 @@ PARAMS = {
     "cleat_in": 6.0,       # how far a block sticks out of its wall
     "cleat_l": 8.0,        # block length along the joint
     "cleat_h": 8.0,        # block size along the screw
-    "top_cleat_h": 5.0,    # side panels' blocks under the top: shorter, so they stay above the PCB
+    "side_floor_cleat_h": 11.0,  # side panels' blocks on the floor: 3 mm taller (resized by hand in Fusion)
+    "back_floor_cleat_h": 10.0,  # back panel's blocks on the floor: 2 mm taller (resized by hand in Fusion)
+    "side_back_cleat_h": 10.0,   # side panels' blocks for the back panel: 2 mm taller (resized by hand in Fusion)
+    "back_top_cleat_h": 10.0,    # back panel's blocks under the top: 2 mm taller (resized by hand in Fusion)
+    "top_cleat_h": 8.0,    # side panels' blocks under the top (resized by hand in Fusion from 5 mm; still clear of the
+                           # PCB, which is between them)
+    "side_floor_pilot": 7.0,  # pilot depth in the side panels' floor blocks (unchanged when the blocks grew)
+    "top_pilot": 4.0,      # pilot depth in the side panels' blocks under the top (unchanged when the blocks grew)
     # Screw holes are printed UNDERSIZE on purpose: the screws aren't bought yet, so every hole is drilled out to
     # suit them. M3 self-tapping: drill the through holes 3.2-3.5 mm and the pilot holes 2.5 mm.
     "screw_clear": 2.5,    # through hole in the panel the screw passes through (drill out to the screw's size)
@@ -144,11 +151,11 @@ BACK_BOARDS = {
 FLOOR_BOARDS = {
     # HL-52 V1.0 2-channel relay module (JQC3F-03VDC-C relays). MEASURED 2026-12-01: 1.6 x 1.6 in (40.6 mm);
     # sellers list this compact version as 41 x 41 mm. Screw terminals face the front, pin header faces the PCB.
-    "Relay module": dict(size=(40.6, 40.6), at=(78.4, 36.0), standoff=6.0, h=17.0, drill=True,
+    "Relay module": dict(size=(40.6, 40.6), at=(78.4, 36.0), standoff=10.0, h=17.0, drill=True,
                          holes=corners(40.6, 40.6, 2.75)),
     # LM2596 buck converter with the 3-digit voltmeter display: 66 x 36 x 13 mm in sellers' listings (holes 61 x 31 mm
     # apart). Its IN and OUT screw terminals are at the two short ends, so keep room there for the wires.
-    "Buck converter": dict(size=(66.0, 36.0), at=(8.0, 36.0), standoff=6.0, h=15.0, drill=True, final=False,
+    "Buck converter": dict(size=(66.0, 36.0), at=(8.0, 36.0), standoff=10.0, h=15.0, drill=True, final=False,
                            todo="size from sellers' listings (66 x 36 mm); measure yours",
                            holes=corners(66.0, 36.0, 2.5)),
 }
@@ -306,8 +313,8 @@ assert clip_xs[1] - clip_xs[0] + clip_w <= tank_w - 4, "the clips don't both fit
 
 side_back_cleats = [(t, t + cleat_in, z - cleat_l / 2, z + cleat_l / 2) for z in SIDE_BACK_Z] + \
                    [(W - t - cleat_in, W - t, z - cleat_l / 2, z + cleat_l / 2) for z in SIDE_BACK_Z]
-back_cleats_xz = [(x - cleat_l / 2, t, x + cleat_l / 2, t + cleat_h) for x in BACK_FLOOR_X] + \
-                 [(x - cleat_l / 2, H - t - cleat_h, x + cleat_l / 2, H - t) for x in BACK_FLOOR_X]
+back_cleats_xz = [(x - cleat_l / 2, t, x + cleat_l / 2, t + back_floor_cleat_h) for x in BACK_FLOOR_X] + \
+                 [(x - cleat_l / 2, H - t - back_top_cleat_h, x + cleat_l / 2, H - t) for x in BACK_FLOOR_X]
 back_blocks_xz = [(c[0], c[2], c[1], c[3]) for c in side_back_cleats] + back_cleats_xz  # (x0, z0, x1, z1)
 
 for name, b in BACK_BOARDS.items():
@@ -349,7 +356,7 @@ vent_span = vent_pitch * (vent_n - 1) + vent_w
 side_y0, side_y1 = t + cleat_h + 2, D - hinge_space        # usable part of a side panel, front to back
 fan_y = (side_y0 + side_y1) / 2                             # slots and fan share this centre line
 vent_y0, vent_z0 = fan_y - vent_span / 2, vent_top - vent_h
-side_blocks_yz = [(y - cleat_l / 2, t, y + cleat_l / 2, t + cleat_h) for y in SIDE_FLOOR_Y] +                  [(y - cleat_l / 2, H - t - top_cleat_h, y + cleat_l / 2, H - t) for y in SIDE_TOP_Y] +                  [(t, z - cleat_l / 2, t + cleat_h, z + cleat_l / 2) for z in SIDE_BACK_Z]
+side_blocks_yz = [(y - cleat_l / 2, t, y + cleat_l / 2, t + side_floor_cleat_h) for y in SIDE_FLOOR_Y] +                  [(y - cleat_l / 2, H - t - top_cleat_h, y + cleat_l / 2, H - t) for y in SIDE_TOP_Y] +                  [(t, z - cleat_l / 2, t + side_back_cleat_h, z + cleat_l / 2) for z in SIDE_BACK_Z]
 # The PCB goes in through the open front: the side panels' blocks in front of it must be above or below it.
 for name, b in BACK_BOARDS.items():
     (bw, bh), (bx, bz) = b["size"], b["at"]
@@ -444,9 +451,9 @@ for x, y in top_screws:
 # --- Back panel ----------------------------------------------------------------------------------
 back_p = box(0, 0, t, W, t, H - t)
 for x in BACK_FLOOR_X:
-    for z0, z1, pz, sgn in ((t, t + cleat_h, t, 1), (H - t - cleat_h, H - t, H - t, -1)):
+    for z0, z1, pz, sgn in ((t, t + back_floor_cleat_h, t, 1), (H - t - back_top_cleat_h, H - t, H - t, -1)):
         blk, pil = cleat_with_pilot(x - cleat_l / 2, t - 0.2, z0, x + cleat_l / 2, t + cleat_in, z1,
-                                    (x, t + cleat_in / 2, pz - sgn * 0.01), (0, 0, sgn))
+                                    (x, t + cleat_in / 2, pz - sgn * 0.01), (0, 0, sgn))  # pilot 7 mm deep
         union(back_p, blk)
         cut(back_p, pil)
 for name, b in BACK_BOARDS.items():
@@ -481,15 +488,15 @@ def side_panel(hinge):
     p = box(x0, t, t, x1, D, H - t)
     bx0, bx1 = (xi - cleat_in, xi + 0.2) if hinge else (xi - 0.2, xi + cleat_in)
     xc = xi + s * cleat_in / 2
-    for y, z0, z1, pz, sgn in ([(y, t, t + cleat_h, t, 1) for y in SIDE_FLOOR_Y]
-                               + [(y, H - t - top_cleat_h, H - t, H - t, -1) for y in SIDE_TOP_Y]):
+    for y, z0, z1, pz, sgn, pd in ([(y, t, t + side_floor_cleat_h, t, 1, side_floor_pilot) for y in SIDE_FLOOR_Y]
+                                   + [(y, H - t - top_cleat_h, H - t, H - t, -1, top_pilot) for y in SIDE_TOP_Y]):
         blk, pil = cleat_with_pilot(bx0, y - cleat_l / 2, z0, bx1, y + cleat_l / 2, z1,
-                                    (xc, y, pz - sgn * 0.01), (0, 0, sgn), z1 - z0)
+                                    (xc, y, pz - sgn * 0.01), (0, 0, sgn), pd + 1)
         union(p, blk)
         cut(p, pil)
     for z in SIDE_BACK_Z:
-        blk, pil = cleat_with_pilot(bx0, t, z - cleat_l / 2, bx1, t + cleat_h, z + cleat_l / 2,
-                                    (xc, t - 0.01, z), (0, 1, 0))
+        blk, pil = cleat_with_pilot(bx0, t, z - cleat_l / 2, bx1, t + side_back_cleat_h, z + cleat_l / 2,
+                                    (xc, t - 0.01, z), (0, 1, 0))  # pilot 7 mm deep
         union(p, blk)
         cut(p, pil)
     for i in range(vent_n):
@@ -705,7 +712,8 @@ def threaded_screw(L):
 # the top into the side panels' 5 mm blocks (pilot 4 mm deep). Modeled beside the box, each its own component.
 JOINT_LEN, TOP_SIDE_LEN = 8.0, 6.0
 assert JOINT_LEN - t <= (cleat_h - 1) - 1 and JOINT_LEN - t >= 4, "joint screw length doesn't suit the blocks"
-assert TOP_SIDE_LEN - t <= (top_cleat_h - 1) - 1 and TOP_SIDE_LEN - t >= 2.5, "top screw length doesn't suit the blocks"
+assert TOP_SIDE_LEN - t <= top_pilot - 1 and TOP_SIDE_LEN - t >= 2.5, "top screw length doesn't suit the blocks"
+assert JOINT_LEN - t <= side_floor_pilot - 1, "floor screw length doesn't suit the side panels' blocks"
 JOINT_SCREWS = ([(f"Joint Screw {i + 1:02d} (M3x{JOINT_LEN:g})", JOINT_LEN) for i in range(12)]
                 + [(f"Joint Screw {i + 13:02d} (M3x{TOP_SIDE_LEN:g})", TOP_SIDE_LEN) for i in range(4)])
 assert len(JOINT_SCREWS) == len(floor_screws) * 2 + len(SIDE_BACK_Z) * 2
@@ -780,10 +788,24 @@ def run(_context: str):
     _publish(app, design, {})
 
 
-def update_open_document(_context: str = ""):
+STAMP = ("AquaNode", "built")  # attribute on each body: the fingerprint of what the script built
+
+
+def fingerprint(body):
+    bb = body.boundingBox
+    return "%.3f|" % body.volume + "|".join("%.3f" % (v * 10) for v in (
+        bb.minPoint.x, bb.minPoint.y, bb.minPoint.z, bb.maxPoint.x, bb.maxPoint.y, bb.maxPoint.z))
+
+
+def update_open_document(_context: str = "", rebuild=()):
     """Rebuilds the box INSIDE the open Fusion document (e.g. "COMPONENT BOX EDITED"): each part's
     body is replaced in the component with the same name, components for parts that no longer exist
-    are deleted, and missing ones are added. Doesn't save the document."""
+    are deleted, and missing ones are added. Doesn't save the document.
+
+    Parts changed BY HAND in Fusion are KEPT: a body that no longer matches the fingerprint the script
+    stamped on it (or, with no stamp, doesn't match what the script builds now) is left as it is, and
+    the print files and pictures use it. Bring the change into the script, then name the part in
+    `rebuild` to replace it anyway."""
     global PARTS
     app = adsk.core.Application.get()
     design = adsk.fusion.Design.cast(app.activeProduct)
@@ -801,13 +823,27 @@ def update_open_document(_context: str = ""):
                 body = body.createForAssemblyContext(occ)
             placements[sample_names[key]] = read_placement(body, "Washer" not in key)
     PARTS = [(n, placed(n, placements[n]) if n in placements else sh) for n, sh in PARTS]
+    kept = set()
+    for occ in root.occurrences:
+        n = occ.component.name
+        if n not in names or n in SAMPLES or n in rebuild or occ.component.bRepBodies.count != 1:
+            continue
+        body = occ.component.bRepBodies.item(0)
+        attr = body.attributes.itemByName(*STAMP)
+        if fingerprint(body) != (attr.value if attr else fingerprint(dict(PARTS)[n])):
+            kept.add(n)
+            print("KEPT (changed by hand in Fusion):", n)
+    PARTS = [(n, tbm.copy(root.occurrences.itemByName(n + ":1").component.bRepBodies.item(0)) if n in kept else sh)
+             for n, sh in PARTS]
     existing = {}
     for occ in list(root.occurrences):
         if occ.component.name in names:
             existing[occ.component.name] = occ
-        else:
+        elif occ.component.name.startswith(("print_", "tmp_")):  # leftovers of an interrupted run
             print("removed", occ.component.name)
             occ.deleteMe()
+        else:  # something the user added by hand: leave it
+            print("left alone (not built by the script):", occ.component.name)
     _publish(app, design, existing)
 
 
@@ -830,6 +866,8 @@ def _publish(app, design, existing):
         occ = existing.get(name)
         if occ is None:
             occs[name] = add_part(name, sh, COLORS.get(name))
+            b = occs[name].component.bRepBodies.item(0)
+            b.attributes.add(*STAMP, fingerprint(b))
             continue
         comp = occ.component
         old = [comp.bRepBodies.item(i) for i in range(comp.bRepBodies.count)]
@@ -841,6 +879,7 @@ def _publish(app, design, existing):
         if appearance:
             new.appearance = appearance
         new.name = body_name
+        new.attributes.add(*STAMP, fingerprint(new))
         occs[name] = occ
 
     os.makedirs(OUT, exist_ok=True)
@@ -848,15 +887,16 @@ def _publish(app, design, existing):
         if f.endswith((".stl", ".step")):
             os.remove(os.path.join(OUT, f))
     em = design.exportManager
+    P_ = dict(PARTS)
     prints = [
-        ("floor", to_bed(floor_p), 1, "as it sits in the box, posts up"),
-        ("back", to_bed(back_p, (1, 0, 0), 90), 1, "outside face down"),
-        ("side_left", to_bed(side_left, (0, 1, 0), 90), 1, "outside face down"),
-        ("side_right", to_bed(side_right, (0, 1, 0), -90), 1, "outside face down"),
-        ("top", to_bed(top_p, (1, 0, 0), 180), 1, "outside face down"),
-        ("fan_holder", to_bed(holder, (0, 1, 0), -90 * fan_out), 1, "plate down, open side up"),
-        ("glass_clip", to_bed(clips[0], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
-        ("door", to_bed(door, (1, 0, 0), -90), 1, "flat"),
+        ("floor", to_bed(P_["Floor"]), 1, "as it sits in the box, posts up"),
+        ("back", to_bed(P_["Back"], (1, 0, 0), 90), 1, "outside face down"),
+        ("side_left", to_bed(P_["Side Left (hinge)"], (0, 1, 0), 90), 1, "outside face down"),
+        ("side_right", to_bed(P_["Side Right"], (0, 1, 0), -90), 1, "outside face down"),
+        ("top", to_bed(P_["Top"], (1, 0, 0), 180), 1, "outside face down"),
+        ("fan_holder", to_bed(P_["Fan Holder"], (0, 1, 0), -90 * fan_out), 1, "plate down, open side up"),
+        ("glass_clip", to_bed(P_["Clip Left"], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
+        ("door", to_bed(P_["Door"], (1, 0, 0), -90), 1, "flat"),
         # No screws or washers: the team uses real metal ones. The modeled ones beside the box only show their size.
     ]
     lines = ["PRINT (PLA or PETG, 3 walls, 20% infill, no supports)"]
