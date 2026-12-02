@@ -42,9 +42,11 @@ Green is the PCB, blue is the relay and buck converter, black is the fan, and ye
 | `print/door.stl` | 1 | 124 × 112 × 3 mm | Flat |
 | `print/clip_screw.stl` | 4 | 6 × 6 × 10 mm | Head down (or buy metal ones) |
 | `print/clip_washer.stl` | 4 | 7 × 7 × 0.5 mm | Flat (or buy metal ones) |
+| `print/joint_screw_m3x10.stl` | 12 | 6 × 6 × 12 mm | Head down (or buy metal ones) |
+| `print/joint_screw_m3x8.stl` | 4 | 6 × 6 × 10 mm | Head down (or buy metal ones) |
 
 Hardware:
-- 12 × M3 × 10 mm self-tapping screws to join the panels, plus 4 × M3 × 8 mm for the top into the side panels (those blocks are shorter so they stay above the PCB).
+- 16 pan head self-tapping screws to join the panels: 12 × M3 × 10 mm, plus 4 × M3 × 8 mm for the top into the side panels (those blocks are shorter so they stay above the PCB). They're modeled beside the box as `Joint Screw 01–16`, one component each, and exported as `print/joint_screw_m3x10` and `print/joint_screw_m3x8`.
 - Door: 2 small butt hinges (about 25 mm long, 14 mm leaves) and 1 small magnetic cabinet catch (about 12 × 13 × 30 mm) with its strike plate. Check the real parts against the yellow placeholders. The panels are 3 mm thick, so use short screws or M2 bolts with nuts for the hinges, and glue or screw the catch.
 - Fan: one 40 mm DC fan (4010) and 4 × M3 × 16 mm self-tapping screws. They go through the fan and the holder into the side panel.
 - Clips: 4 × M3 × 8 mm pan head self-tapping screws and 4 × M3 washers, **no nut**. Each screw goes in from inside the box, through its washer and the back panel, into a blind 2.5 mm pilot hole in the clip, so there's nothing to fit in the glass gap and the clip's glass side stays solid. **Don't use longer screws**: an 8 mm screw ends 1 mm short of the clip's glass face. That's why the clip's plate against the box is 5.5 mm thick (the rest of the clip is 4.5 mm). The screws (with M3 threads) and washers are modeled beside the box as `Clip Screw 1–4` and `Clip Washer 1–4`, one component each, and exported as `print/clip_screw` and `print/clip_washer`. Metal screws are much stronger than printed ones.
@@ -65,7 +67,7 @@ From the glass side forward (distance from the box's back):
 
 1. Screw the two glass clips to the back panel first (from inside the box, washer under each screw head), because the screw heads end up behind the PCB.
 2. Drill the board holes (see "Drill-yourself mounting" above), then screw the PCB to the back panel, and the relay module and the buck converter to the floor. Connect the buck converter's wires first.
-3. Join the panels. Each joint is an M3 self-tapping screw through one panel into a small block on the other:
+3. Join the panels. Every joint screw goes in from **outside**: through a 3.4 mm hole in one panel into a 2.5 mm pilot hole in a small block on the inside of the next panel. Nothing has to be reached from inside, so the top can go on last:
    - floor to the back and both sides, screws from below
    - back to both sides, screws from behind
    - top to the back and both sides, screws from above

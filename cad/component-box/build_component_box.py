@@ -620,9 +620,9 @@ def washer_at(x, y):
     return w
 
 
-def screw_head():
-    """M3 pan head with a cross recess, on top of the shank (z clip_bolt_len up)."""
-    L, h = clip_bolt_len, bolt_head_h
+def screw_head(L):
+    """M3 pan head with a cross recess, on top of a shank L long."""
+    h = bolt_head_h
     hd = cyl((0, 0, L), (0, 0, L + h), bolt_head_d)
     cut(hd, box(-1.6, -0.4, L + h - 1.3, 1.6, 0.4, L + h + 1), box(-0.4, -1.6, L + h - 1.3, 0.4, 1.6, L + h + 1))
     return hd
@@ -670,13 +670,46 @@ def screw_len(b, below):  # longest standard M3 screw that doesn't poke out of w
     return max(s for s in (6, 8, 10, 12, 16) if s <= 1.6 + b["standoff"] + below - 1)
 
 
+def threaded_screw(L):
+    """M3 pan head screw, L long under the head, standing on its tip at the origin. The thread is built from plain solids (Fusion's
+    thread feature crashed Fusion here): a 2.4 mm core with a V-shaped ridge every 0.5 mm (the M3 pitch) out to
+    3 mm. The ridges are rings, not one spiral, but the shape and size match a real M3 screw."""
+    pitch, r_min, r_maj = 0.5, 1.2, 1.5
+    P0 = adsk.core.Point3D.create
+    parts = [cyl((0, 0, 0), (0, 0, L + 0.1), 2 * r_min)]
+    z = 0.0
+    while z + pitch <= L + 1e-6:
+        r0 = r_min + 0.15 if z == 0 else r_min  # the first ridge is smaller: a lead-in at the tip
+        parts += [tbm.createCylinderOrCone(P0(0, 0, z * CM), r0 * CM, P0(0, 0, (z + pitch / 2) * CM), r_maj * CM),
+                  tbm.createCylinderOrCone(P0(0, 0, (z + pitch / 2) * CM), r_maj * CM, P0(0, 0, (z + pitch) * CM),
+                                           r_min * CM)]
+        z += pitch
+    return union(*parts, screw_head(L))
+
+
+# The 16 screws that join the panels (pan head self-tapping, from outside through a 3.4 mm hole in one panel
+# into a 2.5 mm pilot hole in a block on the other): floor 6 and top 6 (into the side and back panels' blocks),
+# back 4 (into the side panels' blocks). The top's 4 screws into the side panels' shorter blocks are 8 mm, the rest
+# 10 mm. Modeled beside the box, behind the clip screws, two rows of 8, each its own component.
+JOINT_SCREWS = ([(f"Joint Screw {i + 1:02d} (M3x10)", 10.0) for i in range(12)]
+                + [(f"Joint Screw {i + 13:02d} (M3x8)", 8.0) for i in range(4)])
+assert len(JOINT_SCREWS) == len(floor_screws) * 2 + len(SIDE_BACK_Z) * 2
+clip_screw_shape = threaded_screw(clip_bolt_len)
+joint_screw_shapes = {L: threaded_screw(L) for L in {L for _, L in JOINT_SCREWS}}
+
+
+def joint_screw_at(i, L):
+    return moved(joint_screw_shapes[L], shift=(SAMPLE_XS[0] - 10 * (i % 8), SAMPLE_Y + 30 + 14 * (i // 8), 0))
+
+
 PARTS = [("Floor", floor_p), ("Back", back_p), ("Side Left (hinge)", side_left), ("Side Right", side_right),
          ("Top", top_p), ("Fan Holder", holder), ("Clip Left", clips[0]), ("Clip Right", clips[1]),
          ("Door", door), ("PLACEHOLDER Hinge Bottom", hinges[0]), ("PLACEHOLDER Hinge Top", hinges[1]),
          ("PLACEHOLDER Magnetic Catch", catch_p), ("PLACEHOLDER Catch Strike Plate", strike_p),
-         *[(n, None) for n in CLIP_SCREWS],   # filled in by _publish
-         *[(n, washer_at(x, SAMPLE_Y + 12)) for n, x in zip(CLIP_WASHERS, SAMPLE_XS)]]
-SAMPLES = CLIP_SCREWS + CLIP_WASHERS  # beside the box
+         *[(n, moved(clip_screw_shape, shift=(x, SAMPLE_Y, 0))) for n, x in zip(CLIP_SCREWS, SAMPLE_XS)],
+         *[(n, washer_at(x, SAMPLE_Y + 12)) for n, x in zip(CLIP_WASHERS, SAMPLE_XS)],
+         *[(n, joint_screw_at(i, L)) for i, (n, L) in enumerate(JOINT_SCREWS)]]
+SAMPLES = CLIP_SCREWS + CLIP_WASHERS + [n for n, _ in JOINT_SCREWS]  # beside the box
 PLACEHOLDERS = [n for n, _ in PARTS if n.startswith("PLACEHOLDER")]   # bought parts: shown, never printed
 COLORS = {n: "Paint - Enamel Glossy (Yellow)" for n in PLACEHOLDERS + SAMPLES}
 
@@ -710,29 +743,8 @@ def update_open_document(_context: str = ""):
     _publish(app, design, existing)
 
 
-def threaded_screw():
-    """M3 x 8 pan head screw, standing on its tip at the origin. The thread is built from plain solids (Fusion's
-    thread feature crashed Fusion here): a 2.4 mm core with a V-shaped ridge every 0.5 mm (the M3 pitch) out to
-    3 mm. The ridges are rings, not one spiral, but the shape and size match a real M3 screw."""
-    pitch, r_min, r_maj, L = 0.5, 1.2, 1.5, clip_bolt_len
-    P0 = adsk.core.Point3D.create
-    parts = [cyl((0, 0, 0), (0, 0, L + 0.1), 2 * r_min)]
-    z = 0.0
-    while z + pitch <= L + 1e-6:
-        r0 = r_min + 0.15 if z == 0 else r_min  # the first ridge is smaller: a lead-in at the tip
-        parts += [tbm.createCylinderOrCone(P0(0, 0, z * CM), r0 * CM, P0(0, 0, (z + pitch / 2) * CM), r_maj * CM),
-                  tbm.createCylinderOrCone(P0(0, 0, (z + pitch / 2) * CM), r_maj * CM, P0(0, 0, (z + pitch) * CM),
-                                           r_min * CM)]
-        z += pitch
-    return union(*parts, screw_head())
-
-
 def _publish(app, design, existing):
-    global PARTS
     root = design.rootComponent
-    screw = threaded_screw()
-    PARTS = [(n, moved(screw, shift=(SAMPLE_XS[CLIP_SCREWS.index(n)], SAMPLE_Y, 0)) if sh is None else sh)
-             for n, sh in PARTS]
 
     def add_part(name, sh, color=None):
         occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
@@ -777,8 +789,10 @@ def _publish(app, design, existing):
         ("fan_holder", to_bed(holder, (0, 1, 0), -90 * fan_out), 1, "plate down, open side up"),
         ("glass_clip", to_bed(clips[0], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
         ("door", to_bed(door, (1, 0, 0), -90), 1, "flat"),
-        ("clip_screw", to_bed(screw, (1, 0, 0), 180), 4, "head down (or buy metal M3 x 8 mm self-tapping screws)"),
+        ("clip_screw", to_bed(clip_screw_shape, (1, 0, 0), 180), 4, "head down (or buy metal M3 x 8 mm self-tapping screws)"),
         ("clip_washer", to_bed(washer_at(0, 0)), 4, "flat (or buy metal M3 washers)"),
+        *[(f"joint_screw_m3x{L:g}", to_bed(sh, (1, 0, 0), 180), sum(1 for _, l in JOINT_SCREWS if l == L),
+           f"head down (or buy metal M3 x {L:g} mm self-tapping screws)") for L, sh in sorted(joint_screw_shapes.items(), reverse=True)],
     ]
     lines = ["PRINT (PLA or PETG, 3 walls, 20% infill, no supports)"]
     for stem, sh, qty, how in prints:
@@ -807,8 +821,12 @@ def _publish(app, design, existing):
                f"  {len(b['holes'])} x M3 x {screw_len(b, 1.4)} mm self-tapping screw for the {name} "
                f"(floor, {b['standoff']:g} mm standoffs)" for name, b in FLOOR_BOARDS.items()]
     lines += ["", "HARDWARE",
-              f"  {n_joint - 2 * len(SIDE_FLOOR_Y)} x M3 x 10 mm self-tapping screw to join the panels",
-              f"  {2 * len(SIDE_FLOOR_Y)} x M3 x 8 mm self-tapping screw: top into the side panels (shorter blocks)",
+              f"  {n_joint - 2 * len(SIDE_FLOOR_Y)} x M3 x 10 mm pan head self-tapping screw to join the panels",
+              f"  {2 * len(SIDE_FLOOR_Y)} x M3 x 8 mm pan head self-tapping screw: top into the side panels (shorter blocks)",
+              "  (All 16 are modeled beside the box as Joint Screw 01-16; also print/joint_screw_m3x10 and m3x8.) Every "
+              "joint screw goes in from OUTSIDE: through a 3.4 mm hole in one panel into a 2.5 mm pilot hole in a block "
+              "on the next panel, so the box can be closed last. Order: floor (from below), back (from behind), top "
+              "(from above) last.",
               f"  2 x small butt hinge for the door (about {hinge_len:g} mm long, {hinge_leaf:g} mm leaves), on the left "
               "side (seen from the front): one leaf on the side panel's front strip, one on the door. The panels are "
               f"{t:g} mm thick: use short screws or M2 bolts with nuts. (Yellow placeholders in the model.)",
