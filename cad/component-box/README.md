@@ -23,7 +23,7 @@ The boards and the fan appear only in the pictures; they're not printed.
 
 ## What it is
 
-- **Separate flat panels.** The floor, back, left side, right side, top and door are separate parts, plus a small fan holder and two glass clips. Each one prints flat without supports. The panels screw together from outside (see "Putting it together"), into small joint blocks on the inside of the next panel. The blocks are 10–11 mm tall (8 mm under the top on the side panels).
+- **Separate flat panels.** The floor, back, left side, right side, top and door are separate parts, plus a small fan holder and two glass clips. Each one prints flat without supports. The panels screw together from outside (see "Putting it together"), into small joint blocks on the inside of the next panel. The blocks are 10–11 mm tall; the side panels' blocks are 11 mm at the floor and under the top.
 - **Front door.** A 124 × 112 × 3 mm door covers the whole front.
   - Its inside face has a 3 mm thick **inner layer** that fits into the box's opening, like a cabinet door or the old lid, so the door closes properly. It's 0.5 mm smaller than the opening all round, with its corners notched around the joint blocks. The door is 6 mm thick there.
   - It hangs on two bought butt hinges on the left side (seen from the front), 20 mm and 92 mm up.
@@ -48,7 +48,7 @@ The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes a
 > ⚠️ **NOT FINAL: the buck converter's size** (66 × 36 mm, from sellers' listings). It is **red** in the pictures; measure it before printing. The relay module is measured (1.6 × 1.6 in, 40.6 mm) and the PCB is 3.5 × 4 in.
 >
 > **Drill-yourself mounting.** None of the board supports has a hole; you drill them to match your boards.
-> - The relay module and the buck converter sit on solid printed posts, 10 mm tall and 8 mm wide.
+> - The relay module and the buck converter sit on solid printed posts, 12 mm tall and 8 mm wide.
 > - The PCB sits on four solid L-shaped corner supports, 10 mm tall. Each arm is 14 mm long and 7 mm wide, runs along the board's edge and has a round end.
 > - The supports are where the boards' holes are expected, and each board's outline is engraved around them (1 mm wide, 0.6 mm deep).
 > - Set each board on its outline, mark where its holes land on the supports, and drill 2.5 mm. Use M3 self-tapping screws: 12 mm for the PCB, 8 mm for the modules.
@@ -98,7 +98,7 @@ Measured from the box's back (the glass side) towards the door. The inside is 11
 |---|---|---|
 | 0–35 | **PCB layer** | The 3.5 × 4 in PCB (101.6 × 88.9 mm) on its 10 mm corner supports on the back panel, with its 4-inch side along the glass and its parts facing the door. There's 20 mm of room for the parts on the PCB. Its screws are reached through the door. Wires can also run in the 10 mm behind the PCB. |
 | 35–36 | Wire space | Between the PCB's parts and the boards on the floor. |
-| 36–77 | **Component layer** | The **2-channel relay module** (40.6 × 40.6 mm, screw terminals facing the door) and the **LM2596 buck converter with display** (66 × 36 mm, NOT FINAL), side by side on 10 mm posts on the floor. The buck's screw terminals at its two ends have about 5 mm of room each, so connect its wires before screwing it down. Above the boards there's about 75 mm of space for wires. |
+| 36–77 | **Component layer** | The **2-channel relay module** (40.6 × 40.6 mm, screw terminals facing the door) and the **LM2596 buck converter with display** (66 × 36 mm, NOT FINAL), side by side on 12 mm posts on the floor. The buck's screw terminals at its two ends have about 5 mm of room each, so connect its wires before screwing it down. Above the boards there's about 75 mm of space for wires. |
 | 77–87 | Wire space | Along the front, behind the door. The team adds its own wire holders after printing. |
 
 ## Putting it together

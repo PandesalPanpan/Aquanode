@@ -1,12 +1,12 @@
 PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
   1 x floor.stl  124 x 90 x 15 mm, 38.0 cm3, as it sits in the box, posts up
   1 x back.stl  124 x 106 x 13 mm, 46.4 cm3, outside face down
-  1 x side_left.stl  106 x 87 x 9 mm, 25.8 cm3, outside face down
-  1 x side_right.stl  106 x 87 x 10 mm, 29.7 cm3, outside face down
+  1 x side_left.stl  106 x 87 x 9 mm, 26.1 cm3, outside face down
+  1 x side_right.stl  106 x 87 x 10 mm, 30.0 cm3, outside face down
   1 x top.stl  124 x 90 x 3 mm, 33.1 cm3, outside face down
   1 x fan_holder.stl  44 x 44 x 13 mm, 6.0 cm3, plate down, open side up
   2 x glass_clip.stl  54 x 16 x 24 mm, 14.8 cm3, on its side, U shape flat on the bed
-  1 x door.stl  124 x 112 x 6 mm, 77.8 cm3, outside face down, inner layer up
+  1 x door.stl  124 x 112 x 6 mm, 77.7 cm3, outside face down, inner layer up
 
 HARDWARE
   ALL SCREW HOLES ARE PRINTED UNDERSIZE (through holes 2 mm, pilot holes 1.5 mm): drill them out to suit the screws you buy. For M3 self-tapping screws: through holes 3.2-3.5 mm, pilot holes 2.5 mm (not deeper than they are).
@@ -18,8 +18,8 @@ HARDWARE
   4 x M3 x 8 mm pan head self-tapping screw + 4 x M3 washer (clips: from inside the box through the back panel into a 1.5 mm pilot hole in the clip; no nut). Not longer: the tip ends 2 mm short of the clip's glass face, so nothing pokes into the glass gap. (Modeled beside the box as Clip Screw 1-4 and Clip Washer 1-4, for reference only: real metal screws and washers are used, not printed ones.)
   1 x 40 mm DC fan (4010, 40 x 40 x 10 mm) in the fan holder outside the left side panel, + 4 x M3 x 16 mm self-tapping screw (through the fan and the holder into the panel)
   4 x M3 x 12 mm self-tapping screw for the PCB 3.5x4 in (back panel, 10 mm solid L-shaped corner supports): DRILL YOURSELF. Set the board on its engraved outline, mark where its holes land, drill 2.5 mm
-  4 x M3 x 12 mm self-tapping screw for the Relay module (floor, 10 mm solid posts): DRILL YOURSELF. Set the board on its engraved outline, mark where its holes land, drill 2.5 mm
-  4 x M3 x 12 mm self-tapping screw for the Buck converter (floor, 10 mm solid posts): DRILL YOURSELF. Set the board on its engraved outline, mark where its holes land, drill 2.5 mm
+  4 x M3 x 12 mm self-tapping screw for the Relay module (floor, 12 mm solid posts): DRILL YOURSELF. Set the board on its engraved outline, mark where its holes land, drill 2.5 mm
+  4 x M3 x 12 mm self-tapping screw for the Buck converter (floor, 12 mm solid posts): DRILL YOURSELF. Set the board on its engraved outline, mark where its holes land, drill 2.5 mm
 
 LAYERS, FROM THE GLASS SIDE (Y, mm from the box's back)
   0-35  PCB layer: back panel, standoffs, PCB, parts on the PCB (wires can also run behind the PCB)
@@ -41,8 +41,8 @@ DOOR
 
 BOARDS (seen from the front; x is measured from the box's outside right end)
   PCB 3.5x4 in: 101.6 x 88.9 mm on the back panel, x 11.2, 12.5 mm up, 10 mm off the back
-  Relay module: 40.6 x 40.6 mm on the floor, x 78.4, 36 mm from the back, 10 mm off the floor, parts 17 mm tall
-  Buck converter: 66 x 36 mm on the floor, x 8, 36 mm from the back, 10 mm off the floor, parts 15 mm tall  << NOT FINAL: size from sellers' listings (66 x 36 mm); measure yours
+  Relay module: 40.6 x 40.6 mm on the floor, x 78.4, 36 mm from the back, 12 mm off the floor, parts 17 mm tall
+  Buck converter: 66 x 36 mm on the floor, x 8, 36 mm from the back, 12 mm off the floor, parts 15 mm tall  << NOT FINAL: size from sellers' listings (66 x 36 mm); measure yours
 
 Outside: 124 x 90 x 112 mm without the door, 124 x 93 x 112 mm with it. Inside: 118 x 87 x 106 mm.
 Glass gap 4.6 mm (fits glass up to 4.2 mm; foam tape if thinner). The clips' tops are 10 mm under the box's top; the box's top is 14.5 mm above the glass and its bottom 97.5 mm below the top of the glass; the clips reach 50 mm down the box's back and 50 mm down inside the tank.
