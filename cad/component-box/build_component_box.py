@@ -51,8 +51,8 @@ PARAMS = {
     "back_floor_cleat_h": 10.0,  # back panel's blocks on the floor: 2 mm taller (resized by hand in Fusion)
     "side_back_cleat_h": 10.0,   # side panels' blocks for the back panel: 2 mm taller (resized by hand in Fusion)
     "back_top_cleat_h": 10.0,    # back panel's blocks under the top: 2 mm taller (resized by hand in Fusion)
-    "top_cleat_h": 8.0,    # side panels' blocks under the top (resized by hand in Fusion from 5 mm; still clear of the
-                           # PCB, which is between them)
+    "top_cleat_h": 11.0,   # side panels' blocks under the top: as tall as their blocks on the floor (still clear of
+                           # the PCB, which is between them)
     "side_floor_pilot": 7.0,  # pilot depth in the side panels' floor blocks (unchanged when the blocks grew)
     "top_pilot": 4.0,      # pilot depth in the side panels' blocks under the top (unchanged when the blocks grew)
     # Screw holes are printed UNDERSIZE on purpose: the screws aren't bought yet, so every hole is drilled out to
@@ -64,6 +64,9 @@ PARAMS = {
     # Front door: a plain plate over the whole front. Bought hinges on the left, a bought magnetic catch on the
     # right. The hinges and the catch are PLACEHOLDERS only (not printed): typical sizes, check the real parts.
     "door_t": 3.0,
+    "door_lip": 3.0,       # inner layer on the door's inside face that fits into the box's opening (like a cabinet
+                           # door or the old lid), so the door closes properly
+    "door_lip_gap": 0.5,   # clearance all round between the inner layer and the opening and joint blocks
     "hinge_len": 25.0,     # small butt hinge: length along the hinge pin
     "hinge_leaf": 14.0,    # width of each leaf
     "hinge_leaf_t": 1.0,
@@ -112,13 +115,16 @@ PARAMS = {
     "bolt_head_d": 5.6, "bolt_head_h": 2.4,  # pan head
     # DC power jack in the RIGHT side panel (seen from the front), just under that panel's vent slots: a female
     # 5.5 x 2.1 mm barrel jack with a screw terminal block (the common "DC female adapter"). It goes in from inside,
-    # its square body goes TIGHTLY through a square hole in the panel and the short sleeve (support) on the panel's
-    # inside face, round nose out. MEASURE yours: the square body is 13 x 11 mm on sellers' listings.
-    "jack_below_vents": 13.0,  # plastic between the vent slots and the sleeve's top
+    # its square body sits TIGHTLY in the short square sleeve (guide) on the panel's inside face, and its narrower
+    # ribbed part goes through a smaller square hole in the panel, so the body can't be pushed out (the ledge stops it).
+    # The square body, the jack's widest part: about 14 x 13 mm (0.55 x 0.5 in) from typical specs found online; a
+    # ruler measurement of the team's jack gave about 0.5 x 0.4 in, so check yours before printing.
+    "jack_below_vents": 12.2,  # plastic between the vent slots and the sleeve's top
     "jack_nose_d": 11.2,       # round nose + clearance (the sensor wire hole in the top is this size)
-    "jack_body": (13.2, 11.2), # square body, across y (front-back) and z (up-down): 13 x 11 mm + 0.2 (tight fit)
-    "jack_sleeve_out": (19.6, 15.6),  # the sleeve's outside, front-back and up-down (unchanged when the opening
-                                      # was made tighter)
+    "jack_body": (14.2, 13.2), # square guide sleeve, across y (front-back) and z (up-down): 14 x 13 mm + 0.2 (tight)
+    "jack_hole": (10.9, 8.4),  # hole through the panel for the narrower ribbed part (set by hand in Fusion): leaves a
+                               # 1 mm ledge all round that the square body rests against
+    "jack_sleeve_out": (19.6, 17.2),  # the sleeve's outside, front-back and up-down (walls at least 2 mm)
     "jack_sleeve_h": 7.0,      # how far the sleeve reaches into the box (stays clear of the PCB sliding in)
 }
 globals().update(PARAMS)
@@ -153,11 +159,11 @@ BACK_BOARDS = {
 FLOOR_BOARDS = {
     # HL-52 V1.0 2-channel relay module (JQC3F-03VDC-C relays). MEASURED 2026-12-01: 1.6 x 1.6 in (40.6 mm);
     # sellers list this compact version as 41 x 41 mm. Screw terminals face the front, pin header faces the PCB.
-    "Relay module": dict(size=(40.6, 40.6), at=(78.4, 36.0), standoff=10.0, h=17.0, drill=True,
+    "Relay module": dict(size=(40.6, 40.6), at=(78.4, 36.0), standoff=12.0, h=17.0, drill=True,
                          holes=corners(40.6, 40.6, 2.75)),
     # LM2596 buck converter with the 3-digit voltmeter display: 66 x 36 x 13 mm in sellers' listings (holes 61 x 31 mm
     # apart). Its IN and OUT screw terminals are at the two short ends, so keep room there for the wires.
-    "Buck converter": dict(size=(66.0, 36.0), at=(8.0, 36.0), standoff=10.0, h=15.0, drill=True, final=False,
+    "Buck converter": dict(size=(66.0, 36.0), at=(8.0, 36.0), standoff=12.0, h=15.0, drill=True, final=False,
                            todo="size from sellers' listings (66 x 36 mm); measure yours",
                            holes=corners(66.0, 36.0, 2.5)),
 }
@@ -168,7 +174,7 @@ WIRE_HOLE_Y = 60.0      # distance of the row from the box's back
 WIRE_HOLE_GAP = 7.0     # plastic left between two holes
 # Single plain holes in the top: (name, x, y from the box's back, diameter). x is from the box's right end
 # (seen from the front), so a big x is on the left.
-TOP_HOLES = [("Sensor wires", 92.0, 31.0, jack_nose_d)]   # top left, same size as the power jack's hole
+TOP_HOLES = [("Sensor wires", 99.0, 31.0, jack_nose_d)]   # top left (moved to x 99 by hand in Fusion), 11.2 mm
 
 # Zip-tie anchors on the floor near the front: (x, y). The tie goes through the tunnel under the bundle.
 # None: the team adds its own wire holders after printing.
@@ -375,6 +381,8 @@ for blk in side_blocks_yz:
 # of the PCB layer), its sleeve's top jack_below_vents under the slots.
 _jbw, _jbh = jack_body
 _jow, _joh = jack_sleeve_out
+assert jack_hole[0] <= _jbw and jack_hole[1] <= _jbh and jack_hole != (_jbw, _jbh), \
+    "the power jack's hole must be smaller than its sleeve, or the jack can be pushed out"
 assert _jow - _jbw >= 4 and _joh - _jbh >= 4, "the power jack's sleeve walls are too thin"
 jack_y = max((vent_rect[0] + vent_rect[2]) / 2, pcb_layer_y + _jow / 2 + 1)
 jack_z = vent_z0 - jack_below_vents - _joh / 2
@@ -508,7 +516,9 @@ def side_panel(hinge):
     if not hinge:  # the power jack, under the slots: sleeve on the inside face, nose hole through the panel
         (y0_, z0_, y1_, z1_) = jack_sleeve
         union(p, box(t - 0.2, y0_, z0_, t + jack_sleeve_h, y1_, z1_))
-        cut(p, box(-1, jack_y - _jbw / 2, jack_z - _jbh / 2, t + jack_sleeve_h + 1, jack_y + _jbw / 2, jack_z + _jbh / 2))
+        cut(p, box(t, jack_y - _jbw / 2, jack_z - _jbh / 2, t + jack_sleeve_h + 1, jack_y + _jbw / 2, jack_z + _jbh / 2))
+        _jhw, _jhh = jack_hole
+        cut(p, box(-1, jack_y - _jhw / 2, jack_z - _jhh / 2, t + 0.01, jack_y + _jhw / 2, jack_z + _jhh / 2))
     if hinge == fan_on_left:  # the fan: round opening, 4 pilot holes for its screws, and the hole for its wire
         cut(p, cyl((x0 - 1, fan_y, fan_z), (x1 + 1, fan_y, fan_z), fan_hole))
         for by, bz in fan_bolts:
@@ -556,6 +566,13 @@ holder = fan_holder()
 
 # --- Door and its placeholders ------------------------------------------------------------------
 door = box(0, D, 0, W, D + door_t, H)
+# The inner layer: door_lip_gap smaller than the opening all round, notched around the joint blocks near the front.
+_lip = box(t + door_lip_gap, D - door_lip, t + door_lip_gap, W - t - door_lip_gap, D + 0.1, H - t - door_lip_gap)
+_front_blocks = ([(x0_, z0_, x1_, z1_) for y0_, z0_, y1_, z1_ in side_blocks_yz if y1_ > D - door_lip - door_lip_gap
+                  for x0_, x1_ in ((t, t + cleat_in), (W - t - cleat_in, W - t))])
+for x0_, z0_, x1_, z1_ in _front_blocks:
+    cut(_lip, box(x0_ - door_lip_gap, D - door_lip - 1, z0_ - door_lip_gap, x1_ + door_lip_gap, D + 1, z1_ + door_lip_gap))
+union(door, _lip)
 hinge_zs = (hinge_inset, H - hinge_inset)
 for hz in hinge_zs:  # the hinge leaf on the left side panel must stay clear of the fan's wire hole
     assert (abs(hz - fan_wire[1]) >= hinge_len / 2 + fan_wire_d / 2 + 1
@@ -573,11 +590,13 @@ def hinge_placeholder(zc):
 
 
 hinges = [hinge_placeholder(z) for z in hinge_zs]
-# Magnetic catch: body on the right side panel's inside face, its magnet facing the door; strike plate on the door.
+# Magnetic catch: body on the right side panel's inside face, its magnet facing the door; strike plate on the face
+# of the door's inner layer (so both sit door_lip further back than the box's front).
 _cx, _cy, _cz = catch_size
-catch_p = box(t, D - strike_size[1] - _cy, H / 2 - _cz / 2, t + _cx, D - strike_size[1], H / 2 + _cz / 2)
-strike_p = box(t, D - strike_size[1], H / 2 - strike_size[2] / 2, t + strike_size[0], D, H / 2 + strike_size[2] / 2)
-assert D - strike_size[1] - _cy >= side_y1 - 1, "the magnetic catch reaches past the lock strip at the front"
+_df = D - door_lip  # the door's inner face when closed
+catch_p = box(t, _df - strike_size[1] - _cy, H / 2 - _cz / 2, t + _cx, _df - strike_size[1], H / 2 + _cz / 2)
+strike_p = box(t, _df - strike_size[1], H / 2 - strike_size[2] / 2, t + strike_size[0], _df, H / 2 + strike_size[2] / 2)
+assert _df - strike_size[1] - _cy >= side_y1 - 1, "the magnetic catch reaches past the lock strip at the front"
 
 
 
@@ -911,7 +930,7 @@ def _publish(app, design, existing):
         ("top", to_bed(P_["Top"], (1, 0, 0), 180), 1, "outside face down"),
         ("fan_holder", to_bed(P_["Fan Holder"], (0, 1, 0), -90 * fan_out), 1, "plate down, open side up"),
         ("glass_clip", to_bed(P_["Clip Left"], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
-        ("door", to_bed(P_["Door"], (1, 0, 0), -90), 1, "flat"),
+        ("door", to_bed(P_["Door"], (1, 0, 0), -90), 1, "outside face down, inner layer up"),
         # No screws or washers: the team uses real metal ones. The modeled ones beside the box only show their size.
     ]
     lines = ["PRINT (PLA or PETG, 3 walls, 20% infill, no supports)"]
@@ -945,7 +964,7 @@ def _publish(app, design, existing):
               "drill them out to suit the screws you buy. For M3 self-tapping screws: through holes 3.2-3.5 mm, "
               "pilot holes 2.5 mm (not deeper than they are).",
               f"  {n_joint - 2 * len(SIDE_FLOOR_Y)} x M3 x {JOINT_LEN:g} mm pan head self-tapping screw to join the panels",
-              f"  {2 * len(SIDE_FLOOR_Y)} x M3 x {TOP_SIDE_LEN:g} mm pan head self-tapping screw: top into the side panels (shorter blocks)",
+              f"  {2 * len(SIDE_FLOOR_Y)} x M3 x {TOP_SIDE_LEN:g} mm pan head self-tapping screw: top into the side panels (their pilot holes are {top_pilot:g} mm deep)",
               "  (All 16 are modeled beside the box as Joint Screw 01-16, for reference only: real metal screws are "
               f"used, not printed ones.) Every joint screw goes in from OUTSIDE: through a {screw_clear:g} mm hole in one "
               f"panel into a {pilot_d:g} mm pilot hole in a block "
@@ -955,7 +974,7 @@ def _publish(app, design, existing):
               "side (seen from the front): one leaf on the side panel's front strip, one on the door. The panels are "
               f"{t:g} mm thick: use short screws or M2 bolts with nuts. (Yellow placeholders in the model.)",
               f"  1 x small magnetic cabinet catch (about {_cx:g} x {_cy:g} x {_cz:g} mm) with its strike plate, on "
-              "the right side: catch inside on the side panel's front strip, strike plate on the door's inside face; "
+              "the right side: catch inside on the side panel's front strip, strike plate on the face of the door's inner layer; "
               "glue or screw them. A hook and eye fits the same spot. (Yellow placeholders in the model.)",
               *(["  Optional: rubber grommets for the wire holes in the top ("
                  + ", ".join(f"{d:g} mm" for _, d in WIRE_HOLES) + ")"] if WIRE_HOLES else []),
@@ -983,8 +1002,9 @@ def _publish(app, design, existing):
                 + [f"  {n}: {d:g} mm hole, {x:g} mm from the box's right end, {y:g} mm from the back"
                    for n, x, y, d in TOP_HOLES]),
               "", "SIDES",
-              f"  Right side: power jack, {_jbw:g} x {_jbh:g} mm square hole centred {jack_y:g} mm from the back and {jack_z:g} mm up, "
-              f"just under the slots; the jack's square body fits tightly through it and the {jack_sleeve_h:g} mm sleeve behind it",
+              f"  Right side: power jack, {jack_hole[0]:g} x {jack_hole[1]:g} mm square hole centred {jack_y:g} mm from the back and {jack_z:g} mm up, "
+              f"just under the slots; the jack's square body fits tightly in the {_jbw:g} x {_jbh:g} mm, {jack_sleeve_h:g} mm deep "
+              "sleeve behind it, and the ledge where the hole is smaller stops it being pushed out",
               f"  Vents: {vent_n} slots {vent_w:g} x {vent_h:g} mm on each side panel, {vent_rect[0]:g}-"
               f"{vent_rect[2]:g} mm from the back, {vent_z0:g}-{vent_top:g} mm up",
               f"  {fan_side.capitalize()} side: {fan_size:g} mm fan under the slots, centred {fan_y:g} mm from the back and {fan_z:g} mm "
@@ -993,7 +1013,10 @@ def _publish(app, design, existing):
               f"{fan_wire_d:g} mm hole just in front of it",
               f"  Both sides: the front {D - side_y1:.0f} mm is left clear (hinges on the left, magnetic catch on the right)",
               "", "DOOR",
-              f"  A flat {W:g} x {H:g} x {door_t:g} mm plate over the whole front. Hinges {hinge_zs[0]:g} and "
+              f"  A {W:g} x {H:g} x {door_t:g} mm plate over the whole front, with a {door_lip:g} mm inner layer on its "
+              f"inside face that fits into the box's opening ({door_lip_gap:g} mm clearance all round, notched around "
+              "the joint blocks), so the door closes properly like a cabinet door. "
+              f"Hinges {hinge_zs[0]:g} and "
               f"{hinge_zs[1]:g} mm up on the left; magnetic catch centred {H / 2:g} mm up on the right. Hide the "
               "door and the PLACEHOLDER parts before exporting the panels for printing.",
               "", "BOARDS (seen from the front; x is measured from the box's outside right end)"]
@@ -1086,10 +1109,16 @@ def _publish(app, design, existing):
     set_view(vp, centre, (-0.6, 1, 0.5), os.path.join(HERE, "preview_front.png"))
     # The loose screws and washers, close up (wherever they were put in Fusion).
     show(SAMPLES)
+    # their bodies may be hidden in Fusion (the team uses real screws): shown only for this picture
+    hidden_bodies = [b for n in SAMPLES for b in occs[n].component.bRepBodies if not b.isLightBulbOn]
+    for b in hidden_bodies:
+        b.isLightBulbOn = True
     bbs = [sh.boundingBox for n, sh in PARTS if n in SAMPLES]
     hw_centre = tuple((min(getattr(b.minPoint, a) for b in bbs) + max(getattr(b.maxPoint, a) for b in bbs)) / 2 / CM
                       for a in "xyz")
     set_view(vp, hw_centre, (-0.35, 1, 0.9), os.path.join(HERE, "preview_hardware.png"))
+    for b in hidden_bodies:
+        b.isLightBulbOn = False
     show([n for n, _ in PARTS])
     for o in foreign:
         o.isLightBulbOn = True
