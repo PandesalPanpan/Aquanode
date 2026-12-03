@@ -51,8 +51,8 @@ PARAMS = {
     "back_floor_cleat_h": 10.0,  # back panel's blocks on the floor: 2 mm taller (resized by hand in Fusion)
     "side_back_cleat_h": 10.0,   # side panels' blocks for the back panel: 2 mm taller (resized by hand in Fusion)
     "back_top_cleat_h": 10.0,    # back panel's blocks under the top: 2 mm taller (resized by hand in Fusion)
-    "top_cleat_h": 8.0,    # side panels' blocks under the top (resized by hand in Fusion from 5 mm; still clear of the
-                           # PCB, which is between them)
+    "top_cleat_h": 11.0,   # side panels' blocks under the top: as tall as their blocks on the floor (still clear of
+                           # the PCB, which is between them)
     "side_floor_pilot": 7.0,  # pilot depth in the side panels' floor blocks (unchanged when the blocks grew)
     "top_pilot": 4.0,      # pilot depth in the side panels' blocks under the top (unchanged when the blocks grew)
     # Screw holes are printed UNDERSIZE on purpose: the screws aren't bought yet, so every hole is drilled out to
@@ -159,11 +159,11 @@ BACK_BOARDS = {
 FLOOR_BOARDS = {
     # HL-52 V1.0 2-channel relay module (JQC3F-03VDC-C relays). MEASURED 2026-12-01: 1.6 x 1.6 in (40.6 mm);
     # sellers list this compact version as 41 x 41 mm. Screw terminals face the front, pin header faces the PCB.
-    "Relay module": dict(size=(40.6, 40.6), at=(78.4, 36.0), standoff=10.0, h=17.0, drill=True,
+    "Relay module": dict(size=(40.6, 40.6), at=(78.4, 36.0), standoff=12.0, h=17.0, drill=True,
                          holes=corners(40.6, 40.6, 2.75)),
     # LM2596 buck converter with the 3-digit voltmeter display: 66 x 36 x 13 mm in sellers' listings (holes 61 x 31 mm
     # apart). Its IN and OUT screw terminals are at the two short ends, so keep room there for the wires.
-    "Buck converter": dict(size=(66.0, 36.0), at=(8.0, 36.0), standoff=10.0, h=15.0, drill=True, final=False,
+    "Buck converter": dict(size=(66.0, 36.0), at=(8.0, 36.0), standoff=12.0, h=15.0, drill=True, final=False,
                            todo="size from sellers' listings (66 x 36 mm); measure yours",
                            holes=corners(66.0, 36.0, 2.5)),
 }
