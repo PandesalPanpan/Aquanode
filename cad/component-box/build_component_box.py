@@ -115,11 +115,13 @@ PARAMS = {
     "bolt_head_d": 5.6, "bolt_head_h": 2.4,  # pan head
     # DC power jack in the RIGHT side panel (seen from the front), just under that panel's vent slots: a female
     # 5.5 x 2.1 mm barrel jack with a screw terminal block (the common "DC female adapter"). It goes in from inside,
-    # its square body goes TIGHTLY through a square hole in the panel and the short sleeve (support) on the panel's
-    # inside face, round nose out. MEASURE yours: the square body is 13 x 11 mm on sellers' listings.
+    # its square body sits TIGHTLY in the short square sleeve (guide) on the panel's inside face, and its narrower
+    # ribbed part goes through a smaller square hole in the panel, so the body can't be pushed out (the ledge stops it).
+    # MEASURE yours: the square body is 13 x 11 mm on sellers' listings, the ribbed part measured about 0.5 x 0.4 in.
     "jack_below_vents": 13.0,  # plastic between the vent slots and the sleeve's top
     "jack_nose_d": 11.2,       # round nose + clearance (the sensor wire hole in the top is this size)
     "jack_body": (13.2, 11.2), # square body, across y (front-back) and z (up-down): 13 x 11 mm + 0.2 (tight fit)
+    "jack_hole": (12.9, 10.4), # hole through the panel for the ribbed part: 0.5 x 0.4 in (12.7 x 10.2 mm) + 0.2
     "jack_sleeve_out": (19.6, 15.6),  # the sleeve's outside, front-back and up-down (unchanged when the opening
                                       # was made tighter)
     "jack_sleeve_h": 7.0,      # how far the sleeve reaches into the box (stays clear of the PCB sliding in)
@@ -378,6 +380,8 @@ for blk in side_blocks_yz:
 # of the PCB layer), its sleeve's top jack_below_vents under the slots.
 _jbw, _jbh = jack_body
 _jow, _joh = jack_sleeve_out
+assert jack_hole[0] <= _jbw and jack_hole[1] <= _jbh and jack_hole != (_jbw, _jbh), \
+    "the power jack's hole must be smaller than its sleeve, or the jack can be pushed out"
 assert _jow - _jbw >= 4 and _joh - _jbh >= 4, "the power jack's sleeve walls are too thin"
 jack_y = max((vent_rect[0] + vent_rect[2]) / 2, pcb_layer_y + _jow / 2 + 1)
 jack_z = vent_z0 - jack_below_vents - _joh / 2
@@ -511,7 +515,9 @@ def side_panel(hinge):
     if not hinge:  # the power jack, under the slots: sleeve on the inside face, nose hole through the panel
         (y0_, z0_, y1_, z1_) = jack_sleeve
         union(p, box(t - 0.2, y0_, z0_, t + jack_sleeve_h, y1_, z1_))
-        cut(p, box(-1, jack_y - _jbw / 2, jack_z - _jbh / 2, t + jack_sleeve_h + 1, jack_y + _jbw / 2, jack_z + _jbh / 2))
+        cut(p, box(t, jack_y - _jbw / 2, jack_z - _jbh / 2, t + jack_sleeve_h + 1, jack_y + _jbw / 2, jack_z + _jbh / 2))
+        _jhw, _jhh = jack_hole
+        cut(p, box(-1, jack_y - _jhw / 2, jack_z - _jhh / 2, t + 0.01, jack_y + _jhw / 2, jack_z + _jhh / 2))
     if hinge == fan_on_left:  # the fan: round opening, 4 pilot holes for its screws, and the hole for its wire
         cut(p, cyl((x0 - 1, fan_y, fan_z), (x1 + 1, fan_y, fan_z), fan_hole))
         for by, bz in fan_bolts:
@@ -995,8 +1001,9 @@ def _publish(app, design, existing):
                 + [f"  {n}: {d:g} mm hole, {x:g} mm from the box's right end, {y:g} mm from the back"
                    for n, x, y, d in TOP_HOLES]),
               "", "SIDES",
-              f"  Right side: power jack, {_jbw:g} x {_jbh:g} mm square hole centred {jack_y:g} mm from the back and {jack_z:g} mm up, "
-              f"just under the slots; the jack's square body fits tightly through it and the {jack_sleeve_h:g} mm sleeve behind it",
+              f"  Right side: power jack, {jack_hole[0]:g} x {jack_hole[1]:g} mm square hole centred {jack_y:g} mm from the back and {jack_z:g} mm up, "
+              f"just under the slots; the jack's square body fits tightly in the {_jbw:g} x {_jbh:g} mm, {jack_sleeve_h:g} mm deep "
+              "sleeve behind it, and the ledge where the hole is smaller stops it being pushed out",
               f"  Vents: {vent_n} slots {vent_w:g} x {vent_h:g} mm on each side panel, {vent_rect[0]:g}-"
               f"{vent_rect[2]:g} mm from the back, {vent_z0:g}-{vent_top:g} mm up",
               f"  {fan_side.capitalize()} side: {fan_size:g} mm fan under the slots, centred {fan_y:g} mm from the back and {fan_z:g} mm "
