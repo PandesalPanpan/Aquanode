@@ -25,7 +25,7 @@ The boards and the fan appear only in the pictures; they're not printed.
 
 - **Separate flat panels.** The floor, back, left side, right side, top and door are separate parts, plus a small fan holder and two glass clips. Each one prints flat without supports. The panels screw together from outside (see "Putting it together"), into small joint blocks on the inside of the next panel. The blocks are 10–11 mm tall (8 mm under the top on the side panels).
 - **Front door.** A 124 × 112 × 3 mm door covers the whole front.
-  - Its inside face has a 3 mm thick **inner layer** that fits into the box's opening, like a cabinet door or the old lid, so the door closes properly. It's a plain rectangle, 0.5 mm smaller than the opening all round; the joint blocks near the front end 4 mm behind the front, so it clears them. The door is 6 mm thick there.
+  - Its inside face has a 3 mm thick **inner layer** that fits into the box's opening, like a cabinet door or the old lid, so the door closes properly. It's 0.5 mm smaller than the opening all round, with its corners notched around the joint blocks. The door is 6 mm thick there.
   - It hangs on two bought butt hinges on the left side (seen from the front), 20 mm and 92 mm up.
   - A bought magnetic cabinet catch holds it shut on the right side. A hook and eye fits the same spot.
   - Both side panels keep their front 18 mm clear for the hinges and the catch.
