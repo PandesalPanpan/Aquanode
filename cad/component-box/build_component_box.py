@@ -964,7 +964,7 @@ def _publish(app, design, existing):
               "drill them out to suit the screws you buy. For M3 self-tapping screws: through holes 3.2-3.5 mm, "
               "pilot holes 2.5 mm (not deeper than they are).",
               f"  {n_joint - 2 * len(SIDE_FLOOR_Y)} x M3 x {JOINT_LEN:g} mm pan head self-tapping screw to join the panels",
-              f"  {2 * len(SIDE_FLOOR_Y)} x M3 x {TOP_SIDE_LEN:g} mm pan head self-tapping screw: top into the side panels (shorter blocks)",
+              f"  {2 * len(SIDE_FLOOR_Y)} x M3 x {TOP_SIDE_LEN:g} mm pan head self-tapping screw: top into the side panels (their pilot holes are {top_pilot:g} mm deep)",
               "  (All 16 are modeled beside the box as Joint Screw 01-16, for reference only: real metal screws are "
               f"used, not printed ones.) Every joint screw goes in from OUTSIDE: through a {screw_clear:g} mm hole in one "
               f"panel into a {pilot_d:g} mm pilot hole in a block "
@@ -1109,10 +1109,16 @@ def _publish(app, design, existing):
     set_view(vp, centre, (-0.6, 1, 0.5), os.path.join(HERE, "preview_front.png"))
     # The loose screws and washers, close up (wherever they were put in Fusion).
     show(SAMPLES)
+    # their bodies may be hidden in Fusion (the team uses real screws): shown only for this picture
+    hidden_bodies = [b for n in SAMPLES for b in occs[n].component.bRepBodies if not b.isLightBulbOn]
+    for b in hidden_bodies:
+        b.isLightBulbOn = True
     bbs = [sh.boundingBox for n, sh in PARTS if n in SAMPLES]
     hw_centre = tuple((min(getattr(b.minPoint, a) for b in bbs) + max(getattr(b.maxPoint, a) for b in bbs)) / 2 / CM
                       for a in "xyz")
     set_view(vp, hw_centre, (-0.35, 1, 0.9), os.path.join(HERE, "preview_hardware.png"))
+    for b in hidden_bodies:
+        b.isLightBulbOn = False
     show([n for n, _ in PARTS])
     for o in foreign:
         o.isLightBulbOn = True

@@ -11,7 +11,7 @@ PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
 HARDWARE
   ALL SCREW HOLES ARE PRINTED UNDERSIZE (through holes 2 mm, pilot holes 1.5 mm): drill them out to suit the screws you buy. For M3 self-tapping screws: through holes 3.2-3.5 mm, pilot holes 2.5 mm (not deeper than they are).
   12 x M3 x 8 mm pan head self-tapping screw to join the panels
-  4 x M3 x 6 mm pan head self-tapping screw: top into the side panels (shorter blocks)
+  4 x M3 x 6 mm pan head self-tapping screw: top into the side panels (their pilot holes are 4 mm deep)
   (All 16 are modeled beside the box as Joint Screw 01-16, for reference only: real metal screws are used, not printed ones.) Every joint screw goes in from OUTSIDE: through a 2 mm hole in one panel into a 1.5 mm pilot hole in a block on the next panel, so the box can be closed last. Order: floor (from below), back (from behind), top (from above) last.
   2 x small butt hinge for the door (about 25 mm long, 14 mm leaves), on the left side (seen from the front): one leaf on the side panel's front strip, one on the door. The panels are 3 mm thick: use short screws or M2 bolts with nuts. (Yellow placeholders in the model.)
   1 x small magnetic cabinet catch (about 12 x 13 x 30 mm) with its strike plate, on the right side: catch inside on the side panel's front strip, strike plate on the face of the door's inner layer; glue or screw them. A hook and eye fits the same spot. (Yellow placeholders in the model.)

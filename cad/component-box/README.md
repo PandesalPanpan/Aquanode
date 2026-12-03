@@ -2,13 +2,15 @@
 
 This is the box for the electronics. It **hangs on the glass of the 4 × 4 inch tank** on two glass clips, which work like the hook on the Feeder's main body. The box is **124 × 90 × 112 mm** (wide × deep × tall), or 93 mm deep with its door. That's the size that fits the 3.5 × 4 inch PCB, the 2-channel relay module and the LM2596 buck converter with its display. It's wider than the tank's 101.6 mm glass (11 mm past each side), but both clips sit on the glass. The clips hold the box's top 14.5 mm above the glass, so the plant container can rest partly on it.
 
+The pictures show the current model in **"COMPONENT BOX EDITED"**, including the team's hand edits (3 December 2026).
+
 ![Closed, from the front](preview_front.png) ![Door open](preview_door_open.png)
 
 | Left side: fan and hinges | Back: the glass clips | Inside, top and door off |
 |---|---|---|
 | ![Left side](preview_left_side.png) | ![Back](preview_back_clips.png) | ![Inside](preview_inside.png) |
 
-| Layers, seen from the side | Panels pulled apart | Screws and washers |
+| Layers, seen from the side | Panels pulled apart | Screws and washers (reference only) |
 |---|---|---|
 | ![Layers](preview_layers.png) | ![Panels](preview_panels.png) | ![Hardware](preview_hardware.png) |
 
@@ -17,7 +19,7 @@ The pictures use these colours:
 - **blue:** the relay module
 - **red:** the buck converter, whose size is NOT FINAL
 - **black:** the fan
-- **yellow:** bought hardware: the door's hinges and catch, and the loose screws and washers
+- **yellow:** bought hardware: the door's hinges and catch, and the modeled screws and washers (reference only; the real ones are metal)
 
 The boards and the fan appear only in the pictures; they're not printed.
 
@@ -51,7 +53,7 @@ The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes a
 > - The relay module and the buck converter sit on solid printed posts, 12 mm tall and 8 mm wide.
 > - The PCB sits on four solid L-shaped corner supports, 10 mm tall. Each arm is 14 mm long and 7 mm wide, runs along the board's edge and has a round end.
 > - The supports are where the boards' holes are expected, and each board's outline is engraved around them (1 mm wide, 0.6 mm deep).
-> - Set each board on its outline, mark where its holes land on the supports, and drill 2.5 mm. Use M3 self-tapping screws: 12 mm for the PCB, 8 mm for the modules.
+> - Set each board on its outline, mark where its holes land on the supports, and drill 2.5 mm. Use M3 self-tapping screws: 12 mm for the PCB and for the modules.
 
 ## Parts
 
@@ -59,7 +61,7 @@ The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes a
 
 | Print | Qty | Size | How it sits on the bed |
 |---|---|---|---|
-| `print/floor.stl` | 1 | 124 × 90 × 13 mm | As it sits in the box, posts up |
+| `print/floor.stl` | 1 | 124 × 90 × 15 mm | As it sits in the box, posts up |
 | `print/back.stl` | 1 | 124 × 106 × 13 mm | Outside face down |
 | `print/side_left.stl` | 1 | 106 × 87 × 9 mm | Outside face down |
 | `print/side_right.stl` | 1 | 106 × 87 × 10 mm | Outside face down, jack sleeve up |
@@ -82,13 +84,13 @@ All the screws are **M3 pan head self-tapping screws** (5.6 mm head, 2.4 mm tall
 | M3 × 6 mm screw | 4 | Joins the top to the side panels, whose blocks under the top have shallower pilot holes (4 mm) |
 | M3 × 8 mm screw + M3 washer | 4 + 4 | Clips. Each goes from inside the box, through its washer and the back panel, into a blind pilot hole in the clip (printed 1.5 mm, drilled to 2.5 mm for M3). It goes 4.5 mm into the clip and stops 1 mm short of the bottom of its pilot hole, with another 1 mm of solid plastic before the clip's glass side. Nothing reaches into the glass gap, and nothing has to fit inside it. That's why the clip's plate against the box is 6.5 mm thick; the rest of the clip is 4.5 mm. |
 | M3 × 12 mm screw | 4 | The PCB, into its corner supports (drill yourself) |
-| M3 × 8 mm screw | 8 | The relay module and the buck converter, into their posts (drill yourself) |
+| M3 × 12 mm screw | 8 | The relay module and the buck converter, into their 12 mm posts (drill yourself) |
 | M3 × 16 mm screw | 4 | Through the fan and the fan holder into the left side panel |
 | Small butt hinge | 2 | The door, on the left (about 25 mm long, 14 mm leaves). The panels are 3 mm thick, so use short screws, or M2 bolts with nuts. |
 | Small magnetic cabinet catch with its strike plate | 1 | The door, on the right (about 12 × 13 × 30 mm). Glue or screw it. |
 | 40 mm DC fan (4010) | 1 | In the fan holder |
 
-The joint screws, clip screws and washers are modeled **beside the box** in Fusion: `Joint Screw 01–16`, `Clip Screw 1–4` and `Clip Washer 1–4`, one component each, for reference only: the real ones are metal. If you move them, the script keeps them where you put them. The hinge and catch sizes are typical; check the real parts against the yellow placeholders.
+The joint screws, clip screws and washers are modeled **beside the box** in Fusion: `Joint Screw 01–16`, `Clip Screw 1–4` and `Clip Washer 1–4`, one component each, for reference only: the real ones are metal. They're hidden in Fusion; turn them on to see them. If you move them, the script keeps them where you put them. The hinge and catch sizes are typical; check the real parts against the yellow placeholders.
 
 ## Inside the box
 
