@@ -117,14 +117,14 @@ PARAMS = {
     # 5.5 x 2.1 mm barrel jack with a screw terminal block (the common "DC female adapter"). It goes in from inside,
     # its square body sits TIGHTLY in the short square sleeve (guide) on the panel's inside face, and its narrower
     # ribbed part goes through a smaller square hole in the panel, so the body can't be pushed out (the ledge stops it).
-    # The square body, the jack's widest part, measured about 0.5 x 0.4 in (12.7 x 10.2 mm).
-    "jack_below_vents": 13.0,  # plastic between the vent slots and the sleeve's top
+    # The square body, the jack's widest part: about 14 x 13 mm (0.55 x 0.5 in) from typical specs found online; a
+    # ruler measurement of the team's jack gave about 0.5 x 0.4 in, so check yours before printing.
+    "jack_below_vents": 12.2,  # plastic between the vent slots and the sleeve's top
     "jack_nose_d": 11.2,       # round nose + clearance (the sensor wire hole in the top is this size)
-    "jack_body": (12.9, 10.4), # square guide sleeve, across y (front-back) and z (up-down): 0.5 x 0.4 in + 0.2 (tight)
+    "jack_body": (14.2, 13.2), # square guide sleeve, across y (front-back) and z (up-down): 14 x 13 mm + 0.2 (tight)
     "jack_hole": (10.9, 8.4),  # hole through the panel for the narrower ribbed part (set by hand in Fusion): leaves a
                                # 1 mm ledge all round that the square body rests against
-    "jack_sleeve_out": (19.6, 15.6),  # the sleeve's outside, front-back and up-down (unchanged when the opening
-                                      # was made tighter)
+    "jack_sleeve_out": (19.6, 17.2),  # the sleeve's outside, front-back and up-down (walls at least 2 mm)
     "jack_sleeve_h": 7.0,      # how far the sleeve reaches into the box (stays clear of the PCB sliding in)
 }
 globals().update(PARAMS)

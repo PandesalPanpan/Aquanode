@@ -2,7 +2,7 @@ PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
   1 x floor.stl  124 x 90 x 15 mm, 38.0 cm3, as it sits in the box, posts up
   1 x back.stl  124 x 106 x 13 mm, 46.4 cm3, outside face down
   1 x side_left.stl  106 x 87 x 9 mm, 25.8 cm3, outside face down
-  1 x side_right.stl  106 x 87 x 10 mm, 29.9 cm3, outside face down
+  1 x side_right.stl  106 x 87 x 10 mm, 29.7 cm3, outside face down
   1 x top.stl  124 x 90 x 3 mm, 33.1 cm3, outside face down
   1 x fan_holder.stl  44 x 44 x 13 mm, 6.0 cm3, plate down, open side up
   2 x glass_clip.stl  54 x 16 x 24 mm, 14.8 cm3, on its side, U shape flat on the bed
@@ -31,7 +31,7 @@ TOP
   Sensor wires: 11.2 mm hole, 99 mm from the box's right end, 31 mm from the back
 
 SIDES
-  Right side: power jack, 10.9 x 8.4 mm square hole centred 45.4 mm from the back and 54.2 mm up, just under the slots; the jack's square body fits tightly in the 12.9 x 10.4 mm, 7 mm deep sleeve behind it, and the ledge where the hole is smaller stops it being pushed out
+  Right side: power jack, 10.9 x 8.4 mm square hole centred 45.4 mm from the back and 54.2 mm up, just under the slots; the jack's square body fits tightly in the 14.2 x 13.2 mm, 7 mm deep sleeve behind it, and the ledge where the hole is smaller stops it being pushed out
   Vents: 6 slots 3 x 27 mm on each side panel, 23.5-61.5 mm from the back, 75-102 mm up
   Left side: 40 mm fan under the slots, centred 42.5 mm from the back and 52 mm up (36 mm opening, screws 32 mm apart), in a holder that sticks out 13 mm; its wire leaves through a notch low in the holder's front wall and goes in through a 5 mm hole just in front of it
   Both sides: the front 18 mm is left clear (hinges on the left, magnetic catch on the right)
