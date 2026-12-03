@@ -66,7 +66,7 @@ PARAMS = {
     "door_t": 3.0,
     "door_lip": 3.0,       # inner layer on the door's inside face that fits into the box's opening (like a cabinet
                            # door or the old lid), so the door closes properly
-    "door_lip_gap": 0.5,   # clearance all round between the inner layer and the opening (and to the joint blocks)
+    "door_lip_gap": 0.5,   # clearance all round between the inner layer and the opening and joint blocks
     "hinge_len": 25.0,     # small butt hinge: length along the hinge pin
     "hinge_leaf": 14.0,    # width of each leaf
     "hinge_leaf_t": 1.0,
@@ -128,9 +128,8 @@ globals().update(PARAMS)
 W, D, H = box_w, box_d, box_h
 
 # Where the panel joints are (each is one M3 screw into a block).
-SIDE_FLOOR_Y = (20.0, 82.0)    # side panels to the floor. The front pair ends 4 mm behind the box's front, so the
-                               # door's inner layer (3 mm + 0.5 mm clearance) fits in without notches
-SIDE_TOP_Y = (13.0, 82.0)      # side panels to the top (front pair: see SIDE_FLOOR_Y). The back pair sits 7 mm further back than the floor's, so
+SIDE_FLOOR_Y = (20.0, 84.0)    # side panels to the floor
+SIDE_TOP_Y = (13.0, 84.0)      # side panels to the top. The back pair sits 7 mm further back than the floor's, so
                                # its blocks under the top stay well clear of the vent slots
 SIDE_BACK_Z = (35.0, 80.0)     # side panels to the back panel
 BACK_FLOOR_X = (44.0, 80.0)    # back panel to the floor and to the top
@@ -560,11 +559,13 @@ holder = fan_holder()
 
 # --- Door and its placeholders ------------------------------------------------------------------
 door = box(0, D, 0, W, D + door_t, H)
-# The inner layer: a plain rectangle, door_lip_gap smaller than the opening all round. The joint blocks near the
-# front end far enough back that it needs no notches.
-assert all(y1_ <= D - door_lip - door_lip_gap for y0_, z0_, y1_, z1_ in side_blocks_yz), \
-    "a joint block reaches into the door's inner layer: move it back (SIDE_FLOOR_Y / SIDE_TOP_Y)"
-union(door, box(t + door_lip_gap, D - door_lip, t + door_lip_gap, W - t - door_lip_gap, D + 0.1, H - t - door_lip_gap))
+# The inner layer: door_lip_gap smaller than the opening all round, notched around the joint blocks near the front.
+_lip = box(t + door_lip_gap, D - door_lip, t + door_lip_gap, W - t - door_lip_gap, D + 0.1, H - t - door_lip_gap)
+_front_blocks = ([(x0_, z0_, x1_, z1_) for y0_, z0_, y1_, z1_ in side_blocks_yz if y1_ > D - door_lip - door_lip_gap
+                  for x0_, x1_ in ((t, t + cleat_in), (W - t - cleat_in, W - t))])
+for x0_, z0_, x1_, z1_ in _front_blocks:
+    cut(_lip, box(x0_ - door_lip_gap, D - door_lip - 1, z0_ - door_lip_gap, x1_ + door_lip_gap, D + 1, z1_ + door_lip_gap))
+union(door, _lip)
 hinge_zs = (hinge_inset, H - hinge_inset)
 for hz in hinge_zs:  # the hinge leaf on the left side panel must stay clear of the fan's wire hole
     assert (abs(hz - fan_wire[1]) >= hinge_len / 2 + fan_wire_d / 2 + 1
@@ -1005,8 +1006,8 @@ def _publish(app, design, existing):
               f"  Both sides: the front {D - side_y1:.0f} mm is left clear (hinges on the left, magnetic catch on the right)",
               "", "DOOR",
               f"  A {W:g} x {H:g} x {door_t:g} mm plate over the whole front, with a {door_lip:g} mm inner layer on its "
-              f"inside face that fits into the box's opening ({door_lip_gap:g} mm clearance all round, a plain rectangle; "
-              "the joint blocks near the front end behind it), so the door closes properly like a cabinet door. "
+              f"inside face that fits into the box's opening ({door_lip_gap:g} mm clearance all round, notched around "
+              "the joint blocks), so the door closes properly like a cabinet door. "
               f"Hinges {hinge_zs[0]:g} and "
               f"{hinge_zs[1]:g} mm up on the left; magnetic catch centred {H / 2:g} mm up on the right. Hide the "
               "door and the PLACEHOLDER parts before exporting the panels for printing.",
