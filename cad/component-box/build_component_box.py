@@ -64,6 +64,9 @@ PARAMS = {
     # Front door: a plain plate over the whole front. Bought hinges on the left, a bought magnetic catch on the
     # right. The hinges and the catch are PLACEHOLDERS only (not printed): typical sizes, check the real parts.
     "door_t": 3.0,
+    "door_lip": 3.0,       # inner layer on the door's inside face that fits into the box's opening (like a cabinet
+                           # door or the old lid), so the door closes properly
+    "door_lip_gap": 0.5,   # clearance all round between the inner layer and the opening and joint blocks
     "hinge_len": 25.0,     # small butt hinge: length along the hinge pin
     "hinge_leaf": 14.0,    # width of each leaf
     "hinge_leaf_t": 1.0,
@@ -556,6 +559,12 @@ holder = fan_holder()
 
 # --- Door and its placeholders ------------------------------------------------------------------
 door = box(0, D, 0, W, D + door_t, H)
+_lip = box(t + door_lip_gap, D - door_lip, t + door_lip_gap, W - t - door_lip_gap, D + 0.1, H - t - door_lip_gap)
+_front_blocks = ([(x0_, z0_, x1_, z1_) for y0_, z0_, y1_, z1_ in side_blocks_yz if y1_ > D - door_lip - door_lip_gap
+                  for x0_, x1_ in ((t, t + cleat_in), (W - t - cleat_in, W - t))])
+for x0_, z0_, x1_, z1_ in _front_blocks:  # notches around the joint blocks near the front
+    cut(_lip, box(x0_ - door_lip_gap, D - door_lip - 1, z0_ - door_lip_gap, x1_ + door_lip_gap, D + 1, z1_ + door_lip_gap))
+union(door, _lip)
 hinge_zs = (hinge_inset, H - hinge_inset)
 for hz in hinge_zs:  # the hinge leaf on the left side panel must stay clear of the fan's wire hole
     assert (abs(hz - fan_wire[1]) >= hinge_len / 2 + fan_wire_d / 2 + 1
@@ -573,11 +582,13 @@ def hinge_placeholder(zc):
 
 
 hinges = [hinge_placeholder(z) for z in hinge_zs]
-# Magnetic catch: body on the right side panel's inside face, its magnet facing the door; strike plate on the door.
+# Magnetic catch: body on the right side panel's inside face, its magnet facing the door; strike plate on the face
+# of the door's inner layer (so both sit door_lip further back than the box's front).
 _cx, _cy, _cz = catch_size
-catch_p = box(t, D - strike_size[1] - _cy, H / 2 - _cz / 2, t + _cx, D - strike_size[1], H / 2 + _cz / 2)
-strike_p = box(t, D - strike_size[1], H / 2 - strike_size[2] / 2, t + strike_size[0], D, H / 2 + strike_size[2] / 2)
-assert D - strike_size[1] - _cy >= side_y1 - 1, "the magnetic catch reaches past the lock strip at the front"
+_df = D - door_lip  # the door's inner face when closed
+catch_p = box(t, _df - strike_size[1] - _cy, H / 2 - _cz / 2, t + _cx, _df - strike_size[1], H / 2 + _cz / 2)
+strike_p = box(t, _df - strike_size[1], H / 2 - strike_size[2] / 2, t + strike_size[0], _df, H / 2 + strike_size[2] / 2)
+assert _df - strike_size[1] - _cy >= side_y1 - 1, "the magnetic catch reaches past the lock strip at the front"
 
 
 
@@ -911,7 +922,7 @@ def _publish(app, design, existing):
         ("top", to_bed(P_["Top"], (1, 0, 0), 180), 1, "outside face down"),
         ("fan_holder", to_bed(P_["Fan Holder"], (0, 1, 0), -90 * fan_out), 1, "plate down, open side up"),
         ("glass_clip", to_bed(P_["Clip Left"], (0, 1, 0), 90), 2, "on its side, U shape flat on the bed"),
-        ("door", to_bed(P_["Door"], (1, 0, 0), -90), 1, "flat"),
+        ("door", to_bed(P_["Door"], (1, 0, 0), -90), 1, "outside face down, inner layer up"),
         # No screws or washers: the team uses real metal ones. The modeled ones beside the box only show their size.
     ]
     lines = ["PRINT (PLA or PETG, 3 walls, 20% infill, no supports)"]
@@ -955,7 +966,7 @@ def _publish(app, design, existing):
               "side (seen from the front): one leaf on the side panel's front strip, one on the door. The panels are "
               f"{t:g} mm thick: use short screws or M2 bolts with nuts. (Yellow placeholders in the model.)",
               f"  1 x small magnetic cabinet catch (about {_cx:g} x {_cy:g} x {_cz:g} mm) with its strike plate, on "
-              "the right side: catch inside on the side panel's front strip, strike plate on the door's inside face; "
+              "the right side: catch inside on the side panel's front strip, strike plate on the face of the door's inner layer; "
               "glue or screw them. A hook and eye fits the same spot. (Yellow placeholders in the model.)",
               *(["  Optional: rubber grommets for the wire holes in the top ("
                  + ", ".join(f"{d:g} mm" for _, d in WIRE_HOLES) + ")"] if WIRE_HOLES else []),
@@ -993,7 +1004,10 @@ def _publish(app, design, existing):
               f"{fan_wire_d:g} mm hole just in front of it",
               f"  Both sides: the front {D - side_y1:.0f} mm is left clear (hinges on the left, magnetic catch on the right)",
               "", "DOOR",
-              f"  A flat {W:g} x {H:g} x {door_t:g} mm plate over the whole front. Hinges {hinge_zs[0]:g} and "
+              f"  A {W:g} x {H:g} x {door_t:g} mm plate over the whole front, with a {door_lip:g} mm inner layer on its "
+              f"inside face that fits into the box's opening ({door_lip_gap:g} mm clearance all round, notched around "
+              "the joint blocks), so the door closes properly like a cabinet door. "
+              f"Hinges {hinge_zs[0]:g} and "
               f"{hinge_zs[1]:g} mm up on the left; magnetic catch centred {H / 2:g} mm up on the right. Hide the "
               "door and the PLACEHOLDER parts before exporting the panels for printing.",
               "", "BOARDS (seen from the front; x is measured from the box's outside right end)"]
