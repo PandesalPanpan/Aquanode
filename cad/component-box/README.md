@@ -25,7 +25,7 @@ The boards and the fan appear only in the pictures; they're not printed.
 
 - **Separate flat panels.** The floor, back, left side, right side, top and door are separate parts, plus a small fan holder and two glass clips. Each one prints flat without supports. The panels screw together from outside (see "Putting it together"), into small joint blocks on the inside of the next panel. The blocks are 10–11 mm tall (8 mm under the top on the side panels).
 - **Front door.** A 124 × 112 × 3 mm door covers the whole front.
-  - Its inside face has a 3 mm thick **inner layer** that fits into the box's opening, like a cabinet door or the old lid, so the door closes properly. It's 0.5 mm smaller than the opening all round, with its corners notched around the joint blocks. The door is 6 mm thick there.
+  - Its inside face has a 3 mm thick **inner layer** that fits into the box's opening, like a cabinet door or the old lid, so the door closes properly. It's a plain rectangle, 0.5 mm smaller than the opening all round; the joint blocks near the front end 4 mm behind the front, so it clears them. The door is 6 mm thick there.
   - It hangs on two bought butt hinges on the left side (seen from the front), 20 mm and 92 mm up.
   - A bought magnetic cabinet catch holds it shut on the right side. A hook and eye fits the same spot.
   - Both side panels keep their front 18 mm clear for the hinges and the catch.
@@ -36,7 +36,7 @@ The boards and the fan appear only in the pictures; they're not printed.
 - **Power jack.** The **right side panel** has a square 13.2 × 11.2 mm hole for a DC power jack, 45 mm from the back and 54 mm up, a little below the vents.
   - It's a female 5.5 × 2.1 mm barrel jack with a green screw terminal.
   - Its square body (13 × 11 mm on sellers' listings) fits **tightly** through the square hole and the 7 mm deep support sleeve behind it on the inside of the panel, 10 mm of grip in all, with the round nose sticking out. If it's too tight, file the hole; if it's loose, add a drop of hot glue.
-- **Sensor wire hole.** The top has one plain 11.2 mm hole near its back-left corner, the size of the power jack's round nose. All the sensor wires leave the box through it. Change `TOP_HOLES` in the script to move it or add more.
+- **Sensor wire hole.** The top has one plain 11.2 mm hole near its back-left corner (99 mm from the right end, 31 mm from the back), the size of the power jack's round nose. All the sensor wires leave the box through it. Change `TOP_HOLES` in the script to move it or add more.
 - **Glass clips.** Each clip is an upside-down U over the top edge of the glass.
   - One plate is screwed to the box's back and reaches 50 mm down from the top of the glass. The other plate reaches 50 mm down inside the tank.
   - The glass gap is 4.6 mm, the same as the Feeder's main body.
