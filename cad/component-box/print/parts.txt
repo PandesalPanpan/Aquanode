@@ -6,7 +6,7 @@ PRINT (PLA or PETG, 3 walls, 20% infill, no supports)
   1 x top.stl  124 x 90 x 3 mm, 33.1 cm3, outside face down
   1 x fan_holder.stl  44 x 44 x 13 mm, 6.0 cm3, plate down, open side up
   2 x glass_clip.stl  54 x 16 x 24 mm, 14.8 cm3, on its side, U shape flat on the bed
-  1 x door.stl  124 x 112 x 6 mm, 77.8 cm3, outside face down, inner layer up
+  1 x door.stl  124 x 112 x 6 mm, 78.5 cm3, outside face down, inner layer up
 
 HARDWARE
   ALL SCREW HOLES ARE PRINTED UNDERSIZE (through holes 2 mm, pilot holes 1.5 mm): drill them out to suit the screws you buy. For M3 self-tapping screws: through holes 3.2-3.5 mm, pilot holes 2.5 mm (not deeper than they are).
@@ -28,7 +28,7 @@ LAYERS, FROM THE GLASS SIDE (Y, mm from the box's back)
   76.6-87  wire space along the open front
 
 TOP
-  Sensor wires: 11.2 mm hole, 92 mm from the box's right end, 31 mm from the back
+  Sensor wires: 11.2 mm hole, 99 mm from the box's right end, 31 mm from the back
 
 SIDES
   Right side: power jack, 13.2 x 11.2 mm square hole centred 45.4 mm from the back and 54.2 mm up, just under the slots; the jack's square body fits tightly through it and the 7 mm sleeve behind it
@@ -37,7 +37,7 @@ SIDES
   Both sides: the front 18 mm is left clear (hinges on the left, magnetic catch on the right)
 
 DOOR
-  A 124 x 112 x 3 mm plate over the whole front, with a 3 mm inner layer on its inside face that fits into the box's opening (0.5 mm clearance all round, notched around the joint blocks), so the door closes properly like a cabinet door. Hinges 20 and 92 mm up on the left; magnetic catch centred 56 mm up on the right. Hide the door and the PLACEHOLDER parts before exporting the panels for printing.
+  A 124 x 112 x 3 mm plate over the whole front, with a 3 mm inner layer on its inside face that fits into the box's opening (0.5 mm clearance all round, a plain rectangle; the joint blocks near the front end behind it), so the door closes properly like a cabinet door. Hinges 20 and 92 mm up on the left; magnetic catch centred 56 mm up on the right. Hide the door and the PLACEHOLDER parts before exporting the panels for printing.
 
 BOARDS (seen from the front; x is measured from the box's outside right end)
   PCB 3.5x4 in: 101.6 x 88.9 mm on the back panel, x 11.2, 12.5 mm up, 10 mm off the back
