@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'glass_clip.step',
-/* time_stamp */ '2026-12-03T02:07:54+08:00',
+/* time_stamp */ '2026-12-03T12:43:33+08:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -529,7 +529,7 @@ SOLID_ANGLE_UNIT()
 #477=PRODUCT_DEFINITION_SHAPE('',$,#480);
 #478=SHAPE_REPRESENTATION('',(#296),#470);
 #479=PRODUCT_DEFINITION_CONTEXT('part definition',#484,'design');
-#480=PRODUCT_DEFINITION('2026-12-03-02-07-54-036','print_glass_clip',#481,
+#480=PRODUCT_DEFINITION('2026-12-03-12-43-33-285','print_glass_clip',#481,
 #479);
 #481=PRODUCT_DEFINITION_FORMATION('',$,#486);
 #482=PRODUCT_RELATED_PRODUCT_CATEGORY('print_glass_clip',
@@ -539,7 +539,7 @@ SOLID_ANGLE_UNIT()
 #484=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #485=PRODUCT_CONTEXT('part definition',#484,'mechanical');
-#486=PRODUCT('2026-12-03-02-07-54-036','print_glass_clip',$,(#485));
+#486=PRODUCT('2026-12-03-12-43-33-285','print_glass_clip',$,(#485));
 #487=PRESENTATION_STYLE_ASSIGNMENT((#488));
 #488=SURFACE_STYLE_USAGE(.BOTH.,#489);
 #489=SURFACE_SIDE_STYLE('',(#490));

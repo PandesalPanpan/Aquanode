@@ -24,11 +24,12 @@ The boards and the fan appear only in the pictures; they're not printed.
 ## What it is
 
 - **Separate flat panels.** The floor, back, left side, right side, top and door are separate parts, plus a small fan holder and two glass clips. Each one prints flat without supports. The panels screw together from outside (see "Putting it together"), into small joint blocks on the inside of the next panel. The blocks are 10–11 mm tall (8 mm under the top on the side panels).
-- **Front door.** A flat 124 × 112 × 3 mm door covers the whole front.
+- **Front door.** A 124 × 112 × 3 mm door covers the whole front.
+  - Its inside face has a 3 mm thick **inner layer** that fits into the box's opening, like a cabinet door or the old lid, so the door closes properly. It's 0.5 mm smaller than the opening all round, with its corners notched around the joint blocks. The door is 6 mm thick there.
   - It hangs on two bought butt hinges on the left side (seen from the front), 20 mm and 92 mm up.
   - A bought magnetic cabinet catch holds it shut on the right side. A hook and eye fits the same spot.
   - Both side panels keep their front 18 mm clear for the hinges and the catch.
-  - The hinges, the catch and its strike plate are yellow placeholders named `PLACEHOLDER …` in Fusion. They only show where the real parts go.
+  - The hinges, the catch and its strike plate are yellow placeholders named `PLACEHOLDER …` in Fusion. They only show where the real parts go. The catch sits 3 mm further back than the box's front, so its strike plate lands on the inner layer's face. The catch and strike plate placeholders are hidden in Fusion; turn them on to see them.
 - **Layers inside.** There's a layer for the **3.5 × 4 inch PCB** on the back panel and a layer for the **relay module and buck converter** on the floor, with space for wires around them (see "Inside the box").
 - **Vents.** Each side panel has 6 slots, 3 × 27 mm, high on the panel (75–102 mm up).
 - **Fan.** A **40 mm DC fan** (4010: 40 × 40 × 10 mm) sits **outside** the left side panel, under the slots, in a fan holder that sticks out 13 mm. It's outside because there's no room inside next to the PCB. Its wire leaves through a notch low in the holder's front wall and goes into the box through a 5 mm hole just in front of it.
@@ -63,7 +64,7 @@ The team's working copy is the Fusion file **"COMPONENT BOX EDITED"**. Changes a
 | `print/side_left.stl` | 1 | 106 × 87 × 9 mm | Outside face down |
 | `print/side_right.stl` | 1 | 106 × 87 × 10 mm | Outside face down, jack sleeve up |
 | `print/top.stl` | 1 | 124 × 90 × 3 mm | Outside face down |
-| `print/door.stl` | 1 | 124 × 112 × 3 mm | Flat |
+| `print/door.stl` | 1 | 124 × 112 × 6 mm | Outside face down, inner layer up |
 | `print/fan_holder.stl` | 1 | 44 × 44 × 13 mm | Plate down, open side up |
 | `print/glass_clip.stl` | 2 | 54 × 16 × 24 mm | On its side, with the U shape flat |
 
@@ -112,7 +113,7 @@ Measured from the box's back (the glass side) towards the door. The inside is 11
 5. Fit the door:
    - the hinges on the left side panel's front strip and on the door's front
    - the magnetic catch inside on the right side panel's front strip
-   - its strike plate on the door's inside face
+   - its strike plate on the face of the door's inner layer, 3 mm back from the box's front
 
 ## Before printing
 
