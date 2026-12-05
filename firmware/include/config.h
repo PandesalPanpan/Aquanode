@@ -17,7 +17,12 @@
 #endif
 
 #define DEVICE_ID   "bench-01"
-#define FW_VERSION  "0.3.0-mqtt"
+
+// ---- Wi-Fi Setup Mode (CONTEXT.md, PLAN.md T15). Opens when no Wi-Fi is saved, or hold BOOT for 3 s. ----
+#define SETUP_AP_SSID      "AquaNode-Setup"
+#define SETUP_AP_PASSWORD  ""          // "" = open network; or 8-63 characters
+#define PIN_BOOT_BUTTON    0           // the DevKit's BOOT button (IO0). Press it after startup, never during reset
+#define FW_VERSION  "0.4.0-mqtt"
 #define TZ_INFO "PHT-8"            // POSIX TZ string for UTC+8 (Philippines)
 
 #ifndef AQUANODE_DEMO_READINGS

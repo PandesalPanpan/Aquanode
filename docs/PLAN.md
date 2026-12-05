@@ -108,10 +108,13 @@ T12 is the strongest tutorial moment, so film it carefully.
 
 ### Bench test console (no WiFi needed)
 Open the Serial Monitor (`pio device monitor`, 115200) and type:
-`read` (all sensors + raw pH/turbidity volts) · `pump on` / `pump off` · `feed 1|2|3` · `stop <us>` (try a servo stop pulse for 3 s; when it holds still, copy the value into `SERVO_STOP_US`) · `time` / `time YYYY-MM-DD HH:MM` (show or set the clock offline) · `cal turbidity` (probe in clear water; saves the offset in flash) · `cal reset` · `help`.
+`read` (all sensors + raw pH/turbidity volts) · `pump on` / `pump off` · `feed 1|2|3` · `stop <us>` (try a servo stop pulse for 3 s; when it holds still, copy the value into `SERVO_STOP_US`) · `time` / `time YYYY-MM-DD HH:MM` (show or set the clock offline) · `cal turbidity` (probe in clear water; saves the offset in flash) · `cal reset` · `wifi` (which network, or Setup Mode status) · `wifi setup` (open Setup Mode now) · `wifi forget` (clear the network saved from the phone and open Setup Mode) · `help`.
 
 After a restart the pump starts **OFF** and the timer switches it on after the off-duration (default 45 min). The feeding schedule runs from the board's own clock: internet time when online, otherwise the last saved time (saved every 5 min) or a time set with `time`.
 Use the raw pH volts in buffer solutions for the T14 calibration.
+
+### Wi-Fi Setup Mode (T15)
+When no Wi-Fi is saved (and `secrets.h` has none, or still has the placeholder), or when **BOOT is held for 3 s** any time after startup, the ESP32 opens the open Wi-Fi **`AquaNode-Setup`**. Join it on a phone; the setup page opens by itself (or go to `http://192.168.4.1`). Tap your 2.4 GHz network, type the password, and press Connect. The ESP32 saves the network only after it joins, keeps it after a restart, and closes `AquaNode-Setup` 5 s later. A wrong password shows an error and Setup Mode stays open. Opened with BOOT while a network is already saved, it closes by itself after 10 min with no phone joined and goes back to that network. Losing Wi-Fi never opens it: the ESP32 retries every 10 s and the local schedule keeps running. A network saved from the phone wins over the one in `secrets.h`. The rules are unit-tested on the computer: `pio test -e native` (in `firmware/`).
 
 ### Default wiring (follows `AquaNode_Schematic_v1`, except the relay)
 
