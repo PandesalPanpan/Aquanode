@@ -34,7 +34,7 @@
 
 **Transport** — The single layer (one firmware module, one frontend module) that moves Readings, Settings, Commands, and Alerts between ESP32 and Dashboard. The Dashboard uses Firebase Realtime Database. The ESP32 uses MQTT, and the bridge relays messages between MQTT and Realtime Database.
 
-**Setup Mode** — The ESP32 opens its own Wi-Fi network (`AquaNode-Setup`) so a phone can choose which Wi-Fi it should join. It opens only on purpose: when no Wi-Fi is saved, or when BOOT is held at startup. Losing Wi-Fi never opens it, so the local schedule keeps running offline.
+**Setup Mode** — The ESP32 opens its own Wi-Fi network (`AquaNode-Setup`) so a phone can choose which Wi-Fi it should join. It opens only on purpose: when no Wi-Fi is saved, when BOOT is held for 3 s after startup, or from the Serial console (`wifi setup`). Losing Wi-Fi never opens it, so the local schedule keeps running offline.
 
 **Checkpoint** — A moment in the plan where something works for the first time (marked 🎥). Each Checkpoint gets one short clip (what we test → wiring/code → result) and an entry in the Recording Log. Failures and fixes are recorded too.
 

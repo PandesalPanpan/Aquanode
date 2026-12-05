@@ -1,6 +1,7 @@
 #include "transport.h"
 #include "config.h"
 #include "clock.h"
+#include "wifi_setup.h"
 
 #include <ArduinoJson.h>
 #include <Preferences.h>
@@ -48,7 +49,7 @@ static Preferences ledger;
 static bool ledgerReady;
 static CommandRecord commands[24] = {};
 static uint32_t bootIdHigh, bootIdLow, sequence;
-static uint32_t lastWifiTry, lastMqttStartTry;
+static uint32_t lastMqttStartTry;
 static String lastSettings;
 static bool bootPending = true;
 
@@ -198,9 +199,7 @@ void transportBegin(SettingsHandler onSettings, CommandHandler onCommand) {
   }
   if (!ledgerReady) Serial.println("[mqtt] command storage unavailable");
 
-  WiFi.mode(WIFI_STA);
-  WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  wifiBegin();   // saved Wi-Fi, or Setup Mode when none is saved
   configTzTime(TZ_INFO, "pool.ntp.org", "time.google.com");
   configureMqtt();
 #else
@@ -237,13 +236,8 @@ static void applyMessage(const IncomingMessage& message) {
 
 void transportLoop() {
 #if ENABLE_CLOUD
-  if (WiFi.status() != WL_CONNECTED) {
-    if (millis() - lastWifiTry >= 10000) {
-      lastWifiTry = millis();
-      WiFi.reconnect();
-    }
-    return;
-  }
+  wifiLoop();    // reconnects, BOOT button, setup page
+  if (!wifiConnected()) return;
   if (!mqtt || !clockSynced()) return;   // never publish with a guessed clock
   static bool started;
   if (!started && (lastMqttStartTry == 0 || millis() - lastMqttStartTry >= 3000)) {

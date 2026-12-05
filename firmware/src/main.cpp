@@ -8,6 +8,7 @@
 #include "settings_store.h"
 #include "transport.h"
 #include "clock.h"
+#include "wifi_setup.h"
 #include <Preferences.h>
 
 static Settings S;
@@ -129,7 +130,7 @@ static void printReading(const Reading& r) {
 
 static void consoleHelp() {
   Serial.println("[console] commands: read | pump on | pump off | feed 1|2|3 | stop <us> (e.g. stop 1480)");
-  Serial.println("[console]           time | time YYYY-MM-DD HH:MM | help");
+  Serial.println("[console]           time | time YYYY-MM-DD HH:MM | wifi | wifi setup | wifi forget | help");
   Serial.println("[console]           cal | cal turbidity (probe in CLEAR water) | cal ph <buffer pH, e.g. 6.86> | cal reset [ph|turbidity]");
 }
 
@@ -142,6 +143,15 @@ static void handleConsole(String line) {
   else if (line.startsWith("time ")) {
     if (clockSetLocal(line.substring(5))) clockPrint();
     else Serial.println("[console] use: time 2026-11-26 14:30 (local time, 24-hour)");
+  }
+  else if (line == "wifi" || line == "wifi setup" || line == "wifi forget") {
+#if ENABLE_CLOUD
+    if (line == "wifi setup") wifiOpenSetup();
+    else if (line == "wifi forget") wifiForget();
+    else wifiPrint();
+#else
+    Serial.println("[wifi] off in this build (ENABLE_CLOUD 0)");
+#endif
   }
   else if (line == "cal") printCalibration();
   else if (line == "cal turbidity" || line.startsWith("cal ph ") || line.startsWith("cal reset")) {
