@@ -1,6 +1,8 @@
 #pragma once
 // ===== Everything hardware-specific lives here. Update at Thursday T0 after identifying modules. =====
+#ifndef AQUANODE_NO_SECRETS
 #include "secrets.h"
+#endif
 
 // ---- Wokwi simulator build (pio run -e wokwi). See firmware/wokwi/README.md ----
 #ifndef AQUANODE_WOKWI
@@ -16,12 +18,19 @@
 #define WIFI_PASSWORD ""
 #endif
 
+#ifndef DEVICE_ID
 #define DEVICE_ID   "bench-01"
+#endif
 
 // ---- Wi-Fi Setup Mode (CONTEXT.md, PLAN.md T15). Opens when no Wi-Fi is saved, or hold BOOT for 3 s. ----
 #define SETUP_AP_SSID      "AquaNode-Setup"
 #define SETUP_AP_PASSWORD  ""          // "" = open network; or 8-63 characters
 #define PIN_BOOT_BUTTON    0           // the DevKit's BOOT button (IO0). Press it after startup, never during reset
+#define PIN_STATUS_LED     2           // ESP32 DevKit built-in blue LED (active-HIGH). Set -1 to disable.
+#define STATUS_LED_ON      HIGH
+#define STATUS_LED_OFF     LOW
+#define LAN_HOSTNAME       "aquanode"  // LAN status & config page: http://aquanode.local (when on Wi-Fi)
+#define ENABLE_LAN_CONFIG  1           // 1 = keep lightweight status/MQTT config page reachable on your LAN
 #define FW_VERSION  "0.4.0-mqtt"
 #define TZ_INFO "PHT-8"            // POSIX TZ string for UTC+8 (Philippines)
 
@@ -73,6 +82,9 @@
 #define STOP_US_MIN      1400                   // limits for feed.stopUs
 #define STOP_US_MAX      1600
 #define PORTION_DEG      { 45, 90, 135 }
+// The pump and the feeder never run together: a feed pauses a running pump, then resumes it. Gap between the two
+// (pump relay off -> servo starts, servo stops -> pump relay on) so their current draws never overlap.
+#define PUMP_FEED_GAP_MS 500
 
 // ---- Voltage divider on 5V analog sensors: module out -> R_TOP -> pin -> R_BOTTOM -> GND ----
 #define R_TOP     10000.0f

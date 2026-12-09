@@ -4,6 +4,7 @@
 #include <unity.h>
 #include <string>
 #include "wifi_setup_logic.h"
+#include "mqtt_config_logic.h"
 
 using namespace wifisetup;
 
@@ -245,6 +246,166 @@ void test_password_rules() {
   TEST_ASSERT_FALSE(validPassword("tab\there!"));
 }
 
+void test_request_close_rejoins_saved_wifi() {
+  FakeRadio r;
+  r.hasFlash = true; r.flash = creds("Home", "password1");
+  r.goodSsid = "Home"; r.goodPass = "password1";
+  Controller c(r);
+  c.begin(nullptr, 0);
+  c.requestSetup(100);
+  TEST_ASSERT_TRUE(c.mode() == Mode::setup);
+  TEST_ASSERT_TRUE(c.requestClose(200));
+  run(c, 200, 200 + CLOSE_AFTER_DONE_MS - 100);
+  TEST_ASSERT_TRUE(r.apOpen);               // still open briefly for HTTP response
+  run(c, 200 + CLOSE_AFTER_DONE_MS - 100, 200 + CLOSE_AFTER_DONE_MS + 100);
+  TEST_ASSERT_FALSE(r.apOpen);
+  TEST_ASSERT_TRUE(c.mode() == Mode::station);
+  TEST_ASSERT_TRUE(r.connected());
+
+  // Refused when no Wi-Fi is saved.
+  FakeRadio empty;
+  Controller c2(empty);
+  c2.begin(nullptr, 0);
+  TEST_ASSERT_FALSE(c2.requestClose(100));
+}
+
+void test_mqtt_uri_and_device_id_validation() {
+  TEST_ASSERT_TRUE(mqttcfg::validUri("mqtts://broker.example.com:8883"));
+  TEST_ASSERT_TRUE(mqttcfg::validUri("mqtt://192.168.1.50:1883"));
+  TEST_ASSERT_FALSE(mqttcfg::validUri(""));
+  TEST_ASSERT_FALSE(mqttcfg::validUri("https://broker.example.com:8883"));
+  TEST_ASSERT_FALSE(mqttcfg::validUri("mqtts://"));
+  TEST_ASSERT_FALSE(mqttcfg::validUri("mqtts://broker example.com:8883"));
+  TEST_ASSERT_TRUE(mqttcfg::placeholderUri("mqtts://your-broker-hostname:8883"));
+  TEST_ASSERT_FALSE(mqttcfg::placeholderUri("mqtts://real.example.com:8883"));
+
+  TEST_ASSERT_TRUE(mqttcfg::validDeviceId("bench-01"));
+  TEST_ASSERT_TRUE(mqttcfg::validDeviceId("tank_A1"));
+  TEST_ASSERT_FALSE(mqttcfg::validDeviceId(""));
+  TEST_ASSERT_FALSE(mqttcfg::validDeviceId("bad/id"));
+  TEST_ASSERT_FALSE(mqttcfg::validDeviceId("bad id"));
+  TEST_ASSERT_FALSE(mqttcfg::validDeviceId("1234567890123456789012345"));  // 25 chars
+}
+
+void test_mqtt_tls_mode_selection() {
+  const char* realCa = "-----BEGIN CERTIFICATE-----\nMIIBIjANBgkqhkiG9w0BAQEF\n-----END CERTIFICATE-----\n";
+  const char* placeholderCa = "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----\n";
+  const char* builtIn = "mqtts://hosted.example.com:8883";
+
+  // mqtts:// with empty or placeholder CA -> built-in ESP CA bundle.
+  TEST_ASSERT_TRUE(mqttcfg::chooseTlsMode(builtIn, builtIn, "") == mqttcfg::TlsMode::caBundle);
+  TEST_ASSERT_TRUE(mqttcfg::chooseTlsMode(builtIn, builtIn, placeholderCa) == mqttcfg::TlsMode::caBundle);
+  // mqtts:// matching compiled-in URI with a real PEM CA -> keep custom CA.
+  TEST_ASSERT_TRUE(mqttcfg::chooseTlsMode(builtIn, builtIn, realCa) == mqttcfg::TlsMode::customCa);
+  // Overriding to a different mqtts:// broker -> built-in ESP CA bundle (never reuse old broker's CA).
+  TEST_ASSERT_TRUE(mqttcfg::chooseTlsMode("mqtts://other.example.com:8883", builtIn, realCa) == mqttcfg::TlsMode::caBundle);
+  // Local LAN mqtt:// -> plain TCP.
+  TEST_ASSERT_TRUE(mqttcfg::chooseTlsMode("mqtt://192.168.1.20:1883", builtIn, realCa) == mqttcfg::TlsMode::none);
+}
+
+void test_mqtt_resolve_and_form_password_rules() {
+  mqttcfg::Config builtIn;
+  TEST_ASSERT_TRUE(mqttcfg::makeConfig("mqtts://hosted.example.com:8883", "esp", "hosted-secret", "bench-01", "bench-01", builtIn));
+
+  mqttcfg::Config active;
+  bool usingSaved = true;
+  TEST_ASSERT_TRUE(mqttcfg::resolveConfig(false, mqttcfg::Config(), builtIn, active, usingSaved));
+  TEST_ASSERT_FALSE(usingSaved);
+  TEST_ASSERT_EQUAL_STRING("mqtts://hosted.example.com:8883", active.uri);
+
+  // Editing same URI with blank password keeps existing password.
+  mqttcfg::Config updated;
+  TEST_ASSERT_TRUE(mqttcfg::applyFormUpdate(active, "mqtts://hosted.example.com:8883", "esp2", "", false, "tank-02", "bench-01", updated));
+  TEST_ASSERT_EQUAL_STRING("hosted-secret", updated.pass);
+  TEST_ASSERT_EQUAL_STRING("tank-02", updated.deviceId);
+
+  // Changing URI with blank password clears password so old secret is never sent to a new host.
+  mqttcfg::Config switched;
+  TEST_ASSERT_TRUE(mqttcfg::applyFormUpdate(updated, "mqtt://192.168.1.50:1883", "", "", false, "", "bench-01", switched));
+  TEST_ASSERT_EQUAL_STRING("", switched.pass);
+  TEST_ASSERT_EQUAL_STRING("bench-01", switched.deviceId);  // blank falls back to default
+
+  // Checking clearPass clears password even on same URI.
+  mqttcfg::Config cleared;
+  TEST_ASSERT_TRUE(mqttcfg::applyFormUpdate(updated, "mqtts://hosted.example.com:8883", "esp2", "", true, "tank-02", "bench-01", cleared));
+  TEST_ASSERT_EQUAL_STRING("", cleared.pass);
+
+  // Saved NVS config wins over built-in.
+  mqttcfg::Config resolved;
+  TEST_ASSERT_TRUE(mqttcfg::resolveConfig(true, switched, builtIn, resolved, usingSaved));
+  TEST_ASSERT_TRUE(usingSaved);
+  TEST_ASSERT_EQUAL_STRING("mqtt://192.168.1.50:1883", resolved.uri);
+}
+
+void test_mqtt_conn_state_and_errors() {
+  using namespace mqttcfg;
+  TEST_ASSERT_TRUE(computeConnState(false, true, true, false, ErrorKind::none) == ConnState::unconfigured);
+  TEST_ASSERT_TRUE(computeConnState(true, false, true, false, ErrorKind::none) == ConnState::waitingWifi);
+  TEST_ASSERT_TRUE(computeConnState(true, true, false, false, ErrorKind::none) == ConnState::waitingClock);
+  TEST_ASSERT_TRUE(computeConnState(true, true, true, false, ErrorKind::none) == ConnState::connecting);
+  TEST_ASSERT_TRUE(computeConnState(true, true, true, false, ErrorKind::badCredentials) == ConnState::error);
+  // Once connected, state is connected even if an old error was somehow present.
+  TEST_ASSERT_TRUE(computeConnState(true, true, true, true, ErrorKind::badCredentials) == ConnState::connected);
+
+  TEST_ASSERT_EQUAL_STRING("connected", connStateText(ConnState::connected));
+  TEST_ASSERT_EQUAL_STRING("error", connStateText(ConnState::error));
+  TEST_ASSERT_EQUAL_STRING("", errorText(ErrorKind::none));
+  TEST_ASSERT_TRUE(strlen(errorText(ErrorKind::badCredentials)) > 0);
+  TEST_ASSERT_TRUE(strlen(errorText(ErrorKind::tlsCertFailed)) > 0);
+  TEST_ASSERT_TRUE(strlen(errorText(ErrorKind::connRefused)) > 0);
+}
+
+void test_status_led_patterns() {
+  // Station connected -> solid ON at every timestamp.
+  TEST_ASSERT_TRUE(statusLedOn(Mode::station, true, 0));
+  TEST_ASSERT_TRUE(statusLedOn(Mode::station, true, LED_FAST_HALF_MS));
+  TEST_ASSERT_TRUE(statusLedOn(Mode::station, true, LED_SLOW_HALF_MS));
+  TEST_ASSERT_TRUE(statusLedOn(Mode::station, true, LED_SLOW_HALF_MS + 500));
+
+  // Station connecting/offline -> slow blink (1000 ms half-period).
+  TEST_ASSERT_TRUE(statusLedOn(Mode::station, false, 0));
+  TEST_ASSERT_TRUE(statusLedOn(Mode::station, false, LED_SLOW_HALF_MS - 1));
+  TEST_ASSERT_FALSE(statusLedOn(Mode::station, false, LED_SLOW_HALF_MS));
+  TEST_ASSERT_FALSE(statusLedOn(Mode::station, false, LED_SLOW_HALF_MS * 2 - 1));
+  TEST_ASSERT_TRUE(statusLedOn(Mode::station, false, LED_SLOW_HALF_MS * 2));
+
+  // Setup Mode -> fast blink (150 ms half-period), even if station is connected during AP_STA join.
+  TEST_ASSERT_TRUE(statusLedOn(Mode::setup, false, 0));
+  TEST_ASSERT_FALSE(statusLedOn(Mode::setup, false, LED_FAST_HALF_MS));
+  TEST_ASSERT_TRUE(statusLedOn(Mode::setup, false, LED_FAST_HALF_MS * 2));
+  TEST_ASSERT_FALSE(statusLedOn(Mode::setup, true, LED_FAST_HALF_MS));
+}
+
+void test_boot_wifi_failure_opens_setup_after_30s_then_returns_to_retry() {
+  FakeRadio r;
+  r.hasFlash = true; r.flash = creds("OldHome", "password1");
+  r.goodSsid = "DifferentWifi"; r.goodPass = "otherpass";
+  Controller c(r);
+  c.begin(nullptr, 0);
+  TEST_ASSERT_TRUE(c.mode() == Mode::station);
+  TEST_ASSERT_FALSE(r.apOpen);
+
+  // Before 30 s, still trying station mode.
+  uint32_t t = run(c, 0, BOOT_WIFI_TIMEOUT_MS - 100);
+  TEST_ASSERT_TRUE(c.mode() == Mode::station);
+  TEST_ASSERT_EQUAL_INT(0, r.apOpens);
+
+  // At 30 s without connecting, Setup Mode opens automatically once.
+  t = run(c, t, BOOT_WIFI_TIMEOUT_MS + 100);
+  TEST_ASSERT_TRUE(c.mode() == Mode::setup);
+  TEST_ASSERT_TRUE(c.reason() == Reason::bootConnectFailed);
+  TEST_ASSERT_TRUE(r.apOpen);
+  TEST_ASSERT_EQUAL_INT(1, r.apOpens);
+
+  // If nobody connects for IDLE_CLOSE_MS (10 min), closes AP and stays in offline retry (never re-opens AP).
+  t = run(c, t, t + IDLE_CLOSE_MS + 100);
+  TEST_ASSERT_TRUE(c.mode() == Mode::station);
+  TEST_ASSERT_FALSE(r.apOpen);
+  t = run(c, t, t + BOOT_WIFI_TIMEOUT_MS * 3);
+  TEST_ASSERT_TRUE(c.mode() == Mode::station);
+  TEST_ASSERT_EQUAL_INT(1, r.apOpens);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_no_saved_wifi_opens_setup_mode);
@@ -262,5 +423,12 @@ int main() {
   RUN_TEST(test_forget_opens_setup_mode);
   RUN_TEST(test_html_escape_network_names);
   RUN_TEST(test_password_rules);
+  RUN_TEST(test_request_close_rejoins_saved_wifi);
+  RUN_TEST(test_mqtt_uri_and_device_id_validation);
+  RUN_TEST(test_mqtt_tls_mode_selection);
+  RUN_TEST(test_mqtt_resolve_and_form_password_rules);
+  RUN_TEST(test_mqtt_conn_state_and_errors);
+  RUN_TEST(test_status_led_patterns);
+  RUN_TEST(test_boot_wifi_failure_opens_setup_after_30s_then_returns_to_retry);
   return UNITY_END();
 }

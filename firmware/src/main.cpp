@@ -8,6 +8,7 @@
 #include "settings_store.h"
 #include "transport.h"
 #include "clock.h"
+#include "mqtt_config.h"
 #include "wifi_setup.h"
 #include <Preferences.h>
 
@@ -28,10 +29,31 @@ static void setPump(bool on, const char* why) {
   sendStatus(status);
 }
 
+// The pump and the feeder never run at the same time. A feed blocks until the servo stops, so the pump timer
+// and pump Commands (queued, handled in loop()) can't start the pump mid-feed; the only overlap would be a
+// feed starting while the pump runs. Then the pump pauses for the feed and resumes with the ON time it had left.
 static void feed(const String& reason) {
+  const bool pausePump = status.pumpOn;
+  const int32_t onLeftMs = (int32_t)(phaseEndMs - millis());
+  if (pausePump) {
+    pumpSet(false);
+    status.pumpOn = false;
+    sendEvent("pump_off", "feeding");
+    sendStatus(status);
+    Serial.println("[pump] paused for feeding");
+    delay(PUMP_FEED_GAP_MS);
+  }
   feederRun(S.portion, S.spinMs[constrain((int)S.portion, 1, 3) - 1]);
   status.lastFeedTs = nowMs();
   sendEvent("fed", reason);
+  if (pausePump && S.pumpEnabled) {
+    delay(PUMP_FEED_GAP_MS);
+    pumpSet(true);
+    status.pumpOn = true;
+    phaseEndMs = millis() + (uint32_t)max(onLeftMs, (int32_t)0);
+    sendEvent("pump_on", "after feeding");
+    Serial.println("[pump] resumed after feeding");
+  }
   sendStatus(status);
 }
 
@@ -130,7 +152,7 @@ static void printReading(const Reading& r) {
 
 static void consoleHelp() {
   Serial.println("[console] commands: read | pump on | pump off | feed 1|2|3 | stop <us> (e.g. stop 1480)");
-  Serial.println("[console]           time | time YYYY-MM-DD HH:MM | wifi | wifi setup | wifi forget | help");
+  Serial.println("[console]           time | time YYYY-MM-DD HH:MM | wifi | wifi setup | wifi forget | mqtt | mqtt reset | help");
   Serial.println("[console]           cal | cal turbidity (probe in CLEAR water) | cal ph <buffer pH, e.g. 6.86> | cal reset [ph|turbidity]");
 }
 
@@ -151,6 +173,14 @@ static void handleConsole(String line) {
     else wifiPrint();
 #else
     Serial.println("[wifi] off in this build (ENABLE_CLOUD 0)");
+#endif
+  }
+  else if (line == "mqtt" || line == "mqtt reset") {
+#if ENABLE_CLOUD
+    if (line == "mqtt reset") mqttConfigReset();
+    else mqttPrint();
+#else
+    Serial.println("[mqtt] off in this build (ENABLE_CLOUD 0)");
 #endif
   }
   else if (line == "cal") printCalibration();

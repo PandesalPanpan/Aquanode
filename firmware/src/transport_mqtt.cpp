@@ -1,14 +1,21 @@
 #include "transport.h"
 #include "config.h"
 #include "clock.h"
+#include "mqtt_config.h"
 #include "wifi_setup.h"
 
 #include <ArduinoJson.h>
 #include <Preferences.h>
 #include <WiFi.h>
 #include <atomic>
+#include <errno.h>
 #include <esp_system.h>
 #include <mqtt_client.h>
+
+// Declared directly instead of #include <esp_crt_bundle.h>: in Arduino-ESP32, WiFiClientSecure ships a
+// header of the same name that shadows ESP-IDF's header and renames the function. Linking directly to
+// ESP-IDF's esp_crt_bundle_attach uses the full root CA bundle already embedded in libmbedtls.a.
+extern "C" esp_err_t esp_crt_bundle_attach(void* conf);
 
 #ifndef AQUANODE_MQTT_URI
 #define AQUANODE_MQTT_URI ""
@@ -23,8 +30,6 @@
 #define AQUANODE_MQTT_CA ""
 #endif
 
-static constexpr char SETTINGS_TOPIC[] = "aquanode/" DEVICE_ID "/settings";
-static constexpr char COMMANDS_TOPIC[] = "aquanode/" DEVICE_ID "/commands";
 static constexpr size_t MESSAGE_BYTES = 1536;
 static constexpr size_t COMMAND_ID_BYTES = 25;
 
@@ -45,13 +50,26 @@ static CommandHandler commandCb;
 static esp_mqtt_client_handle_t mqtt;
 static QueueHandle_t incoming;
 static std::atomic<bool> connected{false};
+static std::atomic<uint8_t> lastMqttError{static_cast<uint8_t>(mqttcfg::ErrorKind::none)};
+static std::atomic<int> lastMqttErrno{0};
 static Preferences ledger;
 static bool ledgerReady;
 static CommandRecord commands[24] = {};
 static uint32_t bootIdHigh, bootIdLow, sequence;
 static uint32_t lastMqttStartTry;
+static bool mqttStarted;
 static String lastSettings;
 static bool bootPending = true;
+
+// Active MQTT config & topics (updated only while the MQTT task is stopped).
+static mqttcfg::Config activeCfg;
+static bool activeConfigured = false;
+static bool usingSavedCfg = false;
+static mqttcfg::TlsMode activeTlsMode = mqttcfg::TlsMode::none;
+static String topicPrefix;
+static String settingsTopic;
+static String commandsTopic;
+static String clientId;
 
 static bool validId(const char* id) {
   size_t length = strlen(id);
@@ -118,7 +136,7 @@ static const char* commandResult(const char* id, const char* type, uint64_t ts, 
 
 static bool publish(const char* topic, const JsonDocument& document) {
   if (!transportReady()) return false;
-  const String fullTopic = String("aquanode/" DEVICE_ID "/") + topic;
+  const String fullTopic = topicPrefix + topic;
   String body;
   serializeJson(document, body);
   return esp_mqtt_client_enqueue(mqtt, fullTopic.c_str(), body.c_str(), body.length(), 1, 0, true) >= 0;
@@ -130,8 +148,8 @@ static void receiveMessage(esp_mqtt_event_handle_t event) {
   static bool receiving;
   if (event->current_data_offset == 0) {
     const String topic(event->topic, event->topic_len);
-    message.settings = topic == SETTINGS_TOPIC;
-    receiving = (message.settings || topic == COMMANDS_TOPIC) &&
+    message.settings = topic == settingsTopic;
+    receiving = (message.settings || topic == commandsTopic) &&
       event->total_data_len > 0 && event->total_data_len < sizeof(message.payload);
   }
   if (!receiving) return;
@@ -144,12 +162,39 @@ static void receiveMessage(esp_mqtt_event_handle_t event) {
   }
 }
 
+static mqttcfg::ErrorKind classifyError(const esp_mqtt_error_codes_t* err, int& sockErr) {
+  sockErr = 0;
+  if (!err) return mqttcfg::ErrorKind::networkError;
+  if (err->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED) {
+    switch (err->connect_return_code) {
+      case MQTT_CONNECTION_REFUSE_BAD_USERNAME:       return mqttcfg::ErrorKind::badCredentials;
+      case MQTT_CONNECTION_REFUSE_NOT_AUTHORIZED:     return mqttcfg::ErrorKind::notAuthorized;
+      case MQTT_CONNECTION_REFUSE_ID_REJECTED:        return mqttcfg::ErrorKind::idRejected;
+      case MQTT_CONNECTION_REFUSE_SERVER_UNAVAILABLE: return mqttcfg::ErrorKind::serverUnavailable;
+      case MQTT_CONNECTION_REFUSE_PROTOCOL:           return mqttcfg::ErrorKind::protocolMismatch;
+      default:                                        return mqttcfg::ErrorKind::notAuthorized;
+    }
+  }
+  if (err->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT) {
+    if (err->esp_tls_cert_verify_flags != 0) return mqttcfg::ErrorKind::tlsCertFailed;
+    sockErr = err->esp_transport_sock_errno;
+    if (sockErr == ECONNREFUSED) return mqttcfg::ErrorKind::connRefused;
+    if (sockErr == EHOSTUNREACH || sockErr == ENETUNREACH) return mqttcfg::ErrorKind::hostUnreachable;
+    if (sockErr == ETIMEDOUT || sockErr == EAGAIN) return mqttcfg::ErrorKind::timedOut;
+    if (err->esp_tls_last_esp_err != 0 || err->esp_tls_stack_err != 0) return mqttcfg::ErrorKind::tlsHandshakeFailed;
+    return mqttcfg::ErrorKind::networkError;
+  }
+  return mqttcfg::ErrorKind::networkError;
+}
+
 static void onMqttEvent(void*, esp_event_base_t, int32_t id, void* data) {
   const auto event = static_cast<esp_mqtt_event_handle_t>(data);
   switch (id) {
     case MQTT_EVENT_CONNECTED:
-      esp_mqtt_client_subscribe(event->client, SETTINGS_TOPIC, 1);
-      esp_mqtt_client_subscribe(event->client, COMMANDS_TOPIC, 1);
+      esp_mqtt_client_subscribe(event->client, settingsTopic.c_str(), 1);
+      esp_mqtt_client_subscribe(event->client, commandsTopic.c_str(), 1);
+      lastMqttError = static_cast<uint8_t>(mqttcfg::ErrorKind::none);
+      lastMqttErrno = 0;
       connected = true;
       Serial.println("[mqtt] connected");
       break;
@@ -157,33 +202,173 @@ static void onMqttEvent(void*, esp_event_base_t, int32_t id, void* data) {
       connected = false;
       Serial.println("[mqtt] disconnected");
       break;
+    case MQTT_EVENT_ERROR: {
+      int sockErr = 0;
+      const mqttcfg::ErrorKind kind = classifyError(event->error_handle, sockErr);
+      lastMqttError = static_cast<uint8_t>(kind);
+      lastMqttErrno = sockErr;
+      Serial.printf("[mqtt] error: %s (errno %d)\n", mqttcfg::errorText(kind), sockErr);
+      break;
+    }
     case MQTT_EVENT_DATA:
       receiveMessage(event);
       break;
   }
 }
 
+static mqttcfg::Config builtInMqttConfig() {
+  mqttcfg::Config c;
+  strlcpy(c.uri, AQUANODE_MQTT_URI, sizeof(c.uri));
+  strlcpy(c.user, AQUANODE_MQTT_USERNAME, sizeof(c.user));
+  strlcpy(c.pass, AQUANODE_MQTT_PASSWORD, sizeof(c.pass));
+  strlcpy(c.deviceId, DEVICE_ID, sizeof(c.deviceId));
+  return c;
+}
+
+static bool loadSavedMqtt(mqttcfg::Config& out) {
+  Preferences p;
+  if (!p.begin("aq-mqtt", true)) return false;
+  const bool custom = p.getBool("custom", false);
+  if (!custom) { p.end(); return false; }
+  String uri = p.getString("uri", "");
+  String user = p.getString("user", "");
+  String pass = p.getString("pass", "");
+  String dev = p.getString("dev", "");
+  p.end();
+  return mqttcfg::makeConfig(uri.c_str(), user.c_str(), pass.c_str(), dev.c_str(), DEVICE_ID, out);
+}
+
+bool mqttConfigHasSaved() {
+  mqttcfg::Config saved;
+  return loadSavedMqtt(saved);
+}
+
+bool mqttConfigActive(mqttcfg::Config& out, bool& usingSaved) {
+  mqttcfg::Config saved;
+  const bool hasSaved = loadSavedMqtt(saved);
+  return mqttcfg::resolveConfig(hasSaved, saved, builtInMqttConfig(), out, usingSaved);
+}
+
+static void teardownMqtt() {
+  if (mqtt) {
+    if (mqttStarted) esp_mqtt_client_stop(mqtt);
+    esp_mqtt_client_destroy(mqtt);
+    mqtt = nullptr;
+  }
+  connected = false;
+  lastMqttError = static_cast<uint8_t>(mqttcfg::ErrorKind::none);
+  lastMqttErrno = 0;
+  mqttStarted = false;
+  lastMqttStartTry = 0;
+  lastSettings = "";
+  bootPending = true;
+  if (incoming) xQueueReset(incoming);
+}
+
 static void configureMqtt() {
-  const String uri = AQUANODE_MQTT_URI;
-  if (!uri.startsWith("mqtts://") || !strlen(AQUANODE_MQTT_CA)) {
-    Serial.println("[mqtt] configure AQUANODE_MQTT_URI (mqtts://) and AQUANODE_MQTT_CA in secrets.h");
+  activeConfigured = mqttConfigActive(activeCfg, usingSavedCfg);
+  if (!activeConfigured) {
+    activeTlsMode = mqttcfg::TlsMode::none;
+    Serial.println("[mqtt] no broker configured (set AQUANODE_MQTT_URI in secrets.h or use Setup Mode -> Advanced MQTT)");
     return;
   }
-  incoming = xQueueCreate(4, sizeof(IncomingMessage));
+  if (!incoming) incoming = xQueueCreate(4, sizeof(IncomingMessage));
   if (!incoming) return;
 
+  topicPrefix = String("aquanode/") + activeCfg.deviceId + "/";
+  settingsTopic = topicPrefix + "settings";
+  commandsTopic = topicPrefix + "commands";
+  clientId = String("aquanode-esp32-") + activeCfg.deviceId;
+  activeTlsMode = mqttcfg::chooseTlsMode(activeCfg.uri, AQUANODE_MQTT_URI, AQUANODE_MQTT_CA);
+
   esp_mqtt_client_config_t config = {};
-  config.uri = AQUANODE_MQTT_URI;
-  config.cert_pem = AQUANODE_MQTT_CA;
-  config.username = AQUANODE_MQTT_USERNAME;
-  config.password = AQUANODE_MQTT_PASSWORD;
-  config.client_id = "aquanode-esp32-" DEVICE_ID;
+  config.uri = activeCfg.uri;
+  if (activeTlsMode == mqttcfg::TlsMode::customCa) {
+    config.cert_pem = AQUANODE_MQTT_CA;
+  } else if (activeTlsMode == mqttcfg::TlsMode::caBundle) {
+    config.crt_bundle_attach = esp_crt_bundle_attach;
+  }
+  if (activeCfg.user[0]) config.username = activeCfg.user;
+  if (activeCfg.pass[0]) config.password = activeCfg.pass;
+  config.client_id = clientId.c_str();
   config.keepalive = 15;
-  config.network_timeout_ms = 4000;
+  config.network_timeout_ms = 10000;
   config.reconnect_timeout_ms = 3000;
   config.protocol_ver = MQTT_PROTOCOL_V_3_1_1;
   mqtt = esp_mqtt_client_init(&config);
   if (mqtt) esp_mqtt_client_register_event(mqtt, MQTT_EVENT_ANY, onMqttEvent, nullptr);
+  Serial.printf("[mqtt] broker %s | device %s | %s | source: %s\n",
+                activeCfg.uri, activeCfg.deviceId, mqttcfg::tlsModeText(activeTlsMode),
+                usingSavedCfg ? "saved (NVS)" : "built-in");
+}
+
+void mqttReload() {
+#if ENABLE_CLOUD
+  teardownMqtt();
+  configureMqtt();
+#endif
+}
+
+bool mqttConfigSave(const char* uri, const char* user, const char* pass, bool clearPass, const char* deviceId) {
+  mqttcfg::Config current;
+  bool wasSaved = false;
+  mqttConfigActive(current, wasSaved);
+  mqttcfg::Config updated;
+  if (!mqttcfg::applyFormUpdate(current, uri, user, pass, clearPass, deviceId, DEVICE_ID, updated)) return false;
+  Preferences p;
+  if (!p.begin("aq-mqtt", false)) return false;
+  p.putBool("custom", true);
+  p.putString("uri", updated.uri);
+  p.putString("user", updated.user);
+  p.putString("pass", updated.pass);
+  p.putString("dev", updated.deviceId);
+  p.end();
+  Serial.printf("[mqtt] saved broker \"%s\" (device \"%s\") to flash\n", updated.uri, updated.deviceId);
+  mqttReload();
+  return true;
+}
+
+void mqttConfigReset() {
+  Preferences p;
+  if (p.begin("aq-mqtt", false)) {
+    p.clear();
+    p.end();
+  }
+  Serial.println("[mqtt] saved broker cleared; using built-in defaults");
+  mqttReload();
+}
+
+MqttStatus mqttStatus() {
+  MqttStatus s;
+  mqttcfg::Config cfg;
+  s.configured = mqttConfigActive(cfg, s.usingSaved);
+  s.tlsMode = s.configured ? mqttcfg::chooseTlsMode(cfg.uri, AQUANODE_MQTT_URI, AQUANODE_MQTT_CA)
+                           : mqttcfg::TlsMode::none;
+  s.lastError = static_cast<mqttcfg::ErrorKind>(lastMqttError.load());
+  s.lastErrno = lastMqttErrno.load();
+  s.state = mqttcfg::computeConnState(s.configured, wifiConnected(), clockSynced(), connected.load(), s.lastError);
+  return s;
+}
+
+void mqttPrint() {
+  mqttcfg::Config cfg;
+  bool saved = false;
+  if (!mqttConfigActive(cfg, saved)) {
+    Serial.println("[mqtt] not configured (use Setup Mode -> Advanced MQTT, or set secrets.h)");
+    return;
+  }
+  const MqttStatus st = mqttStatus();
+  Serial.printf("[mqtt] %s | broker %s | user %s | pass %s | device %s | %s | source: %s\n",
+                mqttcfg::connStateText(st.state),
+                cfg.uri,
+                cfg.user[0] ? cfg.user : "(none)",
+                cfg.pass[0] ? "(set)" : "(none)",
+                cfg.deviceId,
+                mqttcfg::tlsModeText(st.tlsMode),
+                saved ? "saved (NVS)" : "built-in");
+  if (st.lastError != mqttcfg::ErrorKind::none) {
+    Serial.printf("[mqtt] last error: %s (errno %d)\n", mqttcfg::errorText(st.lastError), st.lastErrno);
+  }
 }
 
 void transportBegin(SettingsHandler onSettings, CommandHandler onCommand) {
@@ -239,10 +424,9 @@ void transportLoop() {
   wifiLoop();    // reconnects, BOOT button, setup page
   if (!wifiConnected()) return;
   if (!mqtt || !clockSynced()) return;   // never publish with a guessed clock
-  static bool started;
-  if (!started && (lastMqttStartTry == 0 || millis() - lastMqttStartTry >= 3000)) {
+  if (!mqttStarted && (lastMqttStartTry == 0 || millis() - lastMqttStartTry >= 3000)) {
     lastMqttStartTry = millis();
-    started = esp_mqtt_client_start(mqtt) == ESP_OK;
+    mqttStarted = esp_mqtt_client_start(mqtt) == ESP_OK;
   }
   if (!transportReady()) return;
   if (bootPending) {
@@ -290,6 +474,8 @@ void sendStatus(const Status& s) {
   document["lastSeen"] = nowMs();
   document["pumpOn"] = s.pumpOn;
   document["fw"] = FW_VERSION;
+  document["wifi"] = WiFi.SSID();
+  document["ip"] = WiFi.localIP().toString();
   if (s.lastFeedTs) document["lastFeedTs"] = s.lastFeedTs;
   // Calibration (measured and kept by the device). ts 0 = never calibrated, config.h values in use.
   const Calibration& c = s.cal;

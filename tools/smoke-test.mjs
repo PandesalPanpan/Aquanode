@@ -19,11 +19,36 @@ check('readings history', nReadings > 0, `${nReadings} readings`);
 
 for (const type of ['feed_now', 'pump_on', 'pump_off']) {
   const cmd = await push(r('commands'), { type, ts: Date.now(), status: 'pending' });
-  await sleep(3000);
-  const c = (await get(cmd)).val();
+  // A feed takes its spin time (feed.spinSec, up to 20 s), so wait for the result instead of a fixed time.
+  let c;
+  for (const deadline = Date.now() + 25_000; Date.now() < deadline;) {
+    await sleep(250);
+    c = (await get(cmd)).val();
+    if (c?.status !== 'pending') break;
+  }
   check(`command ${type}`, c.status === 'done', c.doneTs ? `${c.doneTs - c.ts} ms` : '');
 }
 check('pump state follows command', (await get(r('status/pumpOn'))).val() === false);
+
+// The pump and the feeder never run together: Feed Now while the pump runs pauses it, feeds, then resumes it.
+{
+  const since = Date.now();
+  async function run(type) {
+    const cmd = await push(r('commands'), { type, ts: Date.now(), status: 'pending' });
+    for (const deadline = Date.now() + 25_000; Date.now() < deadline;) {
+      await sleep(250);
+      const c = (await get(cmd)).val();
+      if (c?.status !== 'pending') return c;
+    }
+  }
+  await run('pump_on');
+  const fed = await run('feed_now');
+  await run('pump_off');
+  const events = Object.values((await get(r('events'))).val() || {}).filter((e) => e.ts >= since).sort((a, b) => a.ts - b.ts)
+    .map((e) => `${e.type}${e.reason ? ` (${e.reason})` : ''}`);
+  const want = ['pump_on (manual)', 'pump_off (feeding)', 'fed (manual)', 'pump_on (after feeding)', 'pump_off (manual)'];
+  check('pump pauses while feeding, then resumes', fed?.status === 'done' && want.every((w, i) => events[i] === w), events.join(' > '));
+}
 
 // Reading interval: change it like the Dashboard does, then measure the gaps between the Readings that follow.
 // Checks both directions (faster and slower) so a device that ignores the setting can't pass by luck.

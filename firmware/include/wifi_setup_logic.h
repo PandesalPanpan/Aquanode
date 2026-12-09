@@ -14,10 +14,14 @@ namespace wifisetup {
 constexpr size_t SSID_MAX = 32;                         // 802.11 limit
 constexpr size_t PASS_MAX = 63;                         // WPA2 passphrase limit
 constexpr uint32_t BOOT_HOLD_MS = 3000;                 // hold BOOT this long to open Setup Mode
+constexpr uint32_t BOOT_WIFI_TIMEOUT_MS = 30000;        // open Setup Mode once if startup Wi-Fi fails for 30 s
 constexpr uint32_t RETRY_MS = 10000;                    // station reconnect attempt interval
 constexpr uint32_t JOIN_TIMEOUT_MS = 20000;             // a network chosen on the phone must connect within this
 constexpr uint32_t CLOSE_AFTER_JOIN_MS = 5000;          // keep the page up briefly so the phone sees "Connected"
+constexpr uint32_t CLOSE_AFTER_DONE_MS = 1500;          // brief pause after "Done" so the phone gets the response
 constexpr uint32_t IDLE_CLOSE_MS = 10UL * 60UL * 1000UL; // with a Wi-Fi already saved, close if no phone for 10 min
+constexpr uint32_t LED_SLOW_HALF_MS = 1000;             // slow blink (1 s on / 1 s off) while connecting to Wi-Fi
+constexpr uint32_t LED_FAST_HALF_MS = 150;              // fast blink while Setup Mode AP (AquaNode-Setup) is open
 
 struct Credentials {
   char ssid[SSID_MAX + 1] = "";
@@ -97,12 +101,13 @@ class Radio {
 };
 
 enum class Mode : uint8_t { station, setup };
-enum class Reason : uint8_t { none, noSavedWifi, bootButton, console };
+enum class Reason : uint8_t { none, noSavedWifi, bootConnectFailed, bootButton, console };
 enum class Join : uint8_t { idle, trying, joined, failed };
 
 inline const char* reasonText(Reason r) {
   switch (r) {
     case Reason::noSavedWifi: return "no Wi-Fi saved";
+    case Reason::bootConnectFailed: return "startup Wi-Fi unreachable";
     case Reason::bootButton: return "BOOT held";
     case Reason::console: return "console";
     default: return "";
@@ -118,6 +123,16 @@ inline const char* joinText(Join j) {
   }
 }
 
+// Onboard status LED pattern:
+//   Setup Mode (AquaNode-Setup AP open) -> fast blink (150 ms)
+//   Station mode, connected to Wi-Fi    -> solid ON
+//   Station mode, connecting / retrying -> slow blink (1000 ms)
+inline bool statusLedOn(Mode mode, bool connected, uint32_t now) {
+  if (mode == Mode::setup) return ((now / LED_FAST_HALF_MS) % 2) == 0;
+  if (connected) return true;
+  return ((now / LED_SLOW_HALF_MS) % 2) == 0;
+}
+
 class Controller {
  public:
   explicit Controller(Radio& radio) : radio_(radio) {}
@@ -130,15 +145,31 @@ class Controller {
       wifi_ = *fallback;
       hasWifi_ = true;
     }
-    if (hasWifi_) startStation(now);
-    else openSetup(Reason::noSavedWifi, now);
+    if (hasWifi_) {
+      bootFallbackPending_ = true;
+      bootStartedAt_ = now;
+      startStation(now);
+    } else {
+      bootFallbackPending_ = false;
+      openSetup(Reason::noSavedWifi, now);
+    }
   }
 
   void loop(bool bootPressed, uint32_t now) {
     if (hold_.update(bootPressed, now)) openSetup(Reason::bootButton, now);
     if (mode_ == Mode::station) {
-      // Losing Wi-Fi only retries here; it never opens Setup Mode.
-      if (!radio_.connected() && now - lastTry_ >= RETRY_MS) { lastTry_ = now; radio_.retry(); }
+      if (radio_.connected()) {
+        bootFallbackPending_ = false;
+        return;
+      }
+      // If Wi-Fi never connected after boot, open Setup Mode once after 30 s so a phone can reconfigure it.
+      // Once connected at least once (or after that Setup Mode closes), a later outage only retries offline.
+      if (bootFallbackPending_ && now - bootStartedAt_ >= BOOT_WIFI_TIMEOUT_MS) {
+        bootFallbackPending_ = false;
+        openSetup(Reason::bootConnectFailed, now);
+        return;
+      }
+      if (now - lastTry_ >= RETRY_MS) { lastTry_ = now; radio_.retry(); }
       return;
     }
     if (radio_.phoneConnected()) lastActivity_ = now;
@@ -157,6 +188,7 @@ class Controller {
       return;
     }
     if (join_ == Join::joined && now - joinedAt_ >= CLOSE_AFTER_JOIN_MS) { closeSetup(now, false); return; }
+    if (closing_ && now - closeAt_ >= CLOSE_AFTER_DONE_MS) { closeSetup(now, true); return; }
     // Opened on purpose with a Wi-Fi already saved, then left alone: go back to that Wi-Fi.
     if (hasWifi_ && join_ != Join::joined && now - lastActivity_ >= IDLE_CLOSE_MS) closeSetup(now, true);
   }
@@ -170,11 +202,20 @@ class Controller {
     if (mode_ == Mode::station) openSetup(Reason::noSavedWifi, now);
   }
 
+  // From the setup page: leave Setup Mode early and reconnect to the saved Wi-Fi (e.g. after editing MQTT only).
+  bool requestClose(uint32_t now) {
+    if (mode_ != Mode::setup || !hasWifi_ || join_ == Join::trying || join_ == Join::joined) return false;
+    closing_ = true;
+    closeAt_ = now;
+    return true;
+  }
+
   // From the setup page. False = invalid name/password; nothing changes.
   bool submit(const char* ssid, const char* pass, uint32_t now) {
     if (mode_ != Mode::setup || join_ == Join::trying || join_ == Join::joined) return false;
     Credentials c;
     if (!makeCredentials(ssid, pass, c)) return false;
+    closing_ = false;
     pending_ = c;
     join_ = Join::trying;
     joinStart_ = lastActivity_ = now;
@@ -202,9 +243,11 @@ class Controller {
 
   void openSetup(Reason why, uint32_t now) {
     if (mode_ == Mode::setup) return;
+    bootFallbackPending_ = false;
     mode_ = Mode::setup;
     reason_ = why;
     join_ = Join::idle;
+    closing_ = false;
     lastActivity_ = now;
     radio_.openAccessPoint();
   }
@@ -212,6 +255,7 @@ class Controller {
   void closeSetup(uint32_t now, bool rejoin) {
     radio_.closeAccessPoint();
     join_ = Join::idle;
+    closing_ = false;
     if (rejoin) startStation(now);
     else { mode_ = Mode::station; reason_ = Reason::none; lastTry_ = now; }
   }
@@ -220,10 +264,12 @@ class Controller {
   HoldDetector hold_;
   Credentials wifi_, pending_;
   bool hasWifi_ = false;
+  bool bootFallbackPending_ = false;
+  bool closing_ = false;
   Mode mode_ = Mode::station;
   Reason reason_ = Reason::none;
   Join join_ = Join::idle;
-  uint32_t lastTry_ = 0, joinStart_ = 0, joinedAt_ = 0, lastActivity_ = 0;
+  uint32_t lastTry_ = 0, joinStart_ = 0, joinedAt_ = 0, closeAt_ = 0, lastActivity_ = 0, bootStartedAt_ = 0;
 };
 
 }  // namespace wifisetup

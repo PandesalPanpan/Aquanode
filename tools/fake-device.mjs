@@ -85,17 +85,40 @@ async function setPump(on, why) {
   await pushStatus();
   await event(on ? 'pump_on' : 'pump_off', { reason: why });
 }
+let feeding = false;   // the pump and the feeder never run together (same rule as the firmware)
 setInterval(() => {
+  if (feeding) return;
   if (!settings.pump.enabled) { if (status.pumpOn) setPump(false, 'pump disabled').catch(report); return; }
   if (Date.now() >= phaseEnd) setPump(!status.pumpOn, 'timer').catch(report);
 }, 1000);
 
 // ---- Feeder (schedule + Skip-Feed Rule) ----
 async function feed(reason) {
-  status.lastFeedTs = Date.now();
-  log(`feeder portion ${settings.feed.portion ?? 2}`);
-  await pushStatus();
-  await event('fed', { reason });
+  feeding = true;
+  try {
+    // A running pump pauses for the feed and resumes with the ON time it had left, like the firmware.
+    const pausePump = status.pumpOn;
+    const onLeft = Math.max(phaseEnd - Date.now(), 0);
+    if (pausePump) {
+      status.pumpOn = false;
+      await pushStatus();
+      await event('pump_off', { reason: 'feeding' });
+    }
+    const portion = settings.feed.portion ?? 2;
+    const spinSec = settings.feed.spinSec?.[portion - 1] ?? 3;
+    log(`feeder portion ${portion}: spin ${spinSec} s`);
+    await new Promise((r) => setTimeout(r, spinSec * 1000));
+    status.lastFeedTs = Date.now();
+    await event('fed', { reason });
+    if (pausePump && settings.pump.enabled) {
+      status.pumpOn = true;
+      phaseEnd = Date.now() + onLeft;
+      await event('pump_on', { reason: 'after feeding' });
+    }
+    await pushStatus();
+  } finally {
+    feeding = false;
+  }
 }
 async function scheduledFeed(slot) {
   const f = settings.feed;
@@ -147,7 +170,14 @@ const event_ = (type, reason) => event(type, { reason });
 
 const handled = new Map();
 
-async function handleCommand({ id, type, ts, buffer }) {
+// Commands run one at a time, in order, like the firmware's queue: a pump Command waits for a feed to finish.
+let commandQueue = Promise.resolve();
+function handleCommand(command) {
+  const run = commandQueue.then(() => runCommand(command));
+  commandQueue = run.catch(() => {});
+  return run;
+}
+async function runCommand({ id, type, ts, buffer }) {
   if (!validId(id) || !COMMAND_TYPES.has(type)) return;
   for (const [key, entry] of handled) {
     if (expired(entry.ts)) handled.delete(key);
