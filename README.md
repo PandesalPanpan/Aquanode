@@ -363,8 +363,12 @@ AQUANODE_TEAM_EMAIL=... AQUANODE_TEAM_PASSWORD=... npm --prefix tools run smoke
 
 - **Wiring & BOM:** [docs/parts-list.md](docs/parts-list.md) and [docs/PLAN.md](docs/PLAN.md#default-wiring-follows-aquanode_schematic_v1-except-the-relay)
 - **KiCad PCB:** [pcb/README.md](pcb/README.md) (one-sided 100 × 84 mm board, toner-transfer PDFs, pin headers: `GPIO35` pH, `GPIO34` turbidity, `GPIO25` DS18B20, `GPIO26` pump relay, `GPIO13` feeder servo)
-- **3D-Printed Feeder:** [cad/feeder/README.md](cad/feeder/README.md) (Aquassist-derived Archimedes screw for SGD90-360 continuous servo)
+- **3D-Printed Feeder:** [cad/feeder/README.md](cad/feeder/README.md) (Aquassist-derived black & white Archimedes screw feeder for SGD90-360 continuous servo, 4.6 mm glass hook; includes all 6 original Aquassist files + Carl's `Main_Body-FINAL` edits)
 - **3D-Printed Component Box:** [cad/component-box/README.md](cad/component-box/README.md) (hang-on-glass enclosure with hinged door and 4010 exhaust fan)
+
+| 3D-Printed Feeder (Assembled) | 3D-Printed Feeder (Exploded) | 3D-Printed Component Box |
+|---|---|---|
+| ![Feeder assembled](cad/feeder/preview_assembled.png) | ![Feeder exploded](cad/feeder/preview_exploded.png) | ![Component Box](cad/component-box/preview_front.png) |
 
 ---
 
