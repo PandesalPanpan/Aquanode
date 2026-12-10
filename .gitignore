@@ -16,3 +16,6 @@ tools/secrets/
 # Python bytecode (FreeCAD build script)
 __pycache__/
 *.FCBak
+
+# Screenshot pipeline intermediates (web/shots/out/raw)
+web/shots/out/raw/
